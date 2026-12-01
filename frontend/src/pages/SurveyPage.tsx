@@ -6,6 +6,7 @@ import TopBarBack from "../components/layout/TopBarBack";
 import BudgetStep from "../components/survey/BudgetStep";
 import CategoryStep from "../components/survey/CategoryStep";
 import OperationTypeStep from "../components/survey/OperationTypeStep";
+import PriorityStep from "../components/survey/PriorityStep";
 import QuestionHeader from "../components/survey/QuestionHeader";
 import SurveyProgress from "../components/survey/SurveyProgress";
 import AreaSearchPanel from "../components/survey/area/AreaSearchPanel";
@@ -43,6 +44,8 @@ function isStepAnswered(step: number, answers: SurveyAnswers): boolean {
       return answers.area !== null;
     case 4:
       return answers.operationType !== null;
+    case 5:
+      return answers.priorities.length > 0;
     default:
       return false;
   }
@@ -82,8 +85,12 @@ function SurveyPage() {
     value: SurveyAnswers[K],
   ) => setAnswers((prev) => ({ ...prev, [key]: value }));
 
+  const isLastStep = step === TOTAL_STEPS;
+
   const goNext = () => setSearchParams({ [STEP_PARAM]: String(step + 1) });
   const goPrev = () => navigate(-1);
+
+  const goToConfirm = () => {};
 
   const openAreaSearch = () =>
     setSearchParams({ [STEP_PARAM]: String(AREA_STEP), [SEARCH_PARAM]: "1" });
@@ -129,6 +136,14 @@ function SurveyPage() {
             onChange={(operationType) =>
               updateAnswer("operationType", operationType)
             }
+            labelledBy={titleId}
+          />
+        );
+      case 5:
+        return (
+          <PriorityStep
+            value={answers.priorities}
+            onChange={(priorities) => updateAnswer("priorities", priorities)}
             labelledBy={titleId}
           />
         );
@@ -178,9 +193,9 @@ function SurveyPage() {
               <Button
                 arrow
                 disabled={!isStepAnswered(step, answers)}
-                onClick={goNext}
+                onClick={isLastStep ? goToConfirm : goNext}
               >
-                다음
+                {isLastStep ? "조건 확인하기" : "다음"}
               </Button>
             </footer>
           </>

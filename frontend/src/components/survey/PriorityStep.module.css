@@ -1,0 +1,54 @@
+.step {
+  margin-top: 28px;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+}
+
+.shake {
+  animation: shake var(--duration-slow) var(--ease-out);
+}
+
+@keyframes shake {
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  transition: color var(--duration-base) var(--ease-out);
+}
+
+.countActive {
+  color: var(--accent);
+}
+
+.total {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}

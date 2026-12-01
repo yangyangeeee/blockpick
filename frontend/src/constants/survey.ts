@@ -2,6 +2,7 @@ import type {
   BudgetOption,
   CategoryOption,
   OperationTypeOption,
+  PriorityOption,
   QuestionCopy,
   SurveyAnswers,
 } from "../types/survey";
@@ -27,6 +28,12 @@ export const QUESTION_COPIES: Record<number, QuestionCopy> = {
     eyebrow: "Q4 · TYPE",
     title: "어떤 형태로\n운영할 계획인가요?",
     description: "기간에 따라 임대 조건과 유동인구 기준이 달라져요",
+  },
+  5: {
+    eyebrow: "Q5 · PRIORITY",
+    title: "골목을 고를 때\n가장 중요한 건 뭔가요?",
+    description:
+      "최대 2개까지 고를 수 있어요. 고른 항목의 점수 비중이 2배로 올라가요",
   },
 };
 
@@ -94,9 +101,28 @@ export const OPERATION_TYPE_OPTIONS: OperationTypeOption[] = [
   },
 ];
 
+export const PRIORITY_VALUES = [
+  "FOOT_TRAFFIC",
+  "RENT",
+  "COMPETITION",
+  "VIBE",
+  "ACCESSIBILITY",
+] as const;
+
+export const PRIORITY_OPTIONS: PriorityOption[] = [
+  { value: "FOOT_TRAFFIC", label: "유동인구", description: "사람이 많이 지나가는 곳" },
+  { value: "RENT", label: "임대료", description: "초기 비용 부담이 적은 곳" },
+  { value: "COMPETITION", label: "경쟁도", description: "같은 업종이 적은 곳" },
+  { value: "VIBE", label: "분위기", description: "브랜드와 어울리는 동네" },
+  { value: "ACCESSIBILITY", label: "접근성", description: "역에서 가까운 곳" },
+];
+
+export const MAX_PRIORITIES = 2;
+
 export const INITIAL_ANSWERS: SurveyAnswers = {
   category: null,
   budget: null,
   area: null,
   operationType: null,
+  priorities: [],
 };
