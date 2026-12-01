@@ -1,4 +1,3 @@
 .layout {
-  --toast-offset: var(--tab-bar-height);
   padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
 }

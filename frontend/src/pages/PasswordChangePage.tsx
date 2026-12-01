@@ -2,11 +2,10 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { changePassword } from "../api/me";
 import Button from "../components/Button";
-import Toast from "../components/Toast";
 import TextField from "../components/form/TextField";
 import type { FieldStatus } from "../components/form/TextField";
 import TopBarBack from "../components/layout/TopBarBack";
-import useTimedNotice from "../hooks/useTimedNotice";
+import useToast from "../hooks/useToast";
 import { isValidPassword } from "../utils/authValidation";
 import styles from "./PasswordChangePage.module.css";
 
@@ -25,7 +24,7 @@ function PasswordChangePage() {
   const [isNextTouched, setIsNextTouched] = useState(false);
   const [isCurrentWrong, setIsCurrentWrong] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [notice, showNotice] = useTimedNotice();
+  const showToast = useToast();
 
   const isSameAsCurrent = form.next !== "" && form.next === form.current;
   const canSubmit =
@@ -58,7 +57,7 @@ function PasswordChangePage() {
       await changePassword(form.current, form.next);
       setForm(EMPTY_FORM);
       setIsNextTouched(false);
-      showNotice(CHANGED_NOTICE);
+      showToast(CHANGED_NOTICE);
     } catch {
       setIsCurrentWrong(true);
     } finally {
@@ -115,7 +114,6 @@ function PasswordChangePage() {
           </Button>
         </form>
       </main>
-      <Toast message={notice} />
     </>
   );
 }

@@ -4,19 +4,17 @@ import EmptyState from "../components/EmptyState";
 import Label from "../components/Label";
 import Score from "../components/Score";
 import Tag from "../components/Tag";
-import Toast from "../components/Toast";
 import AlleyLocationMap from "../components/alley/AlleyLocationMap";
 import AlleyMetricGrid from "../components/alley/AlleyMetricGrid";
 import type { AlleyMetric } from "../components/alley/AlleyMetricGrid";
 import FootTrafficChart from "../components/alley/FootTrafficChart";
 import AlleyPhoto from "../components/alley/AlleyPhoto";
 import TopBarBack from "../components/layout/TopBarBack";
-import { SAVED_NOTICE, UNSAVED_NOTICE } from "../constants/saved";
 import useAlleyReport from "../hooks/useAlleyReport";
 import type { AlleyReport } from "../hooks/useAlleyReport";
 import useSavedAlleys from "../hooks/useSavedAlleys";
 import type { SaveTarget } from "../hooks/useSavedAlleys";
-import useTimedNotice from "../hooks/useTimedNotice";
+import useToast from "../hooks/useToast";
 import { RECOMMENDATION_PARAM } from "../routes/paths";
 import { getWeekdayAverage, getWeekendAverage } from "../utils/alley";
 import { formatPeopleParts, formatRank } from "../utils/format";
@@ -136,16 +134,14 @@ function AlleyDetailPage() {
   const { alleyId = "" } = useParams();
   const [searchParams] = useSearchParams();
   const state = useAlleyReport(alleyId, searchParams.get(RECOMMENDATION_PARAM));
-  const [notice, showNotice] = useTimedNotice();
+  const showToast = useToast();
 
   const { isSaved, toggleSaved } = useSavedAlleys();
 
   const renderSaveButton = (report: AlleyReport) => {
     const saved = isSaved(report.detail.alleyId);
     const handleClick = () => {
-      const nowSaved = toggleSaved(toSaveTarget(report));
-      if (nowSaved === null) return;
-      showNotice(nowSaved ? SAVED_NOTICE : UNSAVED_NOTICE);
+      toggleSaved(toSaveTarget(report));
     };
     return (
       <button
@@ -183,11 +179,10 @@ function AlleyDetailPage() {
         {state.status === "success" && (
           <AlleyReportView
             report={state.report}
-            onVacancyClick={() => showNotice(VACANCY_NOTICE)}
+            onVacancyClick={() => showToast(VACANCY_NOTICE)}
           />
         )}
       </main>
-      <Toast message={notice} />
     </>
   );
 }

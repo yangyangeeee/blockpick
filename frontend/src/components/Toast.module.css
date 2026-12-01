@@ -1,25 +1,34 @@
 .region {
   position: fixed;
   right: 0;
-  bottom: calc(var(--toast-offset, 0px) + 24px + env(safe-area-inset-bottom));
+  bottom: calc(24px + env(safe-area-inset-bottom));
   left: 0;
   z-index: 20;
-  display: flex;
-  justify-content: center;
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
   padding: 0 var(--layout-padding-x);
   pointer-events: none;
 }
 
+body:has([data-tab-bar]) .region {
+  bottom: calc(var(--tab-bar-height) + 16px + env(safe-area-inset-bottom));
+}
+
 .toast {
-  padding: 12px 16px;
-  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
   border-radius: var(--radius);
-  background: var(--bg-raised);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.13px;
+  background: var(--text-primary);
+  box-shadow: var(--shadow-toast);
+  color: var(--accent-on);
+  pointer-events: auto;
   animation: rise var(--duration-slow) var(--ease-out) both;
+}
+
+.withAction {
+  padding-right: 8px;
 }
 
 @keyframes rise {
@@ -27,4 +36,40 @@
     opacity: 0;
     transform: translateY(8px);
   }
+}
+
+.mark {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--accent-on);
+}
+
+.mark.error {
+  background: var(--danger);
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.14px;
+  word-break: keep-all;
+}
+
+.action {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--accent-on);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.12px;
+  color: var(--accent);
+  cursor: pointer;
 }

@@ -2,17 +2,16 @@ import { useId, useState } from "react";
 import { Link } from "react-router";
 import iconMenu from "../../assets/icons/icon-menu.svg";
 import iconSearch from "../../assets/icons/icon-search.svg";
-import useTimedNotice from "../../hooks/useTimedNotice";
+import useToast from "../../hooks/useToast";
 import { ROUTE_PATHS } from "../../routes/paths";
 import Logo from "../Logo";
-import Toast from "../Toast";
 import MenuDrawer from "./MenuDrawer";
 import styles from "./TopBar.module.css";
 
 function TopBarMain() {
   const drawerId = useId();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [notice, showNotice] = useTimedNotice();
+  const showToast = useToast();
 
   return (
     <>
@@ -45,9 +44,8 @@ function TopBarMain() {
         id={drawerId}
         open={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
-        onNotice={showNotice}
+        onNotice={showToast}
       />
-      <Toast message={notice} />
     </>
   );
 }

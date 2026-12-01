@@ -3,8 +3,7 @@ import { useNavigate } from "react-router";
 import { deleteMyAccount, deleteRecommendationHistory } from "../api/me";
 import BottomSheet from "../components/BottomSheet";
 import Button from "../components/Button";
-import ConfirmSheet from "../components/ConfirmSheet";
-import Toast from "../components/Toast";
+import Dialog from "../components/Dialog";
 import Toggle from "../components/form/Toggle";
 import TopBarBack from "../components/layout/TopBarBack";
 import SettingsRow from "../components/settings/SettingsRow";
@@ -20,7 +19,7 @@ import useAuth from "../hooks/useAuth";
 import useMyProfile from "../hooks/useMyProfile";
 import useMySettings from "../hooks/useMySettings";
 import useSavedAlleys from "../hooks/useSavedAlleys";
-import useTimedNotice from "../hooks/useTimedNotice";
+import useToast from "../hooks/useToast";
 import { ROUTE_PATHS } from "../routes/paths";
 import { clearLastConditions } from "../storage/lastConditions";
 import { removeSavedAlleys } from "../storage/savedAlleys";
@@ -31,7 +30,7 @@ import styles from "./SettingsPage.module.css";
 type OpenSheet = "clearHistory" | "withdraw" | null;
 
 const COMING_SOON_NOTICE = "곧 열려요";
-const HISTORY_CLEARED_NOTICE = "추천 기록을 모두 지웠어요";
+const HISTORY_CLEARED_NOTICE = "추천 기록을 모두 삭제했어요";
 
 function SettingsPage() {
   const navigate = useNavigate();
@@ -40,10 +39,14 @@ function SettingsPage() {
   const profileState = useMyProfile(profileVersion);
   const { settings, updateSetting } = useMySettings();
   const { savedAlleys } = useSavedAlleys();
-  const [notice, showNotice] = useTimedNotice();
+  const showToast = useToast();
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
   const [openTerm, setOpenTerm] = useState<TermKey | null>(null);
   const viewingTerm = TERMS.find((term) => term.key === openTerm);
+  const recommendationCount =
+    profileState.status === "success"
+      ? profileState.profile.recommendationCount
+      : 0;
 
   const goHomeAfterLogout = () => navigate(ROUTE_PATHS.home, { replace: true });
 
@@ -61,7 +64,7 @@ function SettingsPage() {
     clearLastConditions();
     setOpenSheet(null);
     setProfileVersion((version) => version + 1);
-    showNotice(HISTORY_CLEARED_NOTICE);
+    showToast(HISTORY_CLEARED_NOTICE);
   };
 
   const handleWithdraw = async () => {
@@ -121,11 +124,11 @@ function SettingsPage() {
         <SettingsSection title="SUPPORT">
           <SettingsRow
             label="공지사항"
-            onClick={() => showNotice(COMING_SOON_NOTICE)}
+            onClick={() => showToast(COMING_SOON_NOTICE)}
           />
           <SettingsRow
             label="문의하기"
-            onClick={() => showNotice(COMING_SOON_NOTICE)}
+            onClick={() => showToast(COMING_SOON_NOTICE)}
           />
           <SettingsRow
             label="이용약관"
@@ -173,11 +176,12 @@ function SettingsPage() {
         <Button onClick={() => setOpenTerm(null)}>확인</Button>
       </BottomSheet>
 
-      <ConfirmSheet
+      <Dialog
         open={openSheet === "clearHistory"}
-        title="추천 기록을 모두 지울까요?"
-        description="지금까지 받은 추천 결과와 마지막으로 입력한 조건이 삭제돼요. 저장한 골목은 그대로 남아요."
-        confirmLabel="삭제하기"
+        title="추천 기록을 모두 삭제할까요?"
+        body={`지금까지 받은 추천 ${recommendationCount}건이 삭제되고 되돌릴 수 없어요. 저장한 골목은 그대로 남아요.`}
+        confirmLabel="삭제"
+        destructive
         onConfirm={handleClearHistory}
         onClose={() => setOpenSheet(null)}
       />
@@ -185,11 +189,7 @@ function SettingsPage() {
       <WithdrawSheet
         open={openSheet === "withdraw"}
         savedCount={savedAlleys.length}
-        recommendationCount={
-          profileState.status === "success"
-            ? profileState.profile.recommendationCount
-            : 0
-        }
+        recommendationCount={recommendationCount}
         inquiryCount={
           profileState.status === "success"
             ? profileState.profile.inquiryCount
@@ -198,8 +198,6 @@ function SettingsPage() {
         onConfirm={handleWithdraw}
         onClose={() => setOpenSheet(null)}
       />
-
-      <Toast message={notice} />
     </>
   );
 }

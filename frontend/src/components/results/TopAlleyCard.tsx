@@ -1,8 +1,6 @@
 import { useNavigate } from "react-router";
 import logoSymbol from "../../assets/logo/logo-symbol.svg";
-import { SAVED_NOTICE, UNSAVED_NOTICE } from "../../constants/saved";
 import useSavedAlleys from "../../hooks/useSavedAlleys";
-import useTimedNotice from "../../hooks/useTimedNotice";
 import { toAlleyDetailPath } from "../../routes/paths";
 import type { AlleyRecommendation } from "../../types/recommendation";
 import { formatCount, formatManWon, formatRank } from "../../utils/format";
@@ -24,19 +22,16 @@ function TopAlleyCard({
   recommendationId,
 }: TopAlleyCardProps) {
   const navigate = useNavigate();
-  const [notice, showNotice] = useTimedNotice();
   const { isSaved, toggleSaved } = useSavedAlleys();
   const saved = isSaved(alley.alleyId);
 
   const handleSave = () => {
-    const nowSaved = toggleSaved({
+    toggleSaved({
       alleyId: alley.alleyId,
       name: alley.name,
       score: alley.score,
       photoUrl: alley.photoUrl,
     });
-    if (nowSaved === null) return;
-    showNotice(nowSaved ? SAVED_NOTICE : UNSAVED_NOTICE);
   };
 
   const metrics = [
@@ -98,9 +93,6 @@ function TopAlleyCard({
         >
           상세 분석 보기
         </Button>
-        <p className={styles.notice} role="status">
-          {notice}
-        </p>
       </div>
     </article>
   );

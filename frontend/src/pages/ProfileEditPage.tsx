@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { updateMyProfile } from "../api/me";
-import Toast from "../components/Toast";
 import TopBarBack from "../components/layout/TopBarBack";
 import ProfileForm from "../components/settings/ProfileForm";
 import useAuth from "../hooks/useAuth";
 import useMyProfile from "../hooks/useMyProfile";
-import useTimedNotice from "../hooks/useTimedNotice";
+import useToast from "../hooks/useToast";
 import type { ProfileUpdate } from "../types/user";
 
 const SAVED_NOTICE = "프로필을 저장했어요";
@@ -15,7 +14,7 @@ const PHOTO_NOTICE = "사진 변경은 곧 열려요";
 function ProfileEditPage() {
   const { user, replaceUser } = useAuth();
   const profileState = useMyProfile();
-  const [notice, showNotice] = useTimedNotice();
+  const showToast = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [savedProfile, setSavedProfile] = useState<ProfileUpdate | null>(null);
 
@@ -24,9 +23,9 @@ function ProfileEditPage() {
     try {
       replaceUser(await updateMyProfile(update));
       setSavedProfile(update);
-      showNotice(SAVED_NOTICE);
+      showToast(SAVED_NOTICE);
     } catch {
-      showNotice(FAILED_NOTICE);
+      showToast({ message: FAILED_NOTICE, type: "error" });
     } finally {
       setIsSaving(false);
     }
@@ -51,12 +50,11 @@ function ProfileEditPage() {
             key={JSON.stringify(initial)}
             initial={initial}
             isSaving={isSaving}
-            onPhotoClick={() => showNotice(PHOTO_NOTICE)}
+            onPhotoClick={() => showToast(PHOTO_NOTICE)}
             onSubmit={handleSubmit}
           />
         )}
       </main>
-      <Toast message={notice} />
     </>
   );
 }

@@ -1,11 +1,10 @@
 import { useNavigate } from "react-router";
 import Button from "../components/Button";
 import Label from "../components/Label";
-import Toast from "../components/Toast";
 import AlleyListItem from "../components/alley/AlleyListItem";
 import WeeklyFeatureCard from "../components/home/WeeklyFeatureCard";
 import TopBarMain from "../components/layout/TopBarMain";
-import useTimedNotice from "../hooks/useTimedNotice";
+import useToast from "../hooks/useToast";
 import useWeeklyAlleys from "../hooks/useWeeklyAlleys";
 import { ROUTE_PATHS, toAlleyDetailPath } from "../routes/paths";
 import type { WeeklyAlleys } from "../types/alley";
@@ -69,7 +68,7 @@ function WeeklyRanking({ weekly, onViewAll }: WeeklyRankingProps) {
 function HomePage() {
   const navigate = useNavigate();
   const state = useWeeklyAlleys();
-  const [notice, showNotice] = useTimedNotice();
+  const showToast = useToast();
 
   return (
     <>
@@ -84,7 +83,7 @@ function HomePage() {
         {state.status === "success" && (
           <WeeklyRanking
             weekly={state.weekly}
-            onViewAll={() => showNotice(RANKING_NOTICE)}
+            onViewAll={() => showToast(RANKING_NOTICE)}
           />
         )}
         <Button
@@ -95,7 +94,6 @@ function HomePage() {
           내 조건으로 골목 찾기
         </Button>
       </main>
-      <Toast message={notice} />
     </>
   );
 }

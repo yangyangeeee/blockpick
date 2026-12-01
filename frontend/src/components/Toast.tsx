@@ -1,16 +1,30 @@
+import type { ToastOptions } from "../contexts/toastContext";
 import styles from "./Toast.module.css";
 
 interface ToastProps {
-  message: string;
+  toast: (ToastOptions & { id: number }) | null;
+  onAction: () => void;
 }
 
-function Toast({ message }: ToastProps) {
+function Toast({ toast, onAction }: ToastProps) {
   return (
     <div className={styles.region} role="status">
-      {message && (
-        <p key={message} className={styles.toast}>
-          {message}
-        </p>
+      {toast && (
+        <div
+          key={toast.id}
+          className={`${styles.toast} ${toast.action ? styles.withAction : ""}`}
+        >
+          <span
+            className={`${styles.mark} ${toast.type === "error" ? styles.error : ""}`}
+            aria-hidden="true"
+          />
+          <p className={styles.message}>{toast.message}</p>
+          {toast.action && (
+            <button type="button" className={styles.action} onClick={onAction}>
+              {toast.action.label}
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

@@ -52,7 +52,7 @@ function TabBar() {
   const { pathname } = useLocation();
 
   return (
-    <nav className={styles.tabBar} aria-label="주요 메뉴">
+    <nav data-tab-bar className={styles.tabBar} aria-label="주요 메뉴">
       {TAB_ITEMS.map((tab) => {
         const isActive = tab.activePaths.some(
           (path) => pathname === path || pathname.startsWith(`${path}/`),
