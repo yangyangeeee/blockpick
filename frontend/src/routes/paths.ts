@@ -10,6 +10,7 @@ export const ROUTE_PATHS = {
   signup: "/signup",
   signupComplete: "/signup/complete",
   search: "/search",
+  history: "/history",
   settings: "/settings",
   settingsProfile: "/settings/profile",
   settingsPassword: "/settings/password",
@@ -54,4 +55,8 @@ export function toLoginPath(redirectTo?: string): string {
 
 export function isSafeRedirect(path: string | null): path is string {
   return Boolean(path?.startsWith("/") && !path.startsWith("//"));
+}
+
+export function toAreaBrowsePath(): string {
+  return `${ROUTE_PATHS.search}?tab=area`;
 }

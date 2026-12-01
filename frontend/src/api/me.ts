@@ -55,7 +55,7 @@ export async function updateMySettings(settings: UserSettings): Promise<void> {
 }
 
 export async function deleteRecommendationHistory(): Promise<void> {
-  clearMockRecommendationHistory();
+  clearMockRecommendationHistory(requireAccount());
 }
 
 export async function deleteMyAccount(): Promise<void> {

@@ -1,0 +1,23 @@
+.body {
+  padding: 12px var(--layout-padding-x) 32px;
+}
+
+.count {
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  color: var(--text-secondary);
+}
+
+.countValue {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}

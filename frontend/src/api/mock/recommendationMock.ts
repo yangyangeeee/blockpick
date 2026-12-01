@@ -1,27 +1,26 @@
-import { findMockAlleysByArea, toMockRecommendation } from "./alleyMock";
+import { readJson, writeJson } from "../../storage/localStore";
 import type { Area } from "../../types/area";
 import type { Recommendation } from "../../types/recommendation";
 import type { SurveyAnswers } from "../../types/survey";
+import { findMockAlleysByArea, toMockRecommendation } from "./alleyMock";
+import { readMockSession } from "./authMock";
 
 // 백엔드 추천 API 연결 후 삭제
 export const MOCK_RESPONSE_DELAY_MS = 4000;
 
-const STORAGE_PREFIX = "blockpick:mock-recommendation:";
-const COUNT_KEY = "blockpick:mock-recommendation-count";
+const STORAGE_KEY = "blockpick:mock-recommendations";
 
-export function readMockRecommendationCount(): number {
-  try {
-    const count = Number(localStorage.getItem(COUNT_KEY));
-    return Number.isInteger(count) && count > 0 ? count : 0;
-  } catch {
-    return 0;
-  }
+interface StoredRecommendation {
+  ownerId: string | null;
+  recommendation: Recommendation;
 }
 
-function countMockRecommendation() {
-  try {
-    localStorage.setItem(COUNT_KEY, String(readMockRecommendationCount() + 1));
-  } catch {}
+function isStoredList(value: unknown): value is StoredRecommendation[] {
+  return Array.isArray(value);
+}
+
+function readStored(): StoredRecommendation[] {
+  return readJson(STORAGE_KEY, isStoredList, []);
 }
 
 function buildAlleys(answers: SurveyAnswers, area: Area) {
@@ -37,23 +36,28 @@ export function saveMockRecommendation(answers: SurveyAnswers, area: Area) {
     conditions: answers,
     alleys: buildAlleys(answers, area),
   };
-  try {
-    sessionStorage.setItem(
-      STORAGE_PREFIX + recommendation.id,
-      JSON.stringify(recommendation),
-    );
-  } catch {}
-  countMockRecommendation();
+  const ownerId = readMockSession()?.id ?? null;
+  writeJson(STORAGE_KEY, [...readStored(), { ownerId, recommendation }]);
   return recommendation;
 }
 
 export function loadMockRecommendation(id: string): Recommendation | null {
-  try {
-    const saved = sessionStorage.getItem(STORAGE_PREFIX + id);
-    return saved ? (JSON.parse(saved) as Recommendation) : null;
-  } catch {
-    return null;
-  }
+  const found = readStored().find((item) => item.recommendation.id === id);
+  return found?.recommendation ?? null;
+}
+
+export function listMockRecommendations(ownerId: string): Recommendation[] {
+  return readStored()
+    .filter((item) => item.ownerId === ownerId)
+    .map((item) => item.recommendation)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function clearMockRecommendations(ownerId: string) {
+  writeJson(
+    STORAGE_KEY,
+    readStored().filter((item) => item.ownerId !== ownerId),
+  );
 }
 
 export function waitWithAbort(ms: number, signal?: AbortSignal) {
@@ -68,13 +72,4 @@ export function waitWithAbort(ms: number, signal?: AbortSignal) {
       reject(signal.reason);
     });
   });
-}
-
-export function clearMockRecommendations() {
-  try {
-    Object.keys(sessionStorage)
-      .filter((key) => key.startsWith(STORAGE_PREFIX))
-      .forEach((key) => sessionStorage.removeItem(key));
-    localStorage.removeItem(COUNT_KEY);
-  } catch {}
 }

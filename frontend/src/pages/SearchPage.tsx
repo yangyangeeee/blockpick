@@ -64,7 +64,9 @@ function SearchPage() {
   const submitSearch = (keyword: string) => {
     addRecentSearch(keyword);
     setDraft(keyword);
-    setSearchParams({ [SEARCH_QUERY_PARAM]: keyword });
+    const next = new URLSearchParams({ [SEARCH_QUERY_PARAM]: keyword });
+    if (tab !== "all") next.set(SEARCH_TAB_PARAM, tab);
+    setSearchParams(next);
   };
 
   const updateParam = (key: string, value: string) => {

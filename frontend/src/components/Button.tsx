@@ -1,9 +1,10 @@
 import type { ButtonHTMLAttributes } from "react";
+import iconArrowAccent from "../assets/icons/icon-arrow-accent.svg";
 import iconArrowDark from "../assets/icons/icon-arrow-dark.svg";
 import iconArrowLight from "../assets/icons/icon-arrow-light.svg";
 import styles from "./Button.module.css";
 
-type ButtonVariant = "primary" | "secondary" | "danger";
+type ButtonVariant = "primary" | "secondary" | "danger" | "outline";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -14,6 +15,7 @@ const ARROW_ICONS: Record<ButtonVariant, string> = {
   primary: iconArrowDark,
   secondary: iconArrowLight,
   danger: iconArrowLight,
+  outline: iconArrowAccent,
 };
 
 function Button({

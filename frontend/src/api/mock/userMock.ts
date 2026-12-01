@@ -12,7 +12,7 @@ import {
 import type { MockAccount } from "./authMock";
 import {
   clearMockRecommendations,
-  readMockRecommendationCount,
+  listMockRecommendations,
 } from "./recommendationMock";
 
 export function requireMockAccount(): MockAccount | null {
@@ -24,7 +24,7 @@ export function loadMockProfile(account: MockAccount): MyProfile {
   return {
     stage: account.profile?.stage ?? DEFAULT_STARTUP_STAGE,
     category: account.profile?.category ?? null,
-    recommendationCount: readMockRecommendationCount(),
+    recommendationCount: listMockRecommendations(account.id).length,
     inquiryCount: 0,
   };
 }
@@ -69,12 +69,12 @@ export function changeMockPassword(
   return true;
 }
 
-export function clearMockRecommendationHistory() {
-  clearMockRecommendations();
+export function clearMockRecommendationHistory(account: MockAccount) {
+  clearMockRecommendations(account.id);
 }
 
 export function deleteMockUser(account: MockAccount) {
   deleteMockAccount(account.id);
-  clearMockRecommendationHistory();
+  clearMockRecommendations(account.id);
   writeMockSession(null);
 }

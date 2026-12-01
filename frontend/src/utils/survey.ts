@@ -96,3 +96,15 @@ export function summarizeMyConditions(answers: SurveyAnswers): ConditionRow[] {
 export function getCategoryShortLabel(category: Category | null) {
   return CATEGORY_OPTIONS.find((o) => o.value === category)?.shortLabel ?? null;
 }
+
+export function summarizeProfileConditions(answers: SurveyAnswers): string[] {
+  const category = CATEGORY_OPTIONS.find((o) => o.value === answers.category);
+  const operationType = OPERATION_TYPE_OPTIONS.find(
+    (o) => o.value === answers.operationType,
+  );
+  return [
+    category?.shortLabel,
+    answers.area?.name,
+    operationType?.label,
+  ].filter((text): text is string => Boolean(text));
+}

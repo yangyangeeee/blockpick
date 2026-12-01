@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import TabLayout from "./components/layout/TabLayout";
 import AuthProvider from "./contexts/AuthProvider";
 import AlleyDetailPage from "./pages/AlleyDetailPage";
+import HistoryPage from "./pages/HistoryPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import MyPage from "./pages/MyPage";
@@ -45,6 +46,7 @@ function App() {
           />
           <Route path={ROUTE_PATHS.search} element={<SearchPage />} />
           <Route element={<RequireAuth />}>
+            <Route path={ROUTE_PATHS.history} element={<HistoryPage />} />
             <Route path={ROUTE_PATHS.settings} element={<SettingsPage />} />
             <Route
               path={ROUTE_PATHS.settingsProfile}
