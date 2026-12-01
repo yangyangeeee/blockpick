@@ -9,6 +9,7 @@ export const ROUTE_PATHS = {
   login: "/login",
   signup: "/signup",
   signupComplete: "/signup/complete",
+  forgotPassword: "/forgot-password",
   search: "/search",
   history: "/history",
   settings: "/settings",

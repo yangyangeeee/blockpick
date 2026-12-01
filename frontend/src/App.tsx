@@ -4,6 +4,7 @@ import AuthProvider from "./contexts/AuthProvider";
 import LoginPromptProvider from "./contexts/LoginPromptProvider";
 import ToastProvider from "./contexts/ToastProvider";
 import AlleyDetailPage from "./pages/AlleyDetailPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import HistoryPage from "./pages/HistoryPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -50,6 +51,10 @@ function App() {
               />
               <Route path={ROUTE_PATHS.login} element={<LoginPage />} />
               <Route path={ROUTE_PATHS.signup} element={<SignupPage />} />
+              <Route
+                path={ROUTE_PATHS.forgotPassword}
+                element={<ForgotPasswordPage />}
+              />
               <Route
                 path={ROUTE_PATHS.signupComplete}
                 element={<SignupCompletePage />}

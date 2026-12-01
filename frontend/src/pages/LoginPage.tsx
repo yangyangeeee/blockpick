@@ -97,6 +97,10 @@ function LoginPage() {
           </Button>
         </form>
 
+        <Link className={styles.forgot} to={ROUTE_PATHS.forgotPassword}>
+          비밀번호를 잊었나요?
+        </Link>
+
         <p className={styles.signup}>
           처음이신가요?
           <Link className={styles.signupLink} to={ROUTE_PATHS.signup}>

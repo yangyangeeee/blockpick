@@ -4,6 +4,7 @@ import {
   createMockAccount,
   isMockEmailTaken,
   readMockSession,
+  recordMockResetRequest,
   verifyMockAccount,
   writeMockSession,
 } from "./mock/authMock";
@@ -42,4 +43,8 @@ export async function logIn(
 
 export async function logOut(): Promise<void> {
   writeMockSession(null);
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  recordMockResetRequest(email);
 }

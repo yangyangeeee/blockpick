@@ -95,3 +95,14 @@ export function deleteMockAccount(id: string) {
 export function toMockAuthUser(account: MockAccount): AuthUser {
   return toAuthUser(account);
 }
+
+const RESET_REQUEST_KEY = "blockpick:mock-reset-request";
+
+export function recordMockResetRequest(email: string) {
+  try {
+    sessionStorage.setItem(
+      RESET_REQUEST_KEY,
+      JSON.stringify({ email: normalizeEmail(email), at: Date.now() }),
+    );
+  } catch {}
+}
