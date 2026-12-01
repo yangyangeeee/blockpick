@@ -1,11 +1,29 @@
 .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: var(--control-height);
-  padding: 0 16px;
+  padding: 0 18px 0 20px;
   border: 1px solid transparent;
   border-radius: var(--radius);
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.15px;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.withArrow {
+  justify-content: space-between;
 }
 
 .button:disabled {

@@ -1,16 +1,45 @@
-import type { ButtonHTMLAttributes } from 'react'
-import styles from './Button.module.css'
+import type { ButtonHTMLAttributes } from "react";
+import iconArrowDark from "../assets/icons/icon-arrow-dark.svg";
+import iconArrowLight from "../assets/icons/icon-arrow-light.svg";
+import styles from "./Button.module.css";
 
-type ButtonVariant = 'primary' | 'secondary'
+type ButtonVariant = "primary" | "secondary";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant
+  variant?: ButtonVariant;
+  arrow?: boolean;
 }
 
-function Button({ variant = 'primary', className, type = 'button', ...rest }: ButtonProps) {
-  const classNames = [styles.button, styles[variant], className].filter(Boolean).join(' ')
+const ARROW_ICONS: Record<ButtonVariant, string> = {
+  primary: iconArrowDark,
+  secondary: iconArrowLight,
+};
 
-  return <button type={type} className={classNames} {...rest} />
+function Button({
+  variant = "primary",
+  arrow = false,
+  className,
+  type = "button",
+  children,
+  ...rest
+}: ButtonProps) {
+  const classNames = [
+    styles.button,
+    styles[variant],
+    arrow && styles.withArrow,
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <button type={type} className={classNames} {...rest}>
+      {children}
+      {arrow && (
+        <img src={ARROW_ICONS[variant]} width={20} height={20} alt="" />
+      )}
+    </button>
+  );
 }
 
-export default Button
+export default Button;
