@@ -1,0 +1,25 @@
+.button {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+
+.secondary {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--text-primary);
+}

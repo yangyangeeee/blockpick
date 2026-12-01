@@ -1,0 +1,21 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 48px 0;
+}
+
+.logo {
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.title {
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+.description {
+  margin-bottom: 16px;
+  color: var(--text-secondary);
+}

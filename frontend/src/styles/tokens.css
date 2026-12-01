@@ -1,0 +1,24 @@
+:root {
+  /* Color */
+  --bg-base: #121614;
+  --bg-raised: #1b201d;
+  --line: #2a302c;
+  --text-primary: #f2f4ef;
+  --text-secondary: #a3a9a4;
+  --text-tertiary: #6e756f;
+  --accent: #c9f26b;
+  --accent-on: #121614;
+  --accent-dim: #26301c;
+
+  /* Typography */
+  --font-body: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-display: "Unbounded", var(--font-body);
+
+  /* Shape */
+  --control-height: 48px;
+  --radius: 4px;
+
+  /* Layout — 디자인이 375px 모바일 기준이라 넓은 화면에서도 앱 폭을 제한 */
+  --layout-max-width: 480px;
+  --layout-padding-x: 20px;
+}
