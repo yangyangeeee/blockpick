@@ -11,6 +11,10 @@ Thumbs.db
 .vscode/
 *.iml
 
+# AI 도구 (개인 작업 설정)
+CLAUDE.md
+.claude/
+
 # frontend (Node)
 node_modules/
 dist/
