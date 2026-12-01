@@ -4,19 +4,42 @@
   min-height: 100svh;
 }
 
+/* 옆에서 들어오는 질문이 가로 스크롤을 만들지 않도록 자름 (clip은 sticky 버튼을 깨뜨리지 않음) */
 .body {
   display: flex;
   flex: 1;
   flex-direction: column;
   padding: 8px var(--layout-padding-x) 0;
+  overflow-x: clip;
 }
 
-.header {
+.question {
   margin-top: 36px;
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: both;
 }
 
-.content {
-  margin-top: 28px;
+.forward {
+  animation-name: slide-from-right;
+}
+
+.backward {
+  animation-name: slide-from-left;
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
 }
 
 .actions {

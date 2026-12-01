@@ -1,4 +1,5 @@
 import type {
+  BudgetOption,
   CategoryOption,
   QuestionCopy,
   SurveyAnswers,
@@ -11,6 +12,11 @@ export const QUESTION_COPIES: Record<number, QuestionCopy> = {
     eyebrow: "Q1 · CATEGORY",
     title: "어떤 업종으로\n창업할 계획인가요?",
     description: "업종마다 유동인구와 경쟁 점포를 다르게 계산해요",
+  },
+  2: {
+    eyebrow: "Q2 · BUDGET",
+    title: "초기 창업 예산은\n어느 정도인가요?",
+    description: "보증금과 인테리어를 포함한 총액 기준이에요",
   },
 };
 
@@ -32,6 +38,23 @@ export const CATEGORY_OPTIONS: CategoryOption[] = [
   { value: "ETC", label: "기타" },
 ];
 
+export const BUDGET_VALUES = [
+  "UNDER_10M",
+  "FROM_10M_TO_30M",
+  "FROM_30M_TO_50M",
+  "OVER_50M",
+  "UNDECIDED",
+] as const;
+
+export const BUDGET_OPTIONS: BudgetOption[] = [
+  { value: "UNDER_10M", label: "1,000만 원 이하" },
+  { value: "FROM_10M_TO_30M", label: "1,000~3,000만 원" },
+  { value: "FROM_30M_TO_50M", label: "3,000~5,000만 원" },
+  { value: "OVER_50M", label: "5,000만 원 이상" },
+  { value: "UNDECIDED", label: "아직 정하지 않았어요" },
+];
+
 export const INITIAL_ANSWERS: SurveyAnswers = {
   category: null,
+  budget: null,
 };

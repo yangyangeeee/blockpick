@@ -46,6 +46,15 @@ textarea {
   color: inherit;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* OS에서 '동작 줄이기'를 켠 사용자에게는 애니메이션 생략 */
 @media (prefers-reduced-motion: reduce) {
   *,

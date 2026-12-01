@@ -1,6 +1,6 @@
-import iconCheck from "../../assets/icons/icon-check.svg";
 import type { CategoryOption } from "../../types/survey";
 import styles from "./CategoryCard.module.css";
+import SelectionCheck from "./SelectionCheck";
 
 interface CategoryCardProps {
   option: CategoryOption;
@@ -14,7 +14,7 @@ function CategoryCard({ option, name, checked, onSelect }: CategoryCardProps) {
     <label className={`${styles.card} ${checked ? styles.selected : ""}`}>
       <input
         type="radio"
-        className={styles.input}
+        className="sr-only"
         name={name}
         value={option.value}
         checked={checked}
@@ -22,15 +22,7 @@ function CategoryCard({ option, name, checked, onSelect }: CategoryCardProps) {
       />
       <span className={styles.top}>
         <span className={`font-display ${styles.code}`}>{option.value}</span>
-        <span className={styles.check}>
-          <img
-            className={styles.checkIcon}
-            src={iconCheck}
-            width={18}
-            height={18}
-            alt=""
-          />
-        </span>
+        <SelectionCheck checked={checked} />
       </span>
       <span className={styles.label}>{option.label}</span>
     </label>
