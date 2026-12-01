@@ -9,6 +9,12 @@ import type {
 
 export const TOTAL_STEPS = 5;
 
+export const CONFIRM_COPY: QuestionCopy = {
+  eyebrow: `CHECK · ${TOTAL_STEPS} CONDITIONS`,
+  title: "이 조건으로\n골목을 찾을까요?",
+  description: "조건은 나중에 마이페이지에서도 바꿀 수 있어요",
+};
+
 export const QUESTION_COPIES: Record<number, QuestionCopy> = {
   1: {
     eyebrow: "Q1 · CATEGORY",

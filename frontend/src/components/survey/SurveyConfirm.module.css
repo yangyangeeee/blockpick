@@ -1,0 +1,58 @@
+.list {
+  margin: 28px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.number {
+  flex-shrink: 0;
+  min-width: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.22px;
+  color: var(--text-tertiary);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.label {
+  font-size: 12px;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+}
+
+.value {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.15px;
+}
+
+.editButton {
+  flex-shrink: 0;
+  padding: 8px 0 8px 12px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  color: var(--accent);
+  cursor: pointer;
+}

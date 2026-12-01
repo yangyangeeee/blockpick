@@ -1,13 +1,13 @@
 import { useId, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import Button from "../components/Button";
-import ComingSoon from "../components/ComingSoon";
 import TopBarBack from "../components/layout/TopBarBack";
 import BudgetStep from "../components/survey/BudgetStep";
 import CategoryStep from "../components/survey/CategoryStep";
 import OperationTypeStep from "../components/survey/OperationTypeStep";
 import PriorityStep from "../components/survey/PriorityStep";
 import QuestionHeader from "../components/survey/QuestionHeader";
+import SurveyConfirm from "../components/survey/SurveyConfirm";
 import SurveyProgress from "../components/survey/SurveyProgress";
 import AreaSearchPanel from "../components/survey/area/AreaSearchPanel";
 import AreaStep from "../components/survey/area/AreaStep";
@@ -22,16 +22,24 @@ import styles from "./SurveyPage.module.css";
 
 const FIRST_STEP = 1;
 const AREA_STEP = 3;
+const CONFIRM_STEP = TOTAL_STEPS + 1;
+const CONFIRM_PARAM_VALUE = "confirm";
 const STEP_PARAM = "step";
 const SEARCH_PARAM = "search";
+const EDIT_PARAM = "edit";
 
 type StepDirection = "forward" | "backward";
 
 function parseStep(raw: string | null): number {
+  if (raw === CONFIRM_PARAM_VALUE) return CONFIRM_STEP;
   const step = Number(raw ?? FIRST_STEP);
   const isValid =
     Number.isInteger(step) && step >= FIRST_STEP && step <= TOTAL_STEPS;
   return isValid ? step : FIRST_STEP;
+}
+
+function toStepParam(step: number): string {
+  return step === CONFIRM_STEP ? CONFIRM_PARAM_VALUE : String(step);
 }
 
 function isStepAnswered(step: number, answers: SurveyAnswers): boolean {
@@ -52,10 +60,10 @@ function isStepAnswered(step: number, answers: SurveyAnswers): boolean {
 }
 
 function getFurthestReachableStep(answers: SurveyAnswers): number {
-  for (let step = FIRST_STEP; step < TOTAL_STEPS; step++) {
+  for (let step = FIRST_STEP; step <= TOTAL_STEPS; step++) {
     if (!isStepAnswered(step, answers)) return step;
   }
-  return TOTAL_STEPS;
+  return CONFIRM_STEP;
 }
 
 function SurveyPage() {
@@ -66,6 +74,8 @@ function SurveyPage() {
 
   const requestedStep = parseStep(searchParams.get(STEP_PARAM));
   const step = Math.min(requestedStep, getFurthestReachableStep(answers));
+  const isConfirm = step === CONFIRM_STEP;
+  const isEditing = !isConfirm && searchParams.get(EDIT_PARAM) === "1";
   const isAreaSearchOpen =
     step === AREA_STEP && searchParams.get(SEARCH_PARAM) === "1";
 
@@ -77,7 +87,12 @@ function SurveyPage() {
   }
 
   if (requestedStep !== step) {
-    return <Navigate to={{ search: `?${STEP_PARAM}=${step}` }} replace />;
+    return (
+      <Navigate
+        to={{ search: `?${STEP_PARAM}=${toStepParam(step)}` }}
+        replace
+      />
+    );
   }
 
   const updateAnswer = <K extends keyof SurveyAnswers>(
@@ -85,23 +100,26 @@ function SurveyPage() {
     value: SurveyAnswers[K],
   ) => setAnswers((prev) => ({ ...prev, [key]: value }));
 
-  const isLastStep = step === TOTAL_STEPS;
+  const goToStep = (target: number) =>
+    setSearchParams({ [STEP_PARAM]: toStepParam(target) });
+  const goBack = () => navigate(-1);
 
-  const goNext = () => setSearchParams({ [STEP_PARAM]: String(step + 1) });
-  const goPrev = () => navigate(-1);
-
-  const goToConfirm = () => {};
+  const editStep = (target: number) =>
+    setSearchParams({ [STEP_PARAM]: String(target), [EDIT_PARAM]: "1" });
 
   const openAreaSearch = () =>
-    setSearchParams({ [STEP_PARAM]: String(AREA_STEP), [SEARCH_PARAM]: "1" });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set(SEARCH_PARAM, "1");
+      return next;
+    });
 
   const handleAreaSelect = (area: Area) => {
     updateAnswer("area", area);
     navigate(-1);
   };
 
-  const copy = QUESTION_COPIES[step];
-  const isFirstStep = step === FIRST_STEP;
+  const requestRecommendation = () => {};
 
   const renderStepContent = () => {
     switch (step) {
@@ -152,15 +170,53 @@ function SurveyPage() {
     }
   };
 
+  const renderActions = () => {
+    if (isConfirm) {
+      return (
+        <Button arrow onClick={requestRecommendation}>
+          골목 추천 받기
+        </Button>
+      );
+    }
+
+    const isAnswered = isStepAnswered(step, answers);
+
+    if (isEditing) {
+      return (
+        <Button disabled={!isAnswered} onClick={goBack}>
+          수정 완료
+        </Button>
+      );
+    }
+
+    const isLastStep = step === TOTAL_STEPS;
+    return (
+      <>
+        {step !== FIRST_STEP && (
+          <Button
+            variant="secondary"
+            className={styles.prevButton}
+            onClick={goBack}
+          >
+            이전
+          </Button>
+        )}
+        <Button arrow disabled={!isAnswered} onClick={() => goToStep(step + 1)}>
+          {isLastStep ? "조건 확인하기" : "다음"}
+        </Button>
+      </>
+    );
+  };
+
   return (
     <div className={styles.page}>
       <TopBarBack
         title={isAreaSearchOpen ? "지역 검색" : "골목 추천"}
-        right={`${step}/${TOTAL_STEPS}`}
+        right={isConfirm ? undefined : `${step}/${TOTAL_STEPS}`}
       />
 
       <main className={styles.body}>
-        <SurveyProgress current={step} total={TOTAL_STEPS} />
+        {!isConfirm && <SurveyProgress current={step} total={TOTAL_STEPS} />}
 
         {isAreaSearchOpen ? (
           <AreaSearchPanel onSelect={handleAreaSelect} />
@@ -168,36 +224,22 @@ function SurveyPage() {
           <>
             <div
               key={step}
-              className={`${styles.question} ${styles[direction]}`}
+              className={`${styles.question} ${styles[direction]} ${isConfirm ? styles.confirm : ""}`}
             >
-              {copy ? (
+              {isConfirm ? (
+                <SurveyConfirm answers={answers} onEdit={editStep} />
+              ) : (
                 <>
-                  <QuestionHeader titleId={titleId} {...copy} />
+                  <QuestionHeader
+                    titleId={titleId}
+                    {...QUESTION_COPIES[step]}
+                  />
                   {renderStepContent()}
                 </>
-              ) : (
-                <ComingSoon title={`Q${step}`} />
               )}
             </div>
 
-            <footer className={styles.actions}>
-              {!isFirstStep && (
-                <Button
-                  variant="secondary"
-                  className={styles.prevButton}
-                  onClick={goPrev}
-                >
-                  이전
-                </Button>
-              )}
-              <Button
-                arrow
-                disabled={!isStepAnswered(step, answers)}
-                onClick={isLastStep ? goToConfirm : goNext}
-              >
-                {isLastStep ? "조건 확인하기" : "다음"}
-              </Button>
-            </footer>
+            <footer className={styles.actions}>{renderActions()}</footer>
           </>
         )}
       </main>
