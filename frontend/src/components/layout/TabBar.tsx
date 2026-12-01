@@ -5,6 +5,7 @@ import iconHomeActive from "../../assets/icons/icon-home-active.svg";
 import iconHome from "../../assets/icons/icon-home.svg";
 import iconMyActive from "../../assets/icons/icon-my-active.svg";
 import iconMy from "../../assets/icons/icon-my.svg";
+import iconSaveActive from "../../assets/icons/icon-save-active.svg";
 import iconSave from "../../assets/icons/icon-save.svg";
 import { ROUTE_PATHS } from "../../routes/paths";
 import styles from "./TabBar.module.css";
@@ -36,7 +37,7 @@ const TAB_ITEMS: TabItem[] = [
     label: "저장",
     to: ROUTE_PATHS.saved,
     icon: iconSave,
-    activeIcon: iconSave,
+    activeIcon: iconSaveActive,
     activePaths: [ROUTE_PATHS.saved],
   },
   {
