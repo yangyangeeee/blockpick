@@ -102,6 +102,10 @@
   cursor: pointer;
 }
 
+.saved {
+  color: var(--accent);
+}
+
 .loading {
   padding: 48px 0;
   font-size: 14px;

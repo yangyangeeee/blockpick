@@ -26,3 +26,7 @@ export function toAlleyDetailPath(
   });
   return `${path}?${params}`;
 }
+
+export function toSurveyConfirmPath(): string {
+  return `${ROUTE_PATHS.survey}?step=confirm`;
+}

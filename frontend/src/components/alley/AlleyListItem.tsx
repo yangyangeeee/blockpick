@@ -4,7 +4,7 @@ import AlleyPhoto from "./AlleyPhoto";
 import styles from "./AlleyListItem.module.css";
 
 interface AlleyListItemProps {
-  rank: number;
+  rank?: number;
   name: string;
   subtitle: string;
   score: number;
@@ -23,9 +23,11 @@ function AlleyListItem({
   return (
     <li className={styles.item}>
       <Link className={styles.link} to={to}>
-        <span className={`font-display ${styles.rank}`}>
-          {formatRank(rank)}
-        </span>
+        {rank !== undefined && (
+          <span className={`font-display ${styles.rank}`}>
+            {formatRank(rank)}
+          </span>
+        )}
         <AlleyPhoto photoUrl={photoUrl} alt="" size="thumb" />
         <span className={styles.text}>
           <span className={styles.name}>{name}</span>

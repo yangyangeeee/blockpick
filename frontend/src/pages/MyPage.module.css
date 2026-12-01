@@ -1,0 +1,64 @@
+.body {
+  padding: 20px var(--layout-padding-x) 32px;
+}
+
+.stats {
+  margin-top: 32px;
+}
+
+.section {
+  margin-top: 36px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.sectionTitle {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.34px;
+}
+
+.viewAll {
+  padding: 4px 0 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+  text-decoration: none;
+}
+
+.savedList {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.empty {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.logout {
+  margin-top: 32px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}

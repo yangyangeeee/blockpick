@@ -1,4 +1,5 @@
 import { findMockAlleysByArea, toMockRecommendation } from "./alleyMock";
+import { countMockRecommendation } from "./userMock";
 import type { Area } from "../../types/area";
 import type { Recommendation } from "../../types/recommendation";
 import type { SurveyAnswers } from "../../types/survey";
@@ -27,6 +28,7 @@ export function saveMockRecommendation(answers: SurveyAnswers, area: Area) {
       JSON.stringify(recommendation),
     );
   } catch {}
+  countMockRecommendation();
   return recommendation;
 }
 

@@ -1,7 +1,9 @@
 import { useNavigate } from "react-router";
 import logoSymbol from "../../assets/logo/logo-symbol.svg";
-import { toAlleyDetailPath } from "../../routes/paths";
+import { SAVED_NOTICE, UNSAVED_NOTICE } from "../../constants/saved";
+import useSavedAlleys from "../../hooks/useSavedAlleys";
 import useTimedNotice from "../../hooks/useTimedNotice";
+import { toAlleyDetailPath } from "../../routes/paths";
 import type { AlleyRecommendation } from "../../types/recommendation";
 import { formatCount, formatManWon, formatRank } from "../../utils/format";
 import Button from "../Button";
@@ -9,8 +11,6 @@ import Label from "../Label";
 import Score from "../Score";
 import AlleyPhoto from "../alley/AlleyPhoto";
 import styles from "./TopAlleyCard.module.css";
-
-const SAVE_NOTICE = "저장 기능은 곧 열려요";
 
 interface TopAlleyCardProps {
   alley: AlleyRecommendation;
@@ -25,6 +25,18 @@ function TopAlleyCard({
 }: TopAlleyCardProps) {
   const navigate = useNavigate();
   const [notice, showNotice] = useTimedNotice();
+  const { isSaved, toggleSaved } = useSavedAlleys();
+  const saved = isSaved(alley.alleyId);
+
+  const handleSave = () => {
+    const nowSaved = toggleSaved({
+      alleyId: alley.alleyId,
+      name: alley.name,
+      score: alley.score,
+      photoUrl: alley.photoUrl,
+    });
+    showNotice(nowSaved ? SAVED_NOTICE : UNSAVED_NOTICE);
+  };
 
   const metrics = [
     {
@@ -72,9 +84,10 @@ function TopAlleyCard({
         <Button
           variant="secondary"
           className={styles.saveButton}
-          onClick={() => showNotice(SAVE_NOTICE)}
+          aria-pressed={saved}
+          onClick={handleSave}
         >
-          저장
+          {saved ? "저장됨" : "저장"}
         </Button>
         <Button
           arrow
@@ -84,7 +97,6 @@ function TopAlleyCard({
         >
           상세 분석 보기
         </Button>
-        {/* TODO: 로그인·저장 기능 구현 후 실제 저장으로 교체 */}
         <p className={styles.notice} role="status">
           {notice}
         </p>

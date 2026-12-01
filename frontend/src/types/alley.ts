@@ -42,3 +42,11 @@ export interface WeeklyAlleys {
   weekStartDate: string;
   alleys: WeeklyAlley[];
 }
+
+export interface SavedAlley {
+  alleyId: string;
+  name: string;
+  score: number;
+  photoUrl: string | null;
+  savedAt: string;
+}

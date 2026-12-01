@@ -9,10 +9,13 @@ import AlleyLocationMap from "../components/alley/AlleyLocationMap";
 import AlleyMetricGrid from "../components/alley/AlleyMetricGrid";
 import type { AlleyMetric } from "../components/alley/AlleyMetricGrid";
 import FootTrafficChart from "../components/alley/FootTrafficChart";
-import TopBarBack from "../components/layout/TopBarBack";
 import AlleyPhoto from "../components/alley/AlleyPhoto";
+import TopBarBack from "../components/layout/TopBarBack";
+import { SAVED_NOTICE, UNSAVED_NOTICE } from "../constants/saved";
 import useAlleyReport from "../hooks/useAlleyReport";
 import type { AlleyReport } from "../hooks/useAlleyReport";
+import useSavedAlleys from "../hooks/useSavedAlleys";
+import type { SaveTarget } from "../hooks/useSavedAlleys";
 import useTimedNotice from "../hooks/useTimedNotice";
 import { RECOMMENDATION_PARAM } from "../routes/paths";
 import { getWeekdayAverage, getWeekendAverage } from "../utils/alley";
@@ -20,8 +23,16 @@ import { formatPeopleParts, formatRank } from "../utils/format";
 import { getCompetitorLabel } from "../utils/survey";
 import styles from "./AlleyDetailPage.module.css";
 
-const SAVE_NOTICE = "저장 기능은 곧 열려요";
 const VACANCY_NOTICE = "공실 공간 보기는 곧 열려요";
+
+function toSaveTarget({ detail, pick }: AlleyReport): SaveTarget {
+  return {
+    alleyId: detail.alleyId,
+    name: detail.name,
+    score: pick?.score ?? detail.weeklyScore,
+    photoUrl: detail.photoUrl,
+  };
+}
 
 function buildMetrics({ detail, category }: AlleyReport): AlleyMetric[] {
   const { dailyFootTraffic, peakHours } = detail;
@@ -127,19 +138,35 @@ function AlleyDetailPage() {
   const state = useAlleyReport(alleyId, searchParams.get(RECOMMENDATION_PARAM));
   const [notice, showNotice] = useTimedNotice();
 
-  const saveButton = (
-    <button
-      type="button"
-      className={styles.saveButton}
-      onClick={() => showNotice(SAVE_NOTICE)}
-    >
-      SAVE
-    </button>
-  );
+  const { isSaved, toggleSaved } = useSavedAlleys();
+
+  const renderSaveButton = (report: AlleyReport) => {
+    const saved = isSaved(report.detail.alleyId);
+    const handleClick = () => {
+      const nowSaved = toggleSaved(toSaveTarget(report));
+      showNotice(nowSaved ? SAVED_NOTICE : UNSAVED_NOTICE);
+    };
+    return (
+      <button
+        type="button"
+        className={`${styles.saveButton} ${saved ? styles.saved : ""}`}
+        aria-pressed={saved}
+        onClick={handleClick}
+      >
+        {saved ? "SAVED" : "SAVE"}
+      </button>
+    );
+  };
 
   return (
     <>
-      <TopBarBack right={state.status === "success" ? saveButton : undefined} />
+      <TopBarBack
+        right={
+          state.status === "success"
+            ? renderSaveButton(state.report)
+            : undefined
+        }
+      />
       <main>
         {state.status === "loading" && (
           <p className={styles.loading}>골목 정보를 불러오는 중이에요</p>

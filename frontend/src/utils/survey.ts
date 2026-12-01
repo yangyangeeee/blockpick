@@ -71,3 +71,28 @@ export function summarizeAnswers(answers: SurveyAnswers): AnswerSummary[] {
     },
   ];
 }
+
+export interface ConditionRow {
+  label: string;
+  value: string;
+}
+
+export function summarizeMyConditions(answers: SurveyAnswers): ConditionRow[] {
+  const category = CATEGORY_OPTIONS.find((o) => o.value === answers.category);
+  return [
+    { label: "업종", value: category?.shortLabel ?? "-" },
+    { label: "예산", value: findLabel(BUDGET_OPTIONS, answers.budget) },
+    {
+      label: "지역",
+      value: answers.area ? formatAreaName(answers.area) : "-",
+    },
+    {
+      label: "운영 형태",
+      value: findLabel(OPERATION_TYPE_OPTIONS, answers.operationType),
+    },
+  ];
+}
+
+export function getCategoryShortLabel(category: Category | null) {
+  return CATEGORY_OPTIONS.find((o) => o.value === category)?.shortLabel ?? null;
+}

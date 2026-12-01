@@ -18,6 +18,7 @@ import {
   TOTAL_STEPS,
 } from "../constants/survey";
 import { toResultPath } from "../routes/paths";
+import { readLastConditions } from "../storage/lastConditions";
 import type { Area } from "../types/area";
 import type { SurveyAnswers } from "../types/survey";
 import styles from "./SurveyPage.module.css";
@@ -69,10 +70,20 @@ function getFurthestReachableStep(answers: SurveyAnswers): number {
   return CONFIRM_STEP;
 }
 
+function restoreAnswers(searchParams: URLSearchParams): SurveyAnswers {
+  const isConfirmEntry =
+    parseStep(searchParams.get(STEP_PARAM)) === CONFIRM_STEP &&
+    searchParams.get(ANALYZING_PARAM) !== "1";
+  if (!isConfirmEntry) return INITIAL_ANSWERS;
+  return readLastConditions() ?? INITIAL_ANSWERS;
+}
+
 function SurveyPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [answers, setAnswers] = useState<SurveyAnswers>(INITIAL_ANSWERS);
+  const [answers, setAnswers] = useState<SurveyAnswers>(() =>
+    restoreAnswers(searchParams),
+  );
   const titleId = useId();
 
   const requestedStep = parseStep(searchParams.get(STEP_PARAM));

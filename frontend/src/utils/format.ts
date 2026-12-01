@@ -34,3 +34,8 @@ export function formatMonthDay(isoDate: string): string {
   const [, month, date] = isoDate.split("-").map(Number);
   return `${month}.${date}`;
 }
+
+export function formatKoreanDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  return `${date.getMonth() + 1}월 ${date.getDate()}일`;
+}

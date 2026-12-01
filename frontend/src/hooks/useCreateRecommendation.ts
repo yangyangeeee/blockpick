@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRecommendation } from "../api/recommendations";
+import { writeLastConditions } from "../storage/lastConditions";
 import type { SurveyAnswers } from "../types/survey";
 
 type RequestState =
@@ -15,7 +16,10 @@ function useCreateRecommendation(answers: SurveyAnswers) {
     const controller = new AbortController();
 
     createRecommendation(answers, controller.signal)
-      .then(({ id }) => setState({ status: "success", recommendationId: id }))
+      .then(({ id }) => {
+        writeLastConditions(answers);
+        setState({ status: "success", recommendationId: id });
+      })
       .catch(() => {
         if (!controller.signal.aborted) setState({ status: "error" });
       });
