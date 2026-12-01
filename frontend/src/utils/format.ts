@@ -39,3 +39,18 @@ export function formatKoreanDate(isoDate: string): string {
   const date = new Date(isoDate);
   return `${date.getMonth() + 1}월 ${date.getDate()}일`;
 }
+
+export function formatDotDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${month}.${day}`;
+}
+
+export function formatMonthLabel(isoDate: string, now = new Date()): string {
+  const date = new Date(isoDate);
+  const month = `${date.getMonth() + 1}월`;
+  return date.getFullYear() === now.getFullYear()
+    ? month
+    : `${date.getFullYear()}년 ${month}`;
+}
