@@ -12,12 +12,13 @@ import SurveyProgress from "../components/survey/SurveyProgress";
 import AreaSearchPanel from "../components/survey/area/AreaSearchPanel";
 import AreaStep from "../components/survey/area/AreaStep";
 import AnalyzingStep from "../components/survey/analyzing/AnalyzingStep";
+import { SEARCHABLE_AREAS } from "../constants/areas";
 import {
   INITIAL_ANSWERS,
   QUESTION_COPIES,
   TOTAL_STEPS,
 } from "../constants/survey";
-import { toResultPath } from "../routes/paths";
+import { SURVEY_AREA_PARAM, toResultPath } from "../routes/paths";
 import { readLastConditions } from "../storage/lastConditions";
 import type { Area } from "../types/area";
 import type { SurveyAnswers } from "../types/survey";
@@ -70,7 +71,14 @@ function getFurthestReachableStep(answers: SurveyAnswers): number {
   return CONFIRM_STEP;
 }
 
+function findPresetArea(searchParams: URLSearchParams): Area | null {
+  const areaId = searchParams.get(SURVEY_AREA_PARAM);
+  return SEARCHABLE_AREAS.find((area) => area.id === areaId) ?? null;
+}
+
 function restoreAnswers(searchParams: URLSearchParams): SurveyAnswers {
+  const presetArea = findPresetArea(searchParams);
+  if (presetArea) return { ...INITIAL_ANSWERS, area: presetArea };
   const isConfirmEntry =
     parseStep(searchParams.get(STEP_PARAM)) === CONFIRM_STEP &&
     searchParams.get(ANALYZING_PARAM) !== "1";

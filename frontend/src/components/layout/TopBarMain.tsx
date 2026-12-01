@@ -12,9 +12,13 @@ function TopBarMain() {
         <Logo />
       </Link>
       <div className={styles.actions}>
-        <button type="button" className={styles.iconButton} aria-label="검색">
+        <Link
+          to={ROUTE_PATHS.search}
+          className={styles.iconButton}
+          aria-label="검색"
+        >
           <img src={iconSearch} width={24} height={24} alt="" />
-        </button>
+        </Link>
         <button type="button" className={styles.iconButton} aria-label="메뉴">
           <img src={iconMenu} width={24} height={24} alt="" />
         </button>

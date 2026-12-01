@@ -7,6 +7,7 @@ import MyPage from "./pages/MyPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ResultsPage from "./pages/ResultsPage";
 import SavedPage from "./pages/SavedPage";
+import SearchPage from "./pages/SearchPage";
 import SurveyPage from "./pages/SurveyPage";
 import { ROUTE_PATHS } from "./routes/paths";
 
@@ -27,6 +28,7 @@ function App() {
         <Route path={ROUTE_PATHS.survey} element={<SurveyPage />} />
         <Route path={ROUTE_PATHS.alleyDetail} element={<AlleyDetailPage />} />
         <Route path={ROUTE_PATHS.login} element={<LoginPage />} />
+        <Route path={ROUTE_PATHS.search} element={<SearchPage />} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

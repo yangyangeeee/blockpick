@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router";
 import iconBack from "../../assets/icons/icon-back.svg";
-import { ROUTE_PATHS } from "../../routes/paths";
+import useGoBack from "../../hooks/useGoBack";
 import styles from "./TopBar.module.css";
-
-const FIRST_ENTRY_KEY = "default";
 
 interface TopBarBackProps {
   title?: string;
@@ -12,16 +9,7 @@ interface TopBarBackProps {
 }
 
 function TopBarBack({ title, right }: TopBarBackProps) {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const handleBack = () => {
-    if (location.key === FIRST_ENTRY_KEY) {
-      navigate(ROUTE_PATHS.home);
-      return;
-    }
-    navigate(-1);
-  };
+  const handleBack = useGoBack();
 
   return (
     <header className={`${styles.topBar} ${styles.back}`}>

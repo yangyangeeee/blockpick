@@ -1,4 +1,4 @@
-import { splitByQuery } from "../../../utils/area";
+import { splitByQuery } from "../../utils/area";
 import styles from "./HighlightedText.module.css";
 
 interface HighlightedTextProps {

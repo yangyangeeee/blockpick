@@ -1,0 +1,153 @@
+.start {
+  padding: 20px var(--layout-padding-x) 24px;
+}
+
+.section + .section {
+  margin-top: 32px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.headerAction,
+.headerMeta {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+}
+
+.headerAction {
+  padding: 4px 0 4px 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-raised);
+}
+
+.chipKeyword {
+  padding: 7px 0 7px 12px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.chipRemove {
+  display: flex;
+  padding: 10px 8px 10px 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ranking {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.ranking li {
+  border-bottom: 1px solid var(--line);
+}
+
+.rankRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rankRow:active {
+  opacity: 0.6;
+}
+
+.rank {
+  width: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.3px;
+}
+
+.topRank {
+  color: var(--accent);
+}
+
+.rankText {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.rankName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.15px;
+  text-overflow: ellipsis;
+}
+
+.rankDistrict {
+  font-size: 12px;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+}
+
+.change {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  color: var(--text-tertiary);
+}
+
+.changeUp {
+  color: var(--accent);
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

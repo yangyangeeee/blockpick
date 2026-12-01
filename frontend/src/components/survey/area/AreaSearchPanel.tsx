@@ -9,11 +9,11 @@ import useRecentAreas from "../../../hooks/useRecentAreas";
 import type { Area } from "../../../types/area";
 import { searchAreas } from "../../../utils/area";
 import Tag from "../../Tag";
+import EmptySearchResult from "../../search/EmptySearchResult";
+import HighlightedText from "../../search/HighlightedText";
 import AreaListItem from "./AreaListItem";
 import AreaSearchField from "./AreaSearchField";
 import styles from "./AreaSearchPanel.module.css";
-import EmptySearchResult from "./EmptySearchResult";
-import HighlightedText from "./HighlightedText";
 
 interface AreaSearchPanelProps {
   onSelect: (area: Area) => void;

@@ -25,9 +25,19 @@
   height: 210px;
 }
 
+.result {
+  width: 64px;
+  height: 64px;
+}
+
 .thumb {
   width: 56px;
   height: 56px;
+}
+
+.mini {
+  width: 40px;
+  height: 40px;
 }
 
 .image {

@@ -47,7 +47,7 @@ const DISTRICT_NAMES_EN: Record<string, string> = {
   "11740": "Gangdong-gu",
 };
 
-interface MockAlley {
+export interface MockAlley {
   alleyId: string;
   name: string;
   address: string;
@@ -78,7 +78,7 @@ const MAPO_ALLEYS: MockAlley[] = [
     cafeCount: 12,
     dailyCounts: [13600, 12000, 13900, 15000, 19500, 26000, 24000],
     peakHours: { start: 19, end: 21 },
-    keywords: ["2030 타겟", "SNS 핫플", "주말 집중", "카페 거리"],
+    keywords: ["2030 타겟", "SNS 핫플", "주말 집중", "카페 거리", "대학가"],
   },
   {
     alleyId: "mock-yeonnam-forest",
@@ -164,9 +164,86 @@ const OTHER_ALLEYS: MockAlley[] = [
     peakHours: { start: 18, end: 21 },
     keywords: ["직장인 상권", "힙지로", "평일 저녁", "노포"],
   },
+  {
+    alleyId: "mock-seongsu-cafe",
+    name: "성수 카페거리",
+    address: "성동구 성수동1가",
+    districtCode: "11200",
+    score: 87,
+    weeklyScore: 89,
+    summary: "대형 카페가 모여 있어 주말 방문객이 많아요.",
+    reason: "카페 방문 목적의 유동인구가 많아요. 같은 업종 경쟁이 치열해요.",
+    monthlyRent: 380,
+    cafeCount: 22,
+    dailyCounts: [12000, 11500, 12500, 13000, 17000, 26000, 24000],
+    peakHours: { start: 13, end: 17 },
+    keywords: ["카페 거리", "주말 핫플", "2030 타겟", "SNS 핫플"],
+  },
+  {
+    alleyId: "mock-seongsu-station",
+    name: "성수역 2번 출구 일대",
+    address: "성동구 성수동2가",
+    districtCode: "11200",
+    score: 82,
+    weeklyScore: 83,
+    summary: "역과 가까워 평일 직장인 수요가 꾸준해요.",
+    reason: "출근·점심 시간 직장인 수요가 꾸준해요. 주말에는 조금 한산해요.",
+    monthlyRent: 340,
+    cafeCount: 14,
+    dailyCounts: [18000, 18500, 19000, 19000, 17500, 12000, 9000],
+    peakHours: { start: 12, end: 14 },
+    keywords: ["역세권", "직장인", "평일 점심", "테이크아웃"],
+  },
+  {
+    alleyId: "mock-ttukseom-forest",
+    name: "뚝섬 서울숲길",
+    address: "성동구 성수동1가",
+    districtCode: "11200",
+    score: 79,
+    weeklyScore: 80,
+    summary: "서울숲 산책객이 머무는 조용한 골목이에요.",
+    reason: "공원 산책객이 꾸준하고 분위기가 조용해요. 저녁 유동인구는 적어요.",
+    monthlyRent: 300,
+    cafeCount: 10,
+    dailyCounts: [8000, 7500, 8200, 8800, 11000, 17000, 16000],
+    peakHours: { start: 14, end: 17 },
+    keywords: ["산책", "조용한 골목", "반려견", "브런치"],
+  },
+  {
+    alleyId: "mock-seongsu-shoes",
+    name: "성수 수제화거리",
+    address: "성동구 성수동2가",
+    districtCode: "11200",
+    score: 76,
+    weeklyScore: 77,
+    summary: "공방이 많고 주변보다 임대료가 낮아요.",
+    reason:
+      "제조 공방이 많아 공방·소품 업종과 잘 어울려요. 임대료도 낮은 편이에요.",
+    monthlyRent: 210,
+    cafeCount: 6,
+    dailyCounts: [7000, 6800, 7200, 7400, 8000, 9500, 8000],
+    peakHours: { start: 11, end: 15 },
+    keywords: ["공방", "임대료 낮은", "제조업", "동네 단골"],
+  },
+  {
+    alleyId: "mock-seongsu-atelier",
+    name: "성수 아뜰리에길",
+    address: "성동구 성수동2가",
+    districtCode: "11200",
+    score: 73,
+    weeklyScore: 74,
+    summary: "작은 갤러리와 쇼룸이 모인 소규모 골목이에요.",
+    reason:
+      "작은 갤러리와 쇼룸이 많아 브랜드 공간에 어울려요. 유동인구는 적은 편이에요.",
+    monthlyRent: 240,
+    cafeCount: 7,
+    dailyCounts: [5000, 4800, 5200, 5500, 7000, 11000, 10000],
+    peakHours: { start: 14, end: 18 },
+    keywords: ["갤러리", "소규모", "브랜드 쇼룸", "조용한 골목"],
+  },
 ];
 
-const ALL_NAMED_ALLEYS = [...MAPO_ALLEYS, ...OTHER_ALLEYS];
+export const ALL_NAMED_ALLEYS = [...MAPO_ALLEYS, ...OTHER_ALLEYS];
 
 const WEEKLY_ALLEY_IDS: string[] = [
   "mock-seongsu-yeonmujang",
@@ -211,7 +288,7 @@ function getCompetitorCount(alley: MockAlley, category: Category | null) {
   return Math.round(alley.cafeCount * COMPETITOR_RATIO[category ?? "ETC"]);
 }
 
-function toDailyFootTraffic(alley: MockAlley) {
+export function toDailyFootTraffic(alley: MockAlley) {
   return DAYS_OF_WEEK.map((day, index) => ({
     day,
     count: alley.dailyCounts[index],
@@ -263,7 +340,7 @@ export function loadMockAlleyDetail(
   };
 }
 
-function getWeekStartDate(today: Date): string {
+export function getWeekStartDate(today: Date): string {
   const monday = new Date(today);
   const daysSinceMonday = (today.getDay() + 6) % 7;
   monday.setDate(today.getDate() - daysSinceMonday);
