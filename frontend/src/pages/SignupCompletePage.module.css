@@ -5,6 +5,10 @@
   padding: 160px var(--layout-padding-x) 32px;
 }
 
+.returning {
+  padding-top: 120px;
+}
+
 .symbol {
   animation: rise var(--duration-slow) var(--ease-spring) both;
 }
@@ -50,4 +54,44 @@
   gap: 8px;
   margin-top: auto;
   padding-top: 32px;
+}
+
+.returning .eyebrow {
+  margin-top: 36px;
+}
+
+.savedCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 12px 14px 12px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-dim);
+}
+
+.savedText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.savedLabel {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.12px;
+  color: var(--accent);
+}
+
+.savedName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

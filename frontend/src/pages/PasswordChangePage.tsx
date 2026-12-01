@@ -3,21 +3,19 @@ import type { FormEvent } from "react";
 import { changePassword } from "../api/me";
 import Button from "../components/Button";
 import TextField from "../components/form/TextField";
-import type { FieldStatus } from "../components/form/TextField";
 import TopBarBack from "../components/layout/TopBarBack";
 import useToast from "../hooks/useToast";
 import { isValidPassword } from "../utils/authValidation";
+import {
+  getConfirmFeedback,
+  getNewPasswordFeedback,
+} from "../utils/passwordFeedback";
+import type { FieldFeedback } from "../utils/passwordFeedback";
 import styles from "./PasswordChangePage.module.css";
 
-const PASSWORD_RULE = "영문, 숫자, 특수문자를 포함해 8자 이상";
 const CHANGED_NOTICE = "비밀번호를 바꿨어요";
 
 const EMPTY_FORM = { current: "", next: "", confirm: "" };
-
-interface Feedback {
-  status: FieldStatus;
-  message?: string;
-}
 
 function PasswordChangePage() {
   const [form, setForm] = useState(EMPTY_FORM);
@@ -34,19 +32,11 @@ function PasswordChangePage() {
     form.next === form.confirm &&
     !isSubmitting;
 
-  const nextFeedback = (): Feedback => {
+  const nextFeedback = (): FieldFeedback => {
     if (isSameAsCurrent) {
       return { status: "error", message: "지금 비밀번호와 다르게 정해 주세요" };
     }
-    const invalid = isNextTouched && !isValidPassword(form.next);
-    return { status: invalid ? "error" : "default", message: PASSWORD_RULE };
-  };
-
-  const confirmFeedback = (): Feedback => {
-    if (!form.confirm) return { status: "default" };
-    return form.confirm === form.next
-      ? { status: "success", message: "비밀번호가 일치해요" }
-      : { status: "error", message: "비밀번호가 일치하지 않아요" };
+    return getNewPasswordFeedback(form.next, isNextTouched);
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -101,7 +91,7 @@ function PasswordChangePage() {
               autoComplete="new-password"
               value={form.confirm}
               onChange={(confirm) => setForm({ ...form, confirm })}
-              {...confirmFeedback()}
+              {...getConfirmFeedback(form.next, form.confirm)}
             />
           </div>
           <Button

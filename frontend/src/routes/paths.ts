@@ -10,6 +10,7 @@ export const ROUTE_PATHS = {
   signup: "/signup",
   signupComplete: "/signup/complete",
   forgotPassword: "/forgot-password",
+  resetPassword: "/reset-password",
   search: "/search",
   history: "/history",
   settings: "/settings",
@@ -48,14 +49,38 @@ export function toSurveyWithAreaPath(areaId: string): string {
 
 export const LOGIN_REDIRECT_PARAM = "redirect";
 
-export function toLoginPath(redirectTo?: string): string {
-  if (!redirectTo) return ROUTE_PATHS.login;
+function withRedirect(path: string, redirectTo?: string | null): string {
+  if (!redirectTo) return path;
   const params = new URLSearchParams({ [LOGIN_REDIRECT_PARAM]: redirectTo });
-  return `${ROUTE_PATHS.login}?${params}`;
+  return `${path}?${params}`;
+}
+
+export function toLoginPath(redirectTo?: string | null): string {
+  return withRedirect(ROUTE_PATHS.login, redirectTo);
+}
+
+export function toSignupPath(redirectTo?: string | null): string {
+  return withRedirect(ROUTE_PATHS.signup, redirectTo);
+}
+
+export function toSignupCompletePath(redirectTo?: string | null): string {
+  return withRedirect(ROUTE_PATHS.signupComplete, redirectTo);
 }
 
 export function isSafeRedirect(path: string | null): path is string {
   return Boolean(path?.startsWith("/") && !path.startsWith("//"));
+}
+
+export function readSafeRedirect(searchParams: URLSearchParams): string | null {
+  const raw = searchParams.get(LOGIN_REDIRECT_PARAM);
+  return isSafeRedirect(raw) ? raw : null;
+}
+
+export const RESET_TOKEN_PARAM = "token";
+
+export function toResetPasswordPath(token: string): string {
+  const params = new URLSearchParams({ [RESET_TOKEN_PARAM]: token });
+  return `${ROUTE_PATHS.resetPassword}?${params}`;
 }
 
 export function toAreaBrowsePath(): string {

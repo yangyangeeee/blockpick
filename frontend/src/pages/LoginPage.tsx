@@ -6,12 +6,8 @@ import Logo from "../components/Logo";
 import TextField from "../components/form/TextField";
 import TopBarBack from "../components/layout/TopBarBack";
 import useAuth from "../hooks/useAuth";
-import usePendingSave from "../hooks/usePendingSave";
-import {
-  isSafeRedirect,
-  LOGIN_REDIRECT_PARAM,
-  ROUTE_PATHS,
-} from "../routes/paths";
+import useAuthHandoff from "../hooks/useAuthHandoff";
+import { readSafeRedirect, ROUTE_PATHS, toSignupPath } from "../routes/paths";
 import styles from "./LoginPage.module.css";
 
 const LOGIN_FAILED_MESSAGE = "이메일 또는 비밀번호가 맞지 않아요";
@@ -20,16 +16,14 @@ function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, logIn } = useAuth();
-  const applyPendingSave = usePendingSave();
+  const handOff = useAuthHandoff();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [hasError, setHasError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const rawRedirect = searchParams.get(LOGIN_REDIRECT_PARAM);
-  const redirectTo = isSafeRedirect(rawRedirect)
-    ? rawRedirect
-    : ROUTE_PATHS.home;
+  const redirect = readSafeRedirect(searchParams);
+  const redirectTo = redirect ?? ROUTE_PATHS.home;
 
   if (user && !isSubmitting) return <Navigate to={redirectTo} replace />;
 
@@ -38,7 +32,7 @@ function LoginPage() {
     setIsSubmitting(true);
     try {
       const loggedIn = await logIn(email, password);
-      applyPendingSave(loggedIn.id);
+      await handOff(loggedIn.id);
       navigate(redirectTo, { replace: true });
     } catch {
       setHasError(true);
@@ -103,7 +97,7 @@ function LoginPage() {
 
         <p className={styles.signup}>
           처음이신가요?
-          <Link className={styles.signupLink} to={ROUTE_PATHS.signup}>
+          <Link className={styles.signupLink} to={toSignupPath(redirect)}>
             회원가입
           </Link>
         </p>

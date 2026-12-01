@@ -18,6 +18,7 @@ import {
   QUESTION_COPIES,
   TOTAL_STEPS,
 } from "../constants/survey";
+import useAuth from "../hooks/useAuth";
 import { SURVEY_AREA_PARAM, toResultPath } from "../routes/paths";
 import { readLastConditions } from "../storage/lastConditions";
 import type { Area } from "../types/area";
@@ -76,21 +77,25 @@ function findPresetArea(searchParams: URLSearchParams): Area | null {
   return SEARCHABLE_AREAS.find((area) => area.id === areaId) ?? null;
 }
 
-function restoreAnswers(searchParams: URLSearchParams): SurveyAnswers {
+function restoreAnswers(
+  searchParams: URLSearchParams,
+  userId: string | null,
+): SurveyAnswers {
   const presetArea = findPresetArea(searchParams);
   if (presetArea) return { ...INITIAL_ANSWERS, area: presetArea };
   const isConfirmEntry =
     parseStep(searchParams.get(STEP_PARAM)) === CONFIRM_STEP &&
     searchParams.get(ANALYZING_PARAM) !== "1";
   if (!isConfirmEntry) return INITIAL_ANSWERS;
-  return readLastConditions() ?? INITIAL_ANSWERS;
+  return readLastConditions(userId) ?? INITIAL_ANSWERS;
 }
 
 function SurveyPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [answers, setAnswers] = useState<SurveyAnswers>(() =>
-    restoreAnswers(searchParams),
+    restoreAnswers(searchParams, user?.id ?? null),
   );
   const titleId = useId();
 

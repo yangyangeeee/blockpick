@@ -6,6 +6,7 @@ import type { SurveyAnswers } from "../types/survey";
 import { ApiError, assertOnline } from "./client";
 import { readMockSession } from "./mock/authMock";
 import {
+  claimMockGuestRecommendations,
   fillMockReasons,
   listMockRecommendations,
   loadMockRecommendation,
@@ -43,6 +44,17 @@ export async function getRecommendationHistory(): Promise<Recommendation[]> {
   const session = readMockSession();
   if (!session) throw new ApiError(UNAUTHORIZED_STATUS, "Login required");
   return listMockRecommendations(session.id);
+}
+
+export async function getLatestRecommendation(): Promise<Recommendation | null> {
+  const ownerId = readMockSession()?.id ?? null;
+  return listMockRecommendations(ownerId)[0] ?? null;
+}
+
+export async function claimGuestRecommendations(): Promise<number> {
+  const session = readMockSession();
+  if (!session) throw new ApiError(UNAUTHORIZED_STATUS, "Login required");
+  return claimMockGuestRecommendations(session.id);
 }
 
 export async function regenerateReasons(id: string): Promise<Recommendation> {

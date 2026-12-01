@@ -11,6 +11,7 @@ import {
   SEARCH_TAB_PARAM,
   SEARCH_TABS,
 } from "../constants/search";
+import useAuth from "../hooks/useAuth";
 import useRecentSearches from "../hooks/useRecentSearches";
 import useSearch from "../hooks/useSearch";
 import { readLastConditions } from "../storage/lastConditions";
@@ -40,7 +41,10 @@ function SearchPage() {
     setDraft(submittedQuery);
   }
 
-  const [category] = useState(() => readLastConditions()?.category ?? null);
+  const { user } = useAuth();
+  const [category] = useState(
+    () => readLastConditions(user?.id ?? null)?.category ?? null,
+  );
   const {
     recentSearches,
     addRecentSearch,

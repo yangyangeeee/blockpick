@@ -105,11 +105,24 @@ export function fillMockReasons(id: string): Recommendation | null {
   return target.recommendation;
 }
 
-export function listMockRecommendations(ownerId: string): Recommendation[] {
+export function listMockRecommendations(
+  ownerId: string | null,
+): Recommendation[] {
   return readStored()
     .filter((item) => item.ownerId === ownerId)
     .map((item) => item.recommendation)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function claimMockGuestRecommendations(ownerId: string): number {
+  const stored = readStored();
+  const guestItems = stored.filter((item) => item.ownerId === null);
+  if (guestItems.length === 0) return 0;
+  writeJson(
+    STORAGE_KEY,
+    stored.map((item) => (item.ownerId === null ? { ...item, ownerId } : item)),
+  );
+  return guestItems.length;
 }
 
 export function clearMockRecommendations(ownerId: string) {

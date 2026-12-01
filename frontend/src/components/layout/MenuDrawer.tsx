@@ -44,7 +44,7 @@ function DrawerContent({ onClose, onNotice }: DrawerContentProps) {
   const { user } = useAuth();
   const { savedAlleys } = useSavedAlleys();
   const profileState = useMyProfile();
-  const conditions = readLastConditions();
+  const conditions = user ? readLastConditions(user.id) : null;
 
   const go = (path: string) => {
     onClose();

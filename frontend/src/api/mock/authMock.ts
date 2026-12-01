@@ -96,13 +96,43 @@ export function toMockAuthUser(account: MockAccount): AuthUser {
   return toAuthUser(account);
 }
 
-const RESET_REQUEST_KEY = "blockpick:mock-reset-request";
+const RESET_TOKEN_KEY = "blockpick:mock-reset-token";
+const RESET_LINK_TTL_MS = 30 * 60 * 1000;
 
-export function recordMockResetRequest(email: string) {
-  try {
-    sessionStorage.setItem(
-      RESET_REQUEST_KEY,
-      JSON.stringify({ email: normalizeEmail(email), at: Date.now() }),
-    );
-  } catch {}
+interface MockResetToken {
+  token: string;
+  email: string;
+  issuedAt: number;
+}
+
+function isResetToken(value: unknown): value is MockResetToken {
+  return typeof value === "object" && value !== null && "token" in value;
+}
+
+export function issueMockResetToken(email: string): string | null {
+  const normalized = normalizeEmail(email);
+  if (!isMockEmailTaken(normalized)) return null;
+  const token = crypto.randomUUID();
+  writeJson(RESET_TOKEN_KEY, {
+    token,
+    email: normalized,
+    issuedAt: Date.now(),
+  });
+  return token;
+}
+
+export function findMockResetEmail(token: string): string | null {
+  const stored = readJson(RESET_TOKEN_KEY, isResetToken, null);
+  if (!stored || stored.token !== token) return null;
+  const isExpired = Date.now() - stored.issuedAt > RESET_LINK_TTL_MS;
+  return isExpired ? null : stored.email;
+}
+
+export function resetMockPassword(token: string, password: string): boolean {
+  const email = findMockResetEmail(token);
+  const account = readAccounts().find((a) => a.email === email);
+  if (!account) return false;
+  updateMockAccount(account.id, { password });
+  writeJson(RESET_TOKEN_KEY, null);
+  return true;
 }

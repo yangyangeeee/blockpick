@@ -23,7 +23,7 @@ function MyPage() {
   const { user, logOut } = useAuth();
   const profileState = useMyProfile();
   const { savedAlleys } = useSavedAlleys();
-  const [conditions] = useState(readLastConditions);
+  const [conditions] = useState(() => readLastConditions(user?.id ?? null));
 
   const profile =
     profileState.status === "success" ? profileState.profile : null;

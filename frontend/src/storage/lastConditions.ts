@@ -1,7 +1,12 @@
 import type { SurveyAnswers } from "../types/survey";
 import { readJson, writeJson } from "./localStore";
 
-const STORAGE_KEY = "blockpick:last-conditions";
+const KEY_PREFIX = "blockpick:last-conditions";
+const GUEST_OWNER = "guest";
+
+function toStorageKey(userId: string | null): string {
+  return `${KEY_PREFIX}:${userId ?? GUEST_OWNER}`;
+}
 
 function isSurveyAnswers(value: unknown): value is SurveyAnswers {
   return (
@@ -13,16 +18,28 @@ function isSurveyAnswers(value: unknown): value is SurveyAnswers {
   );
 }
 
-export function readLastConditions(): SurveyAnswers | null {
-  return readJson(STORAGE_KEY, isSurveyAnswers, null);
+export function readLastConditions(
+  userId: string | null,
+): SurveyAnswers | null {
+  return readJson(toStorageKey(userId), isSurveyAnswers, null);
 }
 
-export function writeLastConditions(answers: SurveyAnswers) {
-  writeJson(STORAGE_KEY, answers);
+export function writeLastConditions(
+  userId: string | null,
+  answers: SurveyAnswers,
+) {
+  writeJson(toStorageKey(userId), answers);
 }
 
-export function clearLastConditions() {
+export function clearLastConditions(userId: string | null) {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(toStorageKey(userId));
   } catch {}
+}
+
+export function claimGuestConditions(userId: string) {
+  const guestConditions = readLastConditions(null);
+  if (!guestConditions) return;
+  writeLastConditions(userId, guestConditions);
+  clearLastConditions(null);
 }

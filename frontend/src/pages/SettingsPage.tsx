@@ -61,7 +61,7 @@ function SettingsPage() {
 
   const handleClearHistory = async () => {
     await deleteRecommendationHistory();
-    clearLastConditions();
+    if (user) clearLastConditions(user.id);
     setOpenSheet(null);
     setProfileVersion((version) => version + 1);
     showToast(HISTORY_CLEARED_NOTICE);
@@ -71,7 +71,7 @@ function SettingsPage() {
     if (!user) return;
     await deleteMyAccount();
     removeSavedAlleys(user.id);
-    clearLastConditions();
+    clearLastConditions(user.id);
     await logOut(goHomeAfterLogout);
   };
 

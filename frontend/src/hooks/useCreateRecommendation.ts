@@ -3,6 +3,7 @@ import { isNetworkError } from "../api/client";
 import { createRecommendation } from "../api/recommendations";
 import { writeLastConditions } from "../storage/lastConditions";
 import type { SurveyAnswers } from "../types/survey";
+import useAuth from "./useAuth";
 
 type RequestState =
   | { status: "loading" }
@@ -12,13 +13,15 @@ type RequestState =
 function useCreateRecommendation(answers: SurveyAnswers) {
   const [state, setState] = useState<RequestState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
 
   useEffect(() => {
     const controller = new AbortController();
 
     createRecommendation(answers, controller.signal)
       .then(({ id }) => {
-        writeLastConditions(answers);
+        writeLastConditions(userId, answers);
         setState({ status: "success", recommendationId: id });
       })
       .catch((error: unknown) => {
@@ -28,7 +31,7 @@ function useCreateRecommendation(answers: SurveyAnswers) {
       });
 
     return () => controller.abort();
-  }, [answers, attempt]);
+  }, [answers, attempt, userId]);
 
   const retry = () => {
     setState({ status: "loading" });

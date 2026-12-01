@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router";
+import { Navigate, useParams } from "react-router";
 import EmptyState from "../components/EmptyState";
 import Label from "../components/Label";
 import Tag from "../components/Tag";
@@ -8,8 +8,9 @@ import AlleyListItem from "../components/alley/AlleyListItem";
 import NoMatchResult from "../components/results/NoMatchResult";
 import ReasonFallbackResult from "../components/results/ReasonFallbackResult";
 import TopAlleyCard from "../components/results/TopAlleyCard";
+import useLatestRecommendation from "../hooks/useLatestRecommendation";
 import useRecommendation from "../hooks/useRecommendation";
-import { toAlleyDetailPath } from "../routes/paths";
+import { toAlleyDetailPath, toResultPath } from "../routes/paths";
 import type { Recommendation } from "../types/recommendation";
 import { buildConditionTags, getCompetitorLabel } from "../utils/survey";
 import styles from "./ResultsPage.module.css";
@@ -101,6 +102,23 @@ function ResultLoader({ recommendationId }: { recommendationId: string }) {
   );
 }
 
+function LatestResult() {
+  const state = useLatestRecommendation();
+
+  if (state.status === "loading") {
+    return <p className={styles.loading}>추천 결과를 불러오는 중이에요</p>;
+  }
+  if (state.recommendationId) {
+    return <Navigate to={toResultPath(state.recommendationId)} replace />;
+  }
+  return (
+    <EmptyState
+      title="아직 받은 추천이 없어요"
+      description="조건 5가지만 알려주면 나에게 맞는 골목을 찾아드릴게요."
+    />
+  );
+}
+
 function ResultsPage() {
   const { recommendationId } = useParams();
 
@@ -111,10 +129,7 @@ function ResultsPage() {
         {recommendationId ? (
           <ResultLoader recommendationId={recommendationId} />
         ) : (
-          <EmptyState
-            title="아직 받은 추천이 없어요"
-            description="조건 5가지만 알려주면 나에게 맞는 골목을 찾아드릴게요."
-          />
+          <LatestResult />
         )}
       </main>
     </>

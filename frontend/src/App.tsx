@@ -12,6 +12,7 @@ import MyPage from "./pages/MyPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import PasswordChangePage from "./pages/PasswordChangePage";
 import ProfileEditPage from "./pages/ProfileEditPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ResultsPage from "./pages/ResultsPage";
 import SavedPage from "./pages/SavedPage";
 import SearchPage from "./pages/SearchPage";
@@ -54,6 +55,10 @@ function App() {
               <Route
                 path={ROUTE_PATHS.forgotPassword}
                 element={<ForgotPasswordPage />}
+              />
+              <Route
+                path={ROUTE_PATHS.resetPassword}
+                element={<ResetPasswordPage />}
               />
               <Route
                 path={ROUTE_PATHS.signupComplete}

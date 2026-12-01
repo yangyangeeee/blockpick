@@ -5,8 +5,14 @@ import SignupTermsStep from "../components/auth/SignupTermsStep";
 import TopBarBack from "../components/layout/TopBarBack";
 import { SIGNUP_STEP_PARAM, SIGNUP_TERMS_STEP, TERMS } from "../constants/auth";
 import useAuth from "../hooks/useAuth";
-import usePendingSave from "../hooks/usePendingSave";
-import { ROUTE_PATHS } from "../routes/paths";
+import useAuthHandoff from "../hooks/useAuthHandoff";
+import {
+  readSafeRedirect,
+  ROUTE_PATHS,
+  toSignupCompletePath,
+  toSignupPath,
+} from "../routes/paths";
+import type { SignupCompleteState } from "./SignupCompletePage";
 import type { Agreements, SignupInfo } from "../types/auth";
 import { isSignupInfoComplete } from "../utils/authValidation";
 
@@ -29,19 +35,20 @@ function SignupPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, signUp } = useAuth();
-  const applyPendingSave = usePendingSave();
+  const handOff = useAuthHandoff();
   const [info, setInfo] = useState<SignupInfo>(INITIAL_INFO);
   const [agreements, setAgreements] = useState(INITIAL_AGREEMENTS);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const redirect = readSafeRedirect(searchParams);
   const isTermsStep = searchParams.get(SIGNUP_STEP_PARAM) === SIGNUP_TERMS_STEP;
 
   if (user && !isSubmitting) {
-    return <Navigate to={ROUTE_PATHS.home} replace />;
+    return <Navigate to={redirect ?? ROUTE_PATHS.home} replace />;
   }
   if (isTermsStep && !isSignupInfoComplete(info)) {
-    return <Navigate to={ROUTE_PATHS.signup} replace />;
+    return <Navigate to={toSignupPath(redirect)} replace />;
   }
 
   const goToTerms = () => {
@@ -60,8 +67,9 @@ function SignupPage() {
         nickname: info.nickname.trim(),
         agreements,
       });
-      applyPendingSave(signedUp.id);
-      navigate(ROUTE_PATHS.signupComplete, { replace: true });
+      const savedAlley = await handOff(signedUp.id, { announceSave: false });
+      const state: SignupCompleteState = { savedAlley };
+      navigate(toSignupCompletePath(redirect), { replace: true, state });
     } catch {
       setErrorMessage(SIGNUP_FAILED_MESSAGE);
       setIsSubmitting(false);
