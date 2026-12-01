@@ -31,6 +31,7 @@ function TopAlleyCard({
       name: alley.name,
       address: alley.address,
       score: alley.score,
+      scoreBasis: "conditions",
       photoUrl: alley.photoUrl,
     });
   };

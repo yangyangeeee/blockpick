@@ -49,7 +49,7 @@
   display: flex;
   align-items: center;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-raised);
 }
 

@@ -27,6 +27,7 @@
   /* Shape */
   --control-height: 48px;
   --radius: 4px;
+  --radius-pill: 999px;
 
   /* Motion */
   --duration-fast: 120ms;

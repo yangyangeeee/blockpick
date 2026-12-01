@@ -12,6 +12,7 @@ export const ROUTE_PATHS = {
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
   search: "/search",
+  ranking: "/ranking",
   history: "/history",
   settings: "/settings",
   settingsProfile: "/settings/profile",

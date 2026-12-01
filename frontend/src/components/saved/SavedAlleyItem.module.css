@@ -70,6 +70,28 @@
   color: var(--accent);
 }
 
+.basis {
+  align-self: center;
+  margin-left: 2px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.1px;
+}
+
+.conditions {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.weekly {
+  border-color: var(--line);
+  color: var(--text-tertiary);
+}
+
 .unsave {
   display: flex;
   flex-shrink: 0;

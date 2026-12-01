@@ -6,14 +6,11 @@ import AlleyListItem from "../components/alley/AlleyListItem";
 import HomeSkeleton from "../components/home/HomeSkeleton";
 import WeeklyFeatureCard from "../components/home/WeeklyFeatureCard";
 import TopBarMain from "../components/layout/TopBarMain";
-import useToast from "../hooks/useToast";
 import useWeeklyAlleys from "../hooks/useWeeklyAlleys";
 import { ROUTE_PATHS, toAlleyDetailPath } from "../routes/paths";
 import type { WeeklyAlleys } from "../types/alley";
 import { formatMonthDay } from "../utils/format";
 import styles from "./HomePage.module.css";
-
-const RANKING_NOTICE = "전체 순위는 곧 열려요";
 
 interface WeeklyRankingProps {
   weekly: WeeklyAlleys;
@@ -70,7 +67,6 @@ function WeeklyRanking({ weekly, onViewAll }: WeeklyRankingProps) {
 function HomePage() {
   const navigate = useNavigate();
   const { state, retry } = useWeeklyAlleys();
-  const showToast = useToast();
 
   return (
     <>
@@ -85,7 +81,7 @@ function HomePage() {
           <>
             <WeeklyRanking
               weekly={state.weekly}
-              onViewAll={() => showToast(RANKING_NOTICE)}
+              onViewAll={() => navigate(ROUTE_PATHS.ranking)}
             />
             <Button
               arrow

@@ -12,6 +12,7 @@ import MyPage from "./pages/MyPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import PasswordChangePage from "./pages/PasswordChangePage";
 import ProfileEditPage from "./pages/ProfileEditPage";
+import RankingPage from "./pages/RankingPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ResultsPage from "./pages/ResultsPage";
 import SavedPage from "./pages/SavedPage";
@@ -65,6 +66,7 @@ function App() {
                 element={<SignupCompletePage />}
               />
               <Route path={ROUTE_PATHS.search} element={<SearchPage />} />
+              <Route path={ROUTE_PATHS.ranking} element={<RankingPage />} />
               <Route element={<RequireAuth />}>
                 <Route path={ROUTE_PATHS.history} element={<HistoryPage />} />
                 <Route path={ROUTE_PATHS.settings} element={<SettingsPage />} />

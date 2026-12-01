@@ -1,7 +1,12 @@
-import type { AlleyDetail, WeeklyAlleys } from "../types/alley";
+import type { AlleyDetail, WeeklyAlleys, WeeklyRanking } from "../types/alley";
 import type { Category } from "../types/survey";
 import { ApiError, assertOnline } from "./client";
-import { loadMockAlleyDetail, loadMockWeeklyAlleys } from "./mock/alleyMock";
+import {
+  listMockRankingDistricts,
+  loadMockAlleyDetail,
+  loadMockWeeklyAlleys,
+  loadMockWeeklyRanking,
+} from "./mock/alleyMock";
 import { waitWithAbort } from "./mock/recommendationMock";
 
 const MOCK_HOME_DELAY_MS = 700;
@@ -26,4 +31,18 @@ export async function getWeeklyAlleys(): Promise<WeeklyAlleys> {
   await waitWithAbort(MOCK_HOME_DELAY_MS);
   assertOnline();
   return loadMockWeeklyAlleys();
+}
+
+export async function getWeeklyRanking(
+  category: Category | null,
+  districtCode: string | null,
+): Promise<WeeklyRanking> {
+  assertOnline();
+  await waitWithAbort(MOCK_DETAIL_DELAY_MS);
+  assertOnline();
+  return loadMockWeeklyRanking(category, districtCode);
+}
+
+export function getRankingDistricts() {
+  return listMockRankingDistricts();
 }

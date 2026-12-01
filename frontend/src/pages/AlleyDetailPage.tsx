@@ -16,14 +16,11 @@ import useAlleyReport from "../hooks/useAlleyReport";
 import type { AlleyReport } from "../hooks/useAlleyReport";
 import useSavedAlleys from "../hooks/useSavedAlleys";
 import type { SaveTarget } from "../hooks/useSavedAlleys";
-import useToast from "../hooks/useToast";
 import { RECOMMENDATION_PARAM, ROUTE_PATHS } from "../routes/paths";
 import { getWeekdayAverage, getWeekendAverage } from "../utils/alley";
 import { formatPeopleParts, formatRank } from "../utils/format";
 import { getCompetitorLabel } from "../utils/survey";
 import styles from "./AlleyDetailPage.module.css";
-
-const VACANCY_NOTICE = "공실 공간 보기는 곧 열려요";
 
 function toSaveTarget({ detail, pick }: AlleyReport): SaveTarget {
   return {
@@ -31,6 +28,7 @@ function toSaveTarget({ detail, pick }: AlleyReport): SaveTarget {
     name: detail.name,
     address: detail.address,
     score: pick?.score ?? detail.weeklyScore,
+    scoreBasis: pick ? "conditions" : "weekly",
     photoUrl: detail.photoUrl,
   };
 }
@@ -61,10 +59,15 @@ function buildMetrics({ detail, category }: AlleyReport): AlleyMetric[] {
 
 interface AlleyReportViewProps {
   report: AlleyReport;
-  onVacancyClick: () => void;
+  saved: boolean;
+  onToggleSave: () => void;
 }
 
-function AlleyReportView({ report, onVacancyClick }: AlleyReportViewProps) {
+function AlleyReportView({
+  report,
+  saved,
+  onToggleSave,
+}: AlleyReportViewProps) {
   const { detail, pick } = report;
 
   return (
@@ -125,9 +128,19 @@ function AlleyReportView({ report, onVacancyClick }: AlleyReportViewProps) {
           </ul>
         </section>
 
-        <Button arrow className={styles.vacancyButton} onClick={onVacancyClick}>
-          이 골목의 공실 공간 보기
-        </Button>
+        {saved ? (
+          <Button
+            variant="secondary"
+            className={styles.saveMain}
+            onClick={onToggleSave}
+          >
+            저장 취소하기
+          </Button>
+        ) : (
+          <Button arrow className={styles.saveMain} onClick={onToggleSave}>
+            이 골목 저장하기
+          </Button>
+        )}
       </div>
     </>
   );
@@ -166,8 +179,6 @@ function AlleyDetailPage() {
   const { alleyId = "" } = useParams();
   const [searchParams] = useSearchParams();
   const state = useAlleyReport(alleyId, searchParams.get(RECOMMENDATION_PARAM));
-  const showToast = useToast();
-
   const { isSaved, toggleSaved } = useSavedAlleys();
 
   const renderSaveButton = (report: AlleyReport) => {
@@ -202,7 +213,8 @@ function AlleyDetailPage() {
         {state.status === "success" && (
           <AlleyReportView
             report={state.report}
-            onVacancyClick={() => showToast(VACANCY_NOTICE)}
+            saved={isSaved(state.report.detail.alleyId)}
+            onToggleSave={() => toggleSaved(toSaveTarget(state.report))}
           />
         )}
       </main>

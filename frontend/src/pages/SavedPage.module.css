@@ -25,11 +25,48 @@
   color: var(--accent);
 }
 
+.basisNotice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.basisText {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: -0.12px;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.basisAction {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
 .toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin: 16px 0 8px;
+}
+
+.basisNotice + .toolbar {
+  justify-content: flex-end;
+  margin-top: 8px;
 }
 
 .caption {
@@ -51,6 +88,6 @@
   font-size: 12px;
   line-height: 1.5;
   letter-spacing: -0.12px;
-  color: var(--text-tertiary);
+  color: var(--accent);
   word-break: keep-all;
 }

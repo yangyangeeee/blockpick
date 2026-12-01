@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import iconBookmarkFilled from "../../assets/icons/icon-bookmark-filled.svg";
 import { toAlleyDetailPath } from "../../routes/paths";
-import type { SavedAlley } from "../../types/alley";
+import type { SavedAlley, ScoreBasis } from "../../types/alley";
 import { formatKoreanDate } from "../../utils/format";
 import AlleyPhoto from "../alley/AlleyPhoto";
 import styles from "./SavedAlleyItem.module.css";
@@ -17,11 +17,17 @@ function describeChange(change: number) {
   return { text: `▼ ${-change}`, label: `${-change}점 내렸어요` };
 }
 
+const SCORE_BASIS_LABELS: Record<ScoreBasis, string> = {
+  conditions: "내 조건",
+  weekly: "주간 점수",
+};
+
 function SavedAlleyItem({ alley, scoreChange, onUnsave }: SavedAlleyItemProps) {
   const meta = [alley.address, `${formatKoreanDate(alley.savedAt)} 저장`]
     .filter(Boolean)
     .join(" · ");
   const change = scoreChange !== 0 ? describeChange(scoreChange) : null;
+  const basis = alley.scoreBasis ?? "conditions";
 
   return (
     <li className={styles.item}>
@@ -43,6 +49,9 @@ function SavedAlleyItem({ alley, scoreChange, onUnsave }: SavedAlleyItemProps) {
                 <span className="sr-only">, {change.label}</span>
               </span>
             )}
+            <span className={`${styles.basis} ${styles[basis]}`}>
+              {SCORE_BASIS_LABELS[basis]}
+            </span>
           </span>
         </span>
       </Link>

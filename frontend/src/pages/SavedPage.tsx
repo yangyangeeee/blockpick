@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import Button from "../components/Button";
 import EmptyPanel from "../components/EmptyPanel";
 import DropdownCompact from "../components/form/DropdownCompact";
@@ -37,7 +37,7 @@ function SavedPage() {
       return (
         <EmptyPanel
           title="로그인하면 골목을 저장할 수 있어요"
-          description={"저장한 골목은 점수가 바뀔 때\n알림으로 알려드려요"}
+          description={"저장한 골목은 점수가 바뀌면\n▲▼로 바로 알 수 있어요"}
         >
           <Button
             arrow
@@ -70,10 +70,27 @@ function SavedPage() {
       );
     }
 
+    const hasWeeklyScore = savedAlleys.some(
+      (alley) => alley.scoreBasis === "weekly",
+    );
+
     return (
       <>
+        {hasWeeklyScore && (
+          <div className={styles.basisNotice}>
+            <p className={styles.basisText}>
+              조건 없이 저장한 골목은 주간 점수로 보여요.{"\n"}조건을 입력하면
+              내 기준으로 다시 계산해요
+            </p>
+            <Link className={styles.basisAction} to={ROUTE_PATHS.survey}>
+              입력
+            </Link>
+          </div>
+        )}
         <div className={styles.toolbar}>
-          <p className={styles.caption}>점수는 내 창업 조건 기준이에요</p>
+          {!hasWeeklyScore && (
+            <p className={styles.caption}>점수는 내 창업 조건 기준이에요</p>
+          )}
           <DropdownCompact
             label="정렬"
             value={sort}
@@ -92,8 +109,8 @@ function SavedPage() {
           ))}
         </ul>
         <p className={styles.footnote}>
-          점수가 바뀐 골목은 ▲▼로 표시돼요. 저장한 날 이후 새 데이터가 들어오면
-          다시 계산해요.
+          새 분기 데이터가 들어오면 점수를 다시 계산하고, 바뀐 골목에 ▲▼를
+          표시해요.
         </p>
       </>
     );

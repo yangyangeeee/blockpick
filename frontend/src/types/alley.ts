@@ -43,11 +43,33 @@ export interface WeeklyAlleys {
   alleys: WeeklyAlley[];
 }
 
+export type ScoreBasis = "conditions" | "weekly";
+
 export interface SavedAlley {
   alleyId: string;
   name: string;
   address?: string;
   score: number;
+  scoreBasis?: ScoreBasis;
   photoUrl: string | null;
   savedAt: string;
+}
+
+export type RankChange = number | "NEW";
+
+export interface RankedAlley {
+  alleyId: string;
+  rank: number;
+  name: string;
+  districtName: string;
+  score: number;
+  rankChange: RankChange;
+  photoUrl: string | null;
+}
+
+export interface WeeklyRanking {
+  weekStartDate: string;
+  regionName: string;
+  totalCount: number;
+  alleys: RankedAlley[];
 }
