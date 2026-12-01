@@ -2,6 +2,7 @@
   /* Color */
   --bg-base: #121614;
   --bg-raised: #1b201d;
+  --bg-sunken: #0e1110;
   --line: #2a302c;
   --text-primary: #f2f4ef;
   --text-secondary: #a3a9a4;
@@ -11,6 +12,7 @@
   --accent-dim: #26301c;
   --danger: #ff6b5c;
   --overlay: rgb(0 0 0 / 60%);
+  --shadow-menu: 0 12px 28px rgb(0 0 0 / 45%);
   /* 사진이 없을 때의 자리표시 그라데이션 */
   --photo-placeholder-from: #8c8c87;
   --photo-placeholder-to: #292b29;

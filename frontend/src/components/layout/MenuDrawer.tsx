@@ -27,7 +27,7 @@ import { getInitials } from "../../utils/authValidation";
 import { summarizeProfileConditions } from "../../utils/survey";
 import Button from "../Button";
 import Logo from "../Logo";
-import MenuIcon from "./MenuIcon";
+import MaskIcon from "../MaskIcon";
 import styles from "./MenuDrawer.module.css";
 
 const COMING_SOON_NOTICE = "곧 열려요";
@@ -84,7 +84,7 @@ function DrawerContent({ onClose, onNotice }: DrawerContentProps) {
           aria-current={isCurrent ? "page" : undefined}
           onClick={() => go(path)}
         >
-          <MenuIcon src={icon} />
+          <MaskIcon src={icon} size={20} className={styles.icon} />
           <span className={styles.itemLabel}>{label}</span>
           {isCurrent ? <span className={styles.currentMark} /> : trailing}
         </button>
@@ -95,7 +95,7 @@ function DrawerContent({ onClose, onNotice }: DrawerContentProps) {
   const renderSoon = (icon: string, label: string) => (
     <li>
       <div className={`${styles.item} ${styles.muted}`} aria-disabled="true">
-        <MenuIcon src={icon} />
+        <MaskIcon src={icon} size={20} className={styles.icon} />
         <span className={styles.itemLabel}>{label}</span>
         <span className={`font-display ${styles.soon}`}>
           SOON<span className="sr-only">, 준비 중</span>
@@ -193,7 +193,7 @@ function DrawerContent({ onClose, onNotice }: DrawerContentProps) {
               className={styles.item}
               onClick={() => notify(COMING_SOON_NOTICE)}
             >
-              <MenuIcon src={iconNotice} />
+              <MaskIcon src={iconNotice} size={20} className={styles.icon} />
               <span className={styles.itemLabel}>공지사항</span>
             </button>
           </li>
@@ -203,7 +203,7 @@ function DrawerContent({ onClose, onNotice }: DrawerContentProps) {
               className={styles.item}
               onClick={() => notify(COMING_SOON_NOTICE)}
             >
-              <MenuIcon src={iconChat} />
+              <MaskIcon src={iconChat} size={20} className={styles.icon} />
               <span className={styles.itemLabel}>문의하기</span>
             </button>
           </li>

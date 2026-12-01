@@ -6,16 +6,9 @@ import { CATEGORY_OPTIONS } from "../../constants/survey";
 import type { ProfileUpdate } from "../../types/user";
 import { getInitials, isValidNickname } from "../../utils/authValidation";
 import Button from "../Button";
-import SelectField from "../form/SelectField";
+import Dropdown from "../form/Dropdown";
 import TextField from "../form/TextField";
 import styles from "./ProfileForm.module.css";
-
-const NO_CATEGORY = "";
-
-const CATEGORY_SELECT_OPTIONS = [
-  { value: NO_CATEGORY, label: "선택 안 함" },
-  ...CATEGORY_OPTIONS.map(({ value, label }) => ({ value, label })),
-];
 
 interface ProfileFormProps {
   initial: ProfileUpdate;
@@ -41,11 +34,6 @@ function ProfileForm({
   const [form, setForm] = useState(initial);
   const nicknameValid = isValidNickname(form.nickname);
   const canSave = nicknameValid && !isSameProfile(form, initial) && !isSaving;
-
-  const handleCategoryChange = (value: string) => {
-    const option = CATEGORY_OPTIONS.find((o) => o.value === value);
-    setForm({ ...form, category: option?.value ?? null });
-  };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -81,11 +69,11 @@ function ProfileForm({
               : `닉네임은 ${NICKNAME_MIN_LENGTH}~${NICKNAME_MAX_LENGTH}자로 정해 주세요`
           }
         />
-        <SelectField
+        <Dropdown
           label="관심 업종"
-          value={form.category ?? NO_CATEGORY}
-          options={CATEGORY_SELECT_OPTIONS}
-          onChange={handleCategoryChange}
+          value={form.category}
+          options={CATEGORY_OPTIONS}
+          onChange={(category) => setForm({ ...form, category })}
         />
         <fieldset className={styles.stageGroup}>
           <legend className={styles.legend}>창업 단계</legend>

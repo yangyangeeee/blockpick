@@ -10,12 +10,18 @@ export const SEARCH_TABS = [
   { value: "area", label: "지역" },
 ] as const;
 
-export const SEARCH_SORT_VALUES = ["fit", "footTraffic", "rent"] as const;
+export const SEARCH_SORT_VALUES = [
+  "fit",
+  "footTraffic",
+  "rent",
+  "competition",
+] as const;
 
 export const SEARCH_SORT_OPTIONS = [
   { value: "fit", label: "적합도순" },
-  { value: "footTraffic", label: "유동인구순" },
-  { value: "rent", label: "임대료 낮은순" },
+  { value: "footTraffic", label: "유동인구 많은 순" },
+  { value: "rent", label: "임대료 낮은 순" },
+  { value: "competition", label: "경쟁 적은 순" },
 ] as const;
 
 export const SEARCH_TOPICS = [

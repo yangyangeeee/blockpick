@@ -1,4 +1,3 @@
-import iconChevronDown from "../../assets/icons/icon-chevron-down.svg";
 import {
   SEARCH_SORT_OPTIONS,
   SEARCH_TABS,
@@ -6,16 +5,13 @@ import {
 } from "../../constants/search";
 import type { SearchResult, SearchSort, SearchTab } from "../../types/search";
 import Tag from "../Tag";
+import DropdownCompact from "../form/DropdownCompact";
 import AreaResultItem from "./AreaResultItem";
 import EmptySearchResult from "./EmptySearchResult";
 import SearchAlleyItem from "./SearchAlleyItem";
 import styles from "./SearchResults.module.css";
 
 const FALLBACK_TOPIC_COUNT = 4;
-
-function toSort(value: string): SearchSort {
-  return SEARCH_SORT_OPTIONS.find((o) => o.value === value)?.value ?? "fit";
-}
 
 interface SearchResultsProps {
   query: string;
@@ -95,21 +91,12 @@ function SearchResults({
               ) : (
                 <span />
               )}
-              <label className={styles.sort}>
-                <span className="sr-only">정렬</span>
-                <select
-                  className={styles.sortSelect}
-                  value={sort}
-                  onChange={(event) => onSortChange(toSort(event.target.value))}
-                >
-                  {SEARCH_SORT_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <img src={iconChevronDown} width={14} height={14} alt="" />
-              </label>
+              <DropdownCompact
+                label="정렬"
+                value={sort}
+                options={SEARCH_SORT_OPTIONS}
+                onChange={onSortChange}
+              />
             </div>
             <ul className={styles.alleyList}>
               {result.alleys.map((alley) => (

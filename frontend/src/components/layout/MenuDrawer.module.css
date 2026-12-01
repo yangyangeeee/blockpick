@@ -209,11 +209,7 @@ button.item:active {
 }
 
 .icon {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  background: var(--text-secondary);
-  mask: var(--icon) center / contain no-repeat;
+  color: var(--text-secondary);
 }
 
 .itemLabel {
@@ -226,7 +222,7 @@ button.item:active {
 }
 
 .current .icon {
-  background: var(--accent);
+  color: var(--accent);
 }
 
 .currentMark {
@@ -241,7 +237,7 @@ button.item:active {
 }
 
 .muted .icon {
-  background: var(--text-tertiary);
+  color: var(--text-tertiary);
 }
 
 div.item {

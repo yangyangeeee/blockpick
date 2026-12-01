@@ -64,35 +64,6 @@
   color: var(--accent);
 }
 
-.sort {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.sort img {
-  pointer-events: none;
-}
-
-.sortSelect {
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.13px;
-  color: var(--text-secondary);
-  text-align: right;
-  cursor: pointer;
-  appearance: none;
-}
-
-.sortSelect option {
-  background: var(--bg-raised);
-}
-
 .alleyList,
 .areaList {
   margin: 0;

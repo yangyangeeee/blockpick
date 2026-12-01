@@ -55,6 +55,7 @@ const SORTERS: Record<
     getWeekendAverage(toDailyFootTraffic(b)) -
     getWeekendAverage(toDailyFootTraffic(a)),
   rent: () => (a, b) => a.monthlyRent - b.monthlyRent,
+  competition: () => (a, b) => a.cafeCount - b.cafeCount,
 };
 
 export function searchMockAlleys(
