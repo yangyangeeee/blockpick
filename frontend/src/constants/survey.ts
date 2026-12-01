@@ -18,6 +18,10 @@ export const QUESTION_COPIES: Record<number, QuestionCopy> = {
     title: "초기 창업 예산은\n어느 정도인가요?",
     description: "보증금과 인테리어를 포함한 총액 기준이에요",
   },
+  3: {
+    eyebrow: "Q3 · AREA",
+    title: "창업을 희망하는\n지역은 어디인가요?",
+  },
 };
 
 export const CATEGORY_VALUES = [
@@ -57,4 +61,5 @@ export const BUDGET_OPTIONS: BudgetOption[] = [
 export const INITIAL_ANSWERS: SurveyAnswers = {
   category: null,
   budget: null,
+  area: null,
 };

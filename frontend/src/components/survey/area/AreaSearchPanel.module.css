@@ -1,0 +1,72 @@
+.panel {
+  margin-top: 20px;
+  padding-bottom: 24px;
+  animation: appear var(--duration-base) var(--ease-out) both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.section {
+  margin-top: 24px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.sectionLabel {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  color: var(--text-secondary);
+}
+
+.clearAllButton {
+  padding: 4px 0 4px 8px;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.results {
+  margin-top: 8px;
+}
+
+.resultCount {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+}
+
+.fallback {
+  margin-top: 36px;
+}

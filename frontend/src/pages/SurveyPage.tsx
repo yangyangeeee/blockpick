@@ -7,16 +7,21 @@ import BudgetStep from "../components/survey/BudgetStep";
 import CategoryStep from "../components/survey/CategoryStep";
 import QuestionHeader from "../components/survey/QuestionHeader";
 import SurveyProgress from "../components/survey/SurveyProgress";
+import AreaSearchPanel from "../components/survey/area/AreaSearchPanel";
+import AreaStep from "../components/survey/area/AreaStep";
 import {
   INITIAL_ANSWERS,
   QUESTION_COPIES,
   TOTAL_STEPS,
 } from "../constants/survey";
+import type { Area } from "../types/area";
 import type { SurveyAnswers } from "../types/survey";
 import styles from "./SurveyPage.module.css";
 
 const FIRST_STEP = 1;
+const AREA_STEP = 3;
 const STEP_PARAM = "step";
+const SEARCH_PARAM = "search";
 
 type StepDirection = "forward" | "backward";
 
@@ -33,6 +38,8 @@ function isStepAnswered(step: number, answers: SurveyAnswers): boolean {
       return answers.category !== null;
     case 2:
       return answers.budget !== null;
+    case 3:
+      return answers.area !== null;
     default:
       return false;
   }
@@ -53,6 +60,8 @@ function SurveyPage() {
 
   const requestedStep = parseStep(searchParams.get(STEP_PARAM));
   const step = Math.min(requestedStep, getFurthestReachableStep(answers));
+  const isAreaSearchOpen =
+    step === AREA_STEP && searchParams.get(SEARCH_PARAM) === "1";
 
   const [prevStep, setPrevStep] = useState(step);
   const [direction, setDirection] = useState<StepDirection>("forward");
@@ -72,6 +81,15 @@ function SurveyPage() {
 
   const goNext = () => setSearchParams({ [STEP_PARAM]: String(step + 1) });
   const goPrev = () => navigate(-1);
+
+  // 검색 화면도 방문 기록으로 열어, 어떤 뒤로가기든 검색만 닫히게 함
+  const openAreaSearch = () =>
+    setSearchParams({ [STEP_PARAM]: String(AREA_STEP), [SEARCH_PARAM]: "1" });
+
+  const handleAreaSelect = (area: Area) => {
+    updateAnswer("area", area);
+    navigate(-1);
+  };
 
   const copy = QUESTION_COPIES[step];
   const isFirstStep = step === FIRST_STEP;
@@ -94,6 +112,14 @@ function SurveyPage() {
             labelledBy={titleId}
           />
         );
+      case 3:
+        return (
+          <AreaStep
+            value={answers.area}
+            onChange={(area) => updateAnswer("area", area)}
+            onOpenSearch={openAreaSearch}
+          />
+        );
       default:
         return null;
     }
@@ -101,40 +127,52 @@ function SurveyPage() {
 
   return (
     <div className={styles.page}>
-      <TopBarBack title="골목 추천" right={`${step}/${TOTAL_STEPS}`} />
+      <TopBarBack
+        title={isAreaSearchOpen ? "지역 검색" : "골목 추천"}
+        right={`${step}/${TOTAL_STEPS}`}
+      />
 
       <main className={styles.body}>
         <SurveyProgress current={step} total={TOTAL_STEPS} />
 
-        <div key={step} className={`${styles.question} ${styles[direction]}`}>
-          {copy ? (
-            <>
-              <QuestionHeader titleId={titleId} {...copy} />
-              {renderStepContent()}
-            </>
-          ) : (
-            <ComingSoon title={`Q${step}`} />
-          )}
-        </div>
-
-        <footer className={styles.actions}>
-          {!isFirstStep && (
-            <Button
-              variant="secondary"
-              className={styles.prevButton}
-              onClick={goPrev}
+        {isAreaSearchOpen ? (
+          <AreaSearchPanel onSelect={handleAreaSelect} />
+        ) : (
+          <>
+            <div
+              key={step}
+              className={`${styles.question} ${styles[direction]}`}
             >
-              이전
-            </Button>
-          )}
-          <Button
-            arrow
-            disabled={!isStepAnswered(step, answers)}
-            onClick={goNext}
-          >
-            다음
-          </Button>
-        </footer>
+              {copy ? (
+                <>
+                  <QuestionHeader titleId={titleId} {...copy} />
+                  {renderStepContent()}
+                </>
+              ) : (
+                <ComingSoon title={`Q${step}`} />
+              )}
+            </div>
+
+            <footer className={styles.actions}>
+              {!isFirstStep && (
+                <Button
+                  variant="secondary"
+                  className={styles.prevButton}
+                  onClick={goPrev}
+                >
+                  이전
+                </Button>
+              )}
+              <Button
+                arrow
+                disabled={!isStepAnswered(step, answers)}
+                onClick={goNext}
+              >
+                다음
+              </Button>
+            </footer>
+          </>
+        )}
       </main>
     </div>
   );

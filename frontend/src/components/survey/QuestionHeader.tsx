@@ -3,7 +3,7 @@ import styles from "./QuestionHeader.module.css";
 interface QuestionHeaderProps {
   eyebrow: string;
   title: string;
-  description: string;
+  description?: string;
   titleId?: string;
 }
 
@@ -19,7 +19,7 @@ function QuestionHeader({
       <h2 id={titleId} className={styles.title}>
         {title}
       </h2>
-      <p className={styles.description}>{description}</p>
+      {description && <p className={styles.description}>{description}</p>}
     </header>
   );
 }

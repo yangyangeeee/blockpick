@@ -1,0 +1,43 @@
+.item {
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:active {
+  opacity: 0.6;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.15px;
+}
+
+.subtitle {
+  font-size: 12px;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+}

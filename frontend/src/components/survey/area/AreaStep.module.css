@@ -1,0 +1,35 @@
+.step {
+  margin-top: 28px;
+}
+
+.recommended {
+  margin-top: 24px;
+}
+
+.recommendedLabel {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.selected {
+  margin-top: 16px;
+}
+
+.selectedLabel {
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  color: var(--text-secondary);
+}
