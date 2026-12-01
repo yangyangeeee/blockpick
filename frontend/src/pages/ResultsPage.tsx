@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useParams } from "react-router";
 import EmptyState from "../components/EmptyState";
 import Label from "../components/Label";
 import Tag from "../components/Tag";
 import TopBarBack from "../components/layout/TopBarBack";
 import AlleyListItem from "../components/alley/AlleyListItem";
+import NoMatchResult from "../components/results/NoMatchResult";
+import ReasonFallbackResult from "../components/results/ReasonFallbackResult";
 import TopAlleyCard from "../components/results/TopAlleyCard";
 import useRecommendation from "../hooks/useRecommendation";
 import { toAlleyDetailPath } from "../routes/paths";
@@ -11,9 +14,24 @@ import type { Recommendation } from "../types/recommendation";
 import { buildConditionTags, getCompetitorLabel } from "../utils/survey";
 import styles from "./ResultsPage.module.css";
 
-function ResultContent({ recommendation }: { recommendation: Recommendation }) {
+interface ResultContentProps {
+  recommendation: Recommendation;
+  onUpdate: (recommendation: Recommendation) => void;
+}
+
+function ResultContent({ recommendation, onUpdate }: ResultContentProps) {
   const { id, conditions, alleys } = recommendation;
   const [topAlley, ...otherAlleys] = alleys;
+
+  if (!topAlley) return <NoMatchResult recommendation={recommendation} />;
+  if (topAlley.reason === null) {
+    return (
+      <ReasonFallbackResult
+        recommendation={recommendation}
+        onReasonsLoaded={onUpdate}
+      />
+    );
+  }
 
   return (
     <>
@@ -32,13 +50,11 @@ function ResultContent({ recommendation }: { recommendation: Recommendation }) {
         </ul>
       </header>
 
-      {topAlley && (
-        <TopAlleyCard
-          alley={topAlley}
-          competitorLabel={getCompetitorLabel(conditions.category)}
-          recommendationId={id}
-        />
-      )}
+      <TopAlleyCard
+        alley={topAlley}
+        competitorLabel={getCompetitorLabel(conditions.category)}
+        recommendationId={id}
+      />
 
       {otherAlleys.length > 0 && (
         <section className={styles.others}>
@@ -64,6 +80,7 @@ function ResultContent({ recommendation }: { recommendation: Recommendation }) {
 
 function ResultLoader({ recommendationId }: { recommendationId: string }) {
   const state = useRecommendation(recommendationId);
+  const [updated, setUpdated] = useState<Recommendation | null>(null);
 
   if (state.status === "loading") {
     return <p className={styles.loading}>추천 결과를 불러오는 중이에요</p>;
@@ -76,7 +93,12 @@ function ResultLoader({ recommendationId }: { recommendationId: string }) {
       />
     );
   }
-  return <ResultContent recommendation={state.recommendation} />;
+  return (
+    <ResultContent
+      recommendation={updated ?? state.recommendation}
+      onUpdate={setUpdated}
+    />
+  );
 }
 
 function ResultsPage() {

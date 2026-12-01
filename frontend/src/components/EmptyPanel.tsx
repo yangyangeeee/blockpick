@@ -6,6 +6,7 @@ interface EmptyPanelProps {
   description: string;
   tone?: "accent" | "danger";
   eyebrow?: string;
+  role?: "alert";
   children?: ReactNode;
 }
 
@@ -14,10 +15,11 @@ function EmptyPanel({
   description,
   tone = "accent",
   eyebrow,
+  role,
   children,
 }: EmptyPanelProps) {
   return (
-    <div className={styles.panel}>
+    <div className={styles.panel} role={role}>
       <div className={styles.message}>
         <span
           className={`${styles.mark} ${tone === "danger" ? styles.danger : ""}`}

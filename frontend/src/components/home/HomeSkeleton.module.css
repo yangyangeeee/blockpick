@@ -1,0 +1,41 @@
+.skeleton {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  margin-top: 14px;
+}
+
+.titleLine {
+  margin-top: 8px;
+}
+
+.description {
+  margin-top: 14px;
+}
+
+.feature {
+  margin-top: 28px;
+}
+
+.featureName {
+  margin-top: 16px;
+}
+
+.list {
+  margin-top: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

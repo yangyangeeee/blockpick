@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isNetworkError } from "../api/client";
 import { createRecommendation } from "../api/recommendations";
 import { writeLastConditions } from "../storage/lastConditions";
 import type { SurveyAnswers } from "../types/survey";
@@ -6,7 +7,7 @@ import type { SurveyAnswers } from "../types/survey";
 type RequestState =
   | { status: "loading" }
   | { status: "success"; recommendationId: string }
-  | { status: "error" };
+  | { status: "error"; offline: boolean };
 
 function useCreateRecommendation(answers: SurveyAnswers) {
   const [state, setState] = useState<RequestState>({ status: "loading" });
@@ -20,8 +21,10 @@ function useCreateRecommendation(answers: SurveyAnswers) {
         writeLastConditions(answers);
         setState({ status: "success", recommendationId: id });
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setState({ status: "error" });
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setState({ status: "error", offline: isNetworkError(error) });
+        }
       });
 
     return () => controller.abort();

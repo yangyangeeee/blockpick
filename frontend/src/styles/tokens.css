@@ -14,6 +14,7 @@
   --overlay: rgb(0 0 0 / 60%);
   --overlay-dialog: rgb(0 0 0 / 65%);
   --shadow-toast: 0 8px 12px rgb(0 0 0 / 40%);
+  --shimmer: rgb(255 255 255 / 5%);
   --shadow-menu: 0 12px 28px rgb(0 0 0 / 45%);
   /* 사진이 없을 때의 자리표시 그라데이션 */
   --photo-placeholder-from: #8c8c87;

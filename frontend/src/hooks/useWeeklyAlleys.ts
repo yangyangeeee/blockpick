@@ -9,6 +9,7 @@ type LoadState =
 
 function useWeeklyAlleys() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let ignore = false;
@@ -24,9 +25,14 @@ function useWeeklyAlleys() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [attempt]);
 
-  return state;
+  const retry = () => {
+    setState({ status: "loading" });
+    setAttempt((count) => count + 1);
+  };
+
+  return { state, retry };
 }
 
 export default useWeeklyAlleys;

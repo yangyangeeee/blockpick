@@ -3,9 +3,10 @@ import type {
   Recommendation,
 } from "../types/recommendation";
 import type { SurveyAnswers } from "../types/survey";
-import { ApiError } from "./client";
+import { ApiError, assertOnline } from "./client";
 import { readMockSession } from "./mock/authMock";
 import {
+  fillMockReasons,
   listMockRecommendations,
   loadMockRecommendation,
   MOCK_RESPONSE_DELAY_MS,
@@ -23,7 +24,9 @@ export async function createRecommendation(
   if (!answers.area) {
     throw new Error("지역을 고르지 않은 상태로는 추천을 요청할 수 없어요");
   }
+  assertOnline();
   await waitWithAbort(MOCK_RESPONSE_DELAY_MS, signal);
+  assertOnline();
   const { id } = saveMockRecommendation(answers, answers.area);
   return { id };
 }
@@ -40,4 +43,13 @@ export async function getRecommendationHistory(): Promise<Recommendation[]> {
   const session = readMockSession();
   if (!session) throw new ApiError(UNAUTHORIZED_STATUS, "Login required");
   return listMockRecommendations(session.id);
+}
+
+export async function regenerateReasons(id: string): Promise<Recommendation> {
+  assertOnline();
+  const recommendation = fillMockReasons(id);
+  if (!recommendation) {
+    throw new ApiError(NOT_FOUND_STATUS, `Recommendation ${id} not found`);
+  }
+  return recommendation;
 }

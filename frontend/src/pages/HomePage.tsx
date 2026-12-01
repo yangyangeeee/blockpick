@@ -1,7 +1,9 @@
 import { useNavigate } from "react-router";
 import Button from "../components/Button";
 import Label from "../components/Label";
+import NetworkError from "../components/NetworkError";
 import AlleyListItem from "../components/alley/AlleyListItem";
+import HomeSkeleton from "../components/home/HomeSkeleton";
 import WeeklyFeatureCard from "../components/home/WeeklyFeatureCard";
 import TopBarMain from "../components/layout/TopBarMain";
 import useToast from "../hooks/useToast";
@@ -67,32 +69,33 @@ function WeeklyRanking({ weekly, onViewAll }: WeeklyRankingProps) {
 
 function HomePage() {
   const navigate = useNavigate();
-  const state = useWeeklyAlleys();
+  const { state, retry } = useWeeklyAlleys();
   const showToast = useToast();
 
   return (
     <>
       <TopBarMain />
-      <main className={styles.body}>
-        {state.status === "loading" && (
-          <p className={styles.message}>이번 주 골목을 불러오는 중이에요</p>
-        )}
-        {state.status === "error" && (
-          <p className={styles.message}>이번 주 골목을 불러오지 못했어요</p>
-        )}
+      <main
+        className={`${styles.body} ${state.status === "error" ? styles.fill : ""}`}
+        aria-busy={state.status === "loading"}
+      >
+        {state.status === "loading" && <HomeSkeleton />}
+        {state.status === "error" && <NetworkError onRetry={retry} />}
         {state.status === "success" && (
-          <WeeklyRanking
-            weekly={state.weekly}
-            onViewAll={() => showToast(RANKING_NOTICE)}
-          />
+          <>
+            <WeeklyRanking
+              weekly={state.weekly}
+              onViewAll={() => showToast(RANKING_NOTICE)}
+            />
+            <Button
+              arrow
+              className={styles.cta}
+              onClick={() => navigate(ROUTE_PATHS.survey)}
+            >
+              내 조건으로 골목 찾기
+            </Button>
+          </>
         )}
-        <Button
-          arrow
-          className={styles.cta}
-          onClick={() => navigate(ROUTE_PATHS.survey)}
-        >
-          내 조건으로 골목 찾기
-        </Button>
       </main>
     </>
   );

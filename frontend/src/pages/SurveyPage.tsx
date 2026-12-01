@@ -156,11 +156,7 @@ function SurveyPage() {
 
   if (isAnalyzing) {
     return (
-      <AnalyzingStep
-        answers={answers}
-        onComplete={handleAnalysisComplete}
-        onCancel={goBack}
-      />
+      <AnalyzingStep answers={answers} onComplete={handleAnalysisComplete} />
     );
   }
 

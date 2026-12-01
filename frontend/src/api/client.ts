@@ -9,6 +9,18 @@ export class ApiError extends Error {
   }
 }
 
+export class NetworkError extends Error {}
+
+export function assertOnline() {
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    throw new NetworkError("Offline");
+  }
+}
+
+export function isNetworkError(error: unknown): boolean {
+  return error instanceof NetworkError || error instanceof TypeError;
+}
+
 export async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`${API_BASE_PATH}${path}`);
 

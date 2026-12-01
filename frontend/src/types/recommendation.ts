@@ -13,9 +13,15 @@ export interface AlleyRecommendation {
   address: string;
   score: number;
   summary: string;
-  reason: string;
+  reason: string | null;
+  highlights: string[];
   metrics: AlleyMetrics;
   photoUrl: string | null;
+}
+
+export interface ConditionSuggestion {
+  label: string;
+  count: number;
 }
 
 export interface Recommendation {
@@ -23,6 +29,7 @@ export interface Recommendation {
   createdAt: string;
   conditions: SurveyAnswers;
   alleys: AlleyRecommendation[];
+  suggestions?: ConditionSuggestion[];
 }
 
 export interface CreateRecommendationResponse {

@@ -1,7 +1,10 @@
 import type { AlleyDetail, WeeklyAlleys } from "../types/alley";
 import type { Category } from "../types/survey";
-import { ApiError } from "./client";
+import { ApiError, assertOnline } from "./client";
 import { loadMockAlleyDetail, loadMockWeeklyAlleys } from "./mock/alleyMock";
+import { waitWithAbort } from "./mock/recommendationMock";
+
+const MOCK_HOME_DELAY_MS = 700;
 
 const NOT_FOUND_STATUS = 404;
 
@@ -17,5 +20,8 @@ export async function getAlleyDetail(
 }
 
 export async function getWeeklyAlleys(): Promise<WeeklyAlleys> {
+  assertOnline();
+  await waitWithAbort(MOCK_HOME_DELAY_MS);
+  assertOnline();
   return loadMockWeeklyAlleys();
 }

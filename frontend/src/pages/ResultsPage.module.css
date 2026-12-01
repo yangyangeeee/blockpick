@@ -1,4 +1,10 @@
 .body {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(
+    100svh - var(--top-bar-height) - var(--tab-bar-height) -
+      env(safe-area-inset-bottom)
+  );
   padding: 12px var(--layout-padding-x) 32px;
 }
 
