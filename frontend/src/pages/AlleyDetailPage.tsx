@@ -27,6 +27,7 @@ function toSaveTarget({ detail, pick }: AlleyReport): SaveTarget {
   return {
     alleyId: detail.alleyId,
     name: detail.name,
+    address: detail.address,
     score: pick?.score ?? detail.weeklyScore,
     photoUrl: detail.photoUrl,
   };

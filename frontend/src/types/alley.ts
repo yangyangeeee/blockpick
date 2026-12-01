@@ -46,6 +46,7 @@ export interface WeeklyAlleys {
 export interface SavedAlley {
   alleyId: string;
   name: string;
+  address?: string;
   score: number;
   photoUrl: string | null;
   savedAt: string;

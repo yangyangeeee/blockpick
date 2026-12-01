@@ -6,6 +6,7 @@ import Logo from "../components/Logo";
 import TextField from "../components/form/TextField";
 import TopBarBack from "../components/layout/TopBarBack";
 import useAuth from "../hooks/useAuth";
+import usePendingSave from "../hooks/usePendingSave";
 import {
   isSafeRedirect,
   LOGIN_REDIRECT_PARAM,
@@ -19,6 +20,7 @@ function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, logIn } = useAuth();
+  const applyPendingSave = usePendingSave();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [hasError, setHasError] = useState(false);
@@ -35,7 +37,8 @@ function LoginPage() {
     event.preventDefault();
     setIsSubmitting(true);
     try {
-      await logIn(email, password);
+      const loggedIn = await logIn(email, password);
+      applyPendingSave(loggedIn.id);
       navigate(redirectTo, { replace: true });
     } catch {
       setHasError(true);

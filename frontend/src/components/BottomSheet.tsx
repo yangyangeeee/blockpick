@@ -6,10 +6,17 @@ interface BottomSheetProps {
   open: boolean;
   title: string;
   onClose: () => void;
+  leading?: ReactNode;
   children: ReactNode;
 }
 
-function BottomSheet({ open, title, onClose, children }: BottomSheetProps) {
+function BottomSheet({
+  open,
+  title,
+  onClose,
+  leading,
+  children,
+}: BottomSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -34,6 +41,7 @@ function BottomSheet({ open, title, onClose, children }: BottomSheetProps) {
     >
       <div className={styles.content}>
         <span className={styles.handle} aria-hidden="true" />
+        {leading}
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>

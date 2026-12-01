@@ -1,0 +1,32 @@
+.symbol {
+  margin-bottom: 18px;
+}
+
+.description {
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.14px;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.later {
+  align-self: center;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}

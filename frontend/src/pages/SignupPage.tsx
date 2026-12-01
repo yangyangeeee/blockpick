@@ -5,6 +5,7 @@ import SignupTermsStep from "../components/auth/SignupTermsStep";
 import TopBarBack from "../components/layout/TopBarBack";
 import { SIGNUP_STEP_PARAM, SIGNUP_TERMS_STEP, TERMS } from "../constants/auth";
 import useAuth from "../hooks/useAuth";
+import usePendingSave from "../hooks/usePendingSave";
 import { ROUTE_PATHS } from "../routes/paths";
 import type { Agreements, SignupInfo } from "../types/auth";
 import { isSignupInfoComplete } from "../utils/authValidation";
@@ -28,6 +29,7 @@ function SignupPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, signUp } = useAuth();
+  const applyPendingSave = usePendingSave();
   const [info, setInfo] = useState<SignupInfo>(INITIAL_INFO);
   const [agreements, setAgreements] = useState(INITIAL_AGREEMENTS);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,12 +54,13 @@ function SignupPage() {
     setIsSubmitting(true);
     setErrorMessage(null);
     try {
-      await signUp({
+      const signedUp = await signUp({
         email: info.email.trim(),
         password: info.password,
         nickname: info.nickname.trim(),
         agreements,
       });
+      applyPendingSave(signedUp.id);
       navigate(ROUTE_PATHS.signupComplete, { replace: true });
     } catch {
       setErrorMessage(SIGNUP_FAILED_MESSAGE);

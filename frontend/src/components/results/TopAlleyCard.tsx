@@ -29,6 +29,7 @@ function TopAlleyCard({
     toggleSaved({
       alleyId: alley.alleyId,
       name: alley.name,
+      address: alley.address,
       score: alley.score,
       photoUrl: alley.photoUrl,
     });
