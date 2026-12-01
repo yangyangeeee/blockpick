@@ -3,7 +3,11 @@ import { Navigate, useNavigate, useSearchParams } from "react-router";
 import SignupInfoStep from "../../components/auth/SignupInfoStep";
 import SignupTermsStep from "../../components/auth/SignupTermsStep";
 import TopBarBack from "../../components/layout/TopBarBack";
-import { SIGNUP_STEP_PARAM, SIGNUP_TERMS_STEP, TERMS } from "../../constants/auth";
+import {
+  SIGNUP_STEP_PARAM,
+  SIGNUP_TERMS_STEP,
+  TERMS,
+} from "../../constants/auth";
 import useAuth from "../../hooks/useAuth";
 import useAuthHandoff from "../../hooks/useAuthHandoff";
 import {
