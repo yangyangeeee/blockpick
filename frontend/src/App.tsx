@@ -18,6 +18,7 @@ function App() {
         <Route element={<TabLayout />}>
           <Route path={ROUTE_PATHS.home} element={<HomePage />} />
           <Route path={ROUTE_PATHS.results} element={<ResultsPage />} />
+          <Route path={ROUTE_PATHS.resultDetail} element={<ResultsPage />} />
           <Route path={ROUTE_PATHS.saved} element={<SavedPage />} />
           <Route path={ROUTE_PATHS.my} element={<MyPage />} />
         </Route>

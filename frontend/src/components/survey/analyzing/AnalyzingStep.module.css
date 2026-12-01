@@ -1,0 +1,27 @@
+.error {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: 140px var(--layout-padding-x)
+    calc(24px + env(safe-area-inset-bottom));
+}
+
+.errorTitle {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.78px;
+}
+
+.errorDescription {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.errorActions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}

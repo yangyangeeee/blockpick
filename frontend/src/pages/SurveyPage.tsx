@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import Button from "../components/Button";
 import TopBarBack from "../components/layout/TopBarBack";
@@ -11,11 +11,13 @@ import SurveyConfirm from "../components/survey/SurveyConfirm";
 import SurveyProgress from "../components/survey/SurveyProgress";
 import AreaSearchPanel from "../components/survey/area/AreaSearchPanel";
 import AreaStep from "../components/survey/area/AreaStep";
+import AnalyzingStep from "../components/survey/analyzing/AnalyzingStep";
 import {
   INITIAL_ANSWERS,
   QUESTION_COPIES,
   TOTAL_STEPS,
 } from "../constants/survey";
+import { toResultPath } from "../routes/paths";
 import type { Area } from "../types/area";
 import type { SurveyAnswers } from "../types/survey";
 import styles from "./SurveyPage.module.css";
@@ -27,6 +29,7 @@ const CONFIRM_PARAM_VALUE = "confirm";
 const STEP_PARAM = "step";
 const SEARCH_PARAM = "search";
 const EDIT_PARAM = "edit";
+const ANALYZING_PARAM = "analyzing";
 
 type StepDirection = "forward" | "backward";
 
@@ -78,6 +81,13 @@ function SurveyPage() {
   const isEditing = !isConfirm && searchParams.get(EDIT_PARAM) === "1";
   const isAreaSearchOpen =
     step === AREA_STEP && searchParams.get(SEARCH_PARAM) === "1";
+  const isAnalyzing = isConfirm && searchParams.get(ANALYZING_PARAM) === "1";
+
+  const handleAnalysisComplete = useCallback(
+    (recommendationId: string) =>
+      navigate(toResultPath(recommendationId), { replace: true }),
+    [navigate],
+  );
 
   const [prevStep, setPrevStep] = useState(step);
   const [direction, setDirection] = useState<StepDirection>("forward");
@@ -119,7 +129,21 @@ function SurveyPage() {
     navigate(-1);
   };
 
-  const requestRecommendation = () => {};
+  const requestRecommendation = () =>
+    setSearchParams({
+      [STEP_PARAM]: CONFIRM_PARAM_VALUE,
+      [ANALYZING_PARAM]: "1",
+    });
+
+  if (isAnalyzing) {
+    return (
+      <AnalyzingStep
+        answers={answers}
+        onComplete={handleAnalysisComplete}
+        onCancel={goBack}
+      />
+    );
+  }
 
   const renderStepContent = () => {
     switch (step) {

@@ -54,7 +54,9 @@ function TabBar() {
   return (
     <nav className={styles.tabBar} aria-label="주요 메뉴">
       {TAB_ITEMS.map((tab) => {
-        const isActive = tab.activePaths.includes(pathname);
+        const isActive = tab.activePaths.some(
+          (path) => pathname === path || pathname.startsWith(`${path}/`),
+        );
 
         return (
           <Link
