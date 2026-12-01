@@ -1,6 +1,7 @@
 import type {
   BudgetOption,
   CategoryOption,
+  OperationTypeOption,
   QuestionCopy,
   SurveyAnswers,
 } from "../types/survey";
@@ -21,6 +22,11 @@ export const QUESTION_COPIES: Record<number, QuestionCopy> = {
   3: {
     eyebrow: "Q3 · AREA",
     title: "창업을 희망하는\n지역은 어디인가요?",
+  },
+  4: {
+    eyebrow: "Q4 · TYPE",
+    title: "어떤 형태로\n운영할 계획인가요?",
+    description: "기간에 따라 임대 조건과 유동인구 기준이 달라져요",
   },
 };
 
@@ -58,8 +64,39 @@ export const BUDGET_OPTIONS: BudgetOption[] = [
   { value: "UNDECIDED", label: "아직 정하지 않았어요" },
 ];
 
+export const OPERATION_TYPE_VALUES = [
+  "POPUP",
+  "TEMPORARY",
+  "PERMANENT",
+] as const;
+
+export const OPERATION_TYPE_OPTIONS: OperationTypeOption[] = [
+  {
+    value: "POPUP",
+    label: "팝업스토어",
+    description: "브랜드 반응을 빠르게 테스트할 때",
+    period: "1–3M",
+    periodLabel: "1~3개월",
+  },
+  {
+    value: "TEMPORARY",
+    label: "임시 매장",
+    description: "팝업에서 정식 매장으로 넘어가기 전",
+    period: "3–12M",
+    periodLabel: "3~12개월",
+  },
+  {
+    value: "PERMANENT",
+    label: "정식 매장",
+    description: "한 자리에서 오래 운영할 때",
+    period: "12M+",
+    periodLabel: "12개월 이상",
+  },
+];
+
 export const INITIAL_ANSWERS: SurveyAnswers = {
   category: null,
   budget: null,
   area: null,
+  operationType: null,
 };

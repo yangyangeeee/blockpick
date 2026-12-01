@@ -58,7 +58,6 @@
     font-weight var(--duration-base) var(--ease-out);
 }
 
-/* 테두리 두께를 바꾸면 내용이 밀려 떨려 보여서, 1px 테두리 + 안쪽 0.5px 그림자로 1.5px 표현 */
 .selected {
   border-color: var(--accent);
   background: var(--accent-dim);

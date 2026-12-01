@@ -5,6 +5,7 @@ import ComingSoon from "../components/ComingSoon";
 import TopBarBack from "../components/layout/TopBarBack";
 import BudgetStep from "../components/survey/BudgetStep";
 import CategoryStep from "../components/survey/CategoryStep";
+import OperationTypeStep from "../components/survey/OperationTypeStep";
 import QuestionHeader from "../components/survey/QuestionHeader";
 import SurveyProgress from "../components/survey/SurveyProgress";
 import AreaSearchPanel from "../components/survey/area/AreaSearchPanel";
@@ -40,6 +41,8 @@ function isStepAnswered(step: number, answers: SurveyAnswers): boolean {
       return answers.budget !== null;
     case 3:
       return answers.area !== null;
+    case 4:
+      return answers.operationType !== null;
     default:
       return false;
   }
@@ -82,7 +85,6 @@ function SurveyPage() {
   const goNext = () => setSearchParams({ [STEP_PARAM]: String(step + 1) });
   const goPrev = () => navigate(-1);
 
-  // 검색 화면도 방문 기록으로 열어, 어떤 뒤로가기든 검색만 닫히게 함
   const openAreaSearch = () =>
     setSearchParams({ [STEP_PARAM]: String(AREA_STEP), [SEARCH_PARAM]: "1" });
 
@@ -118,6 +120,16 @@ function SurveyPage() {
             value={answers.area}
             onChange={(area) => updateAnswer("area", area)}
             onOpenSearch={openAreaSearch}
+          />
+        );
+      case 4:
+        return (
+          <OperationTypeStep
+            value={answers.operationType}
+            onChange={(operationType) =>
+              updateAnswer("operationType", operationType)
+            }
+            labelledBy={titleId}
           />
         );
       default:
