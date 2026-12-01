@@ -25,7 +25,10 @@ body {
   max-width: var(--layout-max-width);
   min-height: 100svh;
   margin: 0 auto;
-  padding: 0 var(--layout-padding-x);
+}
+
+a {
+  color: inherit;
 }
 
 h1,

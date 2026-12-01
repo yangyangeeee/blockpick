@@ -18,7 +18,9 @@
   --control-height: 48px;
   --radius: 4px;
 
-  /* Layout — 디자인이 375px 모바일 기준이라 넓은 화면에서도 앱 폭을 제한 */
-  --layout-max-width: 480px;
+  /* Layout — 모바일 앱 기준 폭(393px), 넓은 화면에서도 이 폭으로 제한 */
+  --layout-max-width: 393px;
   --layout-padding-x: 20px;
+  --top-bar-height: 60px;
+  --tab-bar-height: 79px;
 }
