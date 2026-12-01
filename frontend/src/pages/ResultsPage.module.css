@@ -47,10 +47,3 @@
   padding: 0;
   border-top: 1px solid var(--line);
 }
-
-.loading {
-  padding: 48px 0;
-  font-size: 14px;
-  color: var(--text-secondary);
-  text-align: center;
-}

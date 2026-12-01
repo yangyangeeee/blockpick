@@ -106,9 +106,7 @@
   color: var(--accent);
 }
 
-.loading {
-  padding: 48px 0;
-  font-size: 14px;
-  color: var(--text-secondary);
-  text-align: center;
+.status {
+  min-height: calc(100svh - var(--top-bar-height));
+  padding: 16px var(--layout-padding-x) 24px;
 }

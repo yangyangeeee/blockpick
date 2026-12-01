@@ -1,16 +1,19 @@
 import { useState } from "react";
-import { Navigate, useParams } from "react-router";
-import EmptyState from "../components/EmptyState";
+import { Navigate, useNavigate, useParams } from "react-router";
+import Button from "../components/Button";
+import EmptyPanel from "../components/EmptyPanel";
 import Label from "../components/Label";
+import StatusLayout from "../components/StatusLayout";
 import Tag from "../components/Tag";
 import TopBarBack from "../components/layout/TopBarBack";
 import AlleyListItem from "../components/alley/AlleyListItem";
 import NoMatchResult from "../components/results/NoMatchResult";
+import ResultsSkeleton from "../components/results/ResultsSkeleton";
 import ReasonFallbackResult from "../components/results/ReasonFallbackResult";
 import TopAlleyCard from "../components/results/TopAlleyCard";
 import useLatestRecommendation from "../hooks/useLatestRecommendation";
 import useRecommendation from "../hooks/useRecommendation";
-import { toAlleyDetailPath, toResultPath } from "../routes/paths";
+import { ROUTE_PATHS, toAlleyDetailPath, toResultPath } from "../routes/paths";
 import type { Recommendation } from "../types/recommendation";
 import { buildConditionTags, getCompetitorLabel } from "../utils/survey";
 import styles from "./ResultsPage.module.css";
@@ -79,21 +82,59 @@ function ResultContent({ recommendation, onUpdate }: ResultContentProps) {
   );
 }
 
+function ResultNotFound() {
+  const navigate = useNavigate();
+
+  return (
+    <StatusLayout
+      actions={
+        <>
+          <Button arrow onClick={() => navigate(ROUTE_PATHS.survey)}>
+            새 추천 받기
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => navigate(ROUTE_PATHS.history)}
+          >
+            추천 기록 보기
+          </Button>
+        </>
+      }
+    >
+      <EmptyPanel
+        eyebrow="NOT FOUND"
+        title="이 추천을 찾을 수 없어요"
+        description={"기록이 삭제됐거나\n다른 기기에서 받은 추천이에요"}
+      />
+    </StatusLayout>
+  );
+}
+
+function NoRecommendationYet() {
+  const navigate = useNavigate();
+
+  return (
+    <StatusLayout
+      actions={
+        <Button arrow onClick={() => navigate(ROUTE_PATHS.survey)}>
+          골목 추천 받기
+        </Button>
+      }
+    >
+      <EmptyPanel
+        title="아직 받은 추천이 없어요"
+        description={"조건 5가지만 알려주면\n나에게 맞는 골목을 찾아드릴게요"}
+      />
+    </StatusLayout>
+  );
+}
+
 function ResultLoader({ recommendationId }: { recommendationId: string }) {
   const state = useRecommendation(recommendationId);
   const [updated, setUpdated] = useState<Recommendation | null>(null);
 
-  if (state.status === "loading") {
-    return <p className={styles.loading}>추천 결과를 불러오는 중이에요</p>;
-  }
-  if (state.status === "error") {
-    return (
-      <EmptyState
-        title="추천 결과를 찾을 수 없어요"
-        description="결과가 만료됐거나 잘못된 주소예요. 조건을 다시 입력해 주세요."
-      />
-    );
-  }
+  if (state.status === "loading") return <ResultsSkeleton />;
+  if (state.status === "error") return <ResultNotFound />;
   return (
     <ResultContent
       recommendation={updated ?? state.recommendation}
@@ -105,18 +146,11 @@ function ResultLoader({ recommendationId }: { recommendationId: string }) {
 function LatestResult() {
   const state = useLatestRecommendation();
 
-  if (state.status === "loading") {
-    return <p className={styles.loading}>추천 결과를 불러오는 중이에요</p>;
-  }
+  if (state.status === "loading") return <ResultsSkeleton />;
   if (state.recommendationId) {
     return <Navigate to={toResultPath(state.recommendationId)} replace />;
   }
-  return (
-    <EmptyState
-      title="아직 받은 추천이 없어요"
-      description="조건 5가지만 알려주면 나에게 맞는 골목을 찾아드릴게요."
-    />
-  );
+  return <NoRecommendationYet />;
 }
 
 function ResultsPage() {

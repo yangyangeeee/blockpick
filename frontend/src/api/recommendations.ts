@@ -17,6 +17,7 @@ import {
 
 const NOT_FOUND_STATUS = 404;
 const UNAUTHORIZED_STATUS = 401;
+const MOCK_LOAD_DELAY_MS = 400;
 
 export async function createRecommendation(
   answers: SurveyAnswers,
@@ -33,6 +34,7 @@ export async function createRecommendation(
 }
 
 export async function getRecommendation(id: string): Promise<Recommendation> {
+  await waitWithAbort(MOCK_LOAD_DELAY_MS);
   const recommendation = loadMockRecommendation(id);
   if (!recommendation) {
     throw new ApiError(NOT_FOUND_STATUS, `Recommendation ${id} not found`);

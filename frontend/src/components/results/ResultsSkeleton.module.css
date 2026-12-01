@@ -1,0 +1,43 @@
+.skeleton {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  margin-top: 14px;
+}
+
+.titleLine {
+  margin-top: 8px;
+}
+
+.tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.photo {
+  margin-top: 28px;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.reason {
+  margin-top: 16px;
+}
+
+.others {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.other {
+  flex: 1;
+  min-width: 0;
+}

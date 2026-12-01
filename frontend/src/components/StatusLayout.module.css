@@ -1,0 +1,11 @@
+.layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

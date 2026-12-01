@@ -1,9 +1,11 @@
-import { useParams, useSearchParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import Button from "../components/Button";
-import EmptyState from "../components/EmptyState";
+import EmptyPanel from "../components/EmptyPanel";
 import Label from "../components/Label";
 import Score from "../components/Score";
+import StatusLayout from "../components/StatusLayout";
 import Tag from "../components/Tag";
+import AlleyDetailSkeleton from "../components/alley/AlleyDetailSkeleton";
 import AlleyLocationMap from "../components/alley/AlleyLocationMap";
 import AlleyMetricGrid from "../components/alley/AlleyMetricGrid";
 import type { AlleyMetric } from "../components/alley/AlleyMetricGrid";
@@ -15,7 +17,7 @@ import type { AlleyReport } from "../hooks/useAlleyReport";
 import useSavedAlleys from "../hooks/useSavedAlleys";
 import type { SaveTarget } from "../hooks/useSavedAlleys";
 import useToast from "../hooks/useToast";
-import { RECOMMENDATION_PARAM } from "../routes/paths";
+import { RECOMMENDATION_PARAM, ROUTE_PATHS } from "../routes/paths";
 import { getWeekdayAverage, getWeekendAverage } from "../utils/alley";
 import { formatPeopleParts, formatRank } from "../utils/format";
 import { getCompetitorLabel } from "../utils/survey";
@@ -131,6 +133,35 @@ function AlleyReportView({ report, onVacancyClick }: AlleyReportViewProps) {
   );
 }
 
+function AlleyNotFound() {
+  const navigate = useNavigate();
+
+  return (
+    <StatusLayout
+      className={styles.status}
+      actions={
+        <>
+          <Button arrow onClick={() => navigate(ROUTE_PATHS.home)}>
+            홈으로
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => navigate(ROUTE_PATHS.search)}
+          >
+            골목 검색하기
+          </Button>
+        </>
+      }
+    >
+      <EmptyPanel
+        eyebrow="NOT FOUND"
+        title="골목 정보를 찾을 수 없어요"
+        description={"주소가 바뀌었거나\n이번 분기 데이터에서 빠진 골목이에요"}
+      />
+    </StatusLayout>
+  );
+}
+
 function AlleyDetailPage() {
   const { alleyId = "" } = useParams();
   const [searchParams] = useSearchParams();
@@ -165,18 +196,9 @@ function AlleyDetailPage() {
             : undefined
         }
       />
-      <main>
-        {state.status === "loading" && (
-          <p className={styles.loading}>골목 정보를 불러오는 중이에요</p>
-        )}
-        {state.status === "error" && (
-          <div className={styles.body}>
-            <EmptyState
-              title="골목 정보를 찾을 수 없어요"
-              description="없어졌거나 잘못된 주소예요. 조건을 입력하면 맞는 골목을 다시 찾아드릴게요."
-            />
-          </div>
-        )}
+      <main aria-busy={state.status === "loading"}>
+        {state.status === "loading" && <AlleyDetailSkeleton />}
+        {state.status === "error" && <AlleyNotFound />}
         {state.status === "success" && (
           <AlleyReportView
             report={state.report}

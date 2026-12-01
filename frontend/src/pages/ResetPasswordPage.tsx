@@ -5,6 +5,7 @@ import { resetPassword, verifyResetToken } from "../api/auth";
 import logoSymbol from "../assets/logo/logo-symbol.svg";
 import Button from "../components/Button";
 import EmptyPanel from "../components/EmptyPanel";
+import StatusLayout from "../components/StatusLayout";
 import TextField from "../components/form/TextField";
 import TopBarBack from "../components/layout/TopBarBack";
 import useAuth from "../hooks/useAuth";
@@ -112,7 +113,27 @@ function ResetExpired() {
   const navigate = useNavigate();
 
   return (
-    <div className={styles.expired}>
+    <StatusLayout
+      className={styles.expired}
+      actions={
+        <>
+          <Button
+            arrow
+            onClick={() =>
+              navigate(ROUTE_PATHS.forgotPassword, { replace: true })
+            }
+          >
+            재설정 메일 다시 받기
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => navigate(ROUTE_PATHS.login, { replace: true })}
+          >
+            로그인으로
+          </Button>
+        </>
+      }
+    >
       <EmptyPanel
         role="alert"
         tone="danger"
@@ -122,23 +143,7 @@ function ResetExpired() {
           "보안을 위해 재설정 링크는 30분 동안만 쓸 수 있어요.\n메일을 다시 받아 주세요"
         }
       />
-      <div className={styles.actions}>
-        <Button
-          arrow
-          onClick={() =>
-            navigate(ROUTE_PATHS.forgotPassword, { replace: true })
-          }
-        >
-          재설정 메일 다시 받기
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => navigate(ROUTE_PATHS.login, { replace: true })}
-        >
-          로그인으로
-        </Button>
-      </div>
-    </div>
+    </StatusLayout>
   );
 }
 
