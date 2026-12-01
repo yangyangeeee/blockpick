@@ -47,8 +47,6 @@ export function saveMockProfile(
 export function loadMockSettings(account: MockAccount): UserSettings {
   return (
     account.settings ?? {
-      recommendationAlert: true,
-      savedAlleyNews: true,
       marketing: account.agreements.marketing,
       location: account.agreements.location,
     }

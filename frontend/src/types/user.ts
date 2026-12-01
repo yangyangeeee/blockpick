@@ -17,8 +17,6 @@ export interface ProfileUpdate {
 }
 
 export interface UserSettings {
-  recommendationAlert: boolean;
-  savedAlleyNews: boolean;
   marketing: boolean;
   location: boolean;
 }

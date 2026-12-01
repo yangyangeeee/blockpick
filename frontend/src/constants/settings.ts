@@ -9,16 +9,6 @@ export const STARTUP_STAGES = [
 export const DEFAULT_STARTUP_STAGE = "PREPARING";
 
 export const NOTIFICATION_SETTINGS = [
-  {
-    key: "recommendationAlert",
-    label: "추천 결과 알림",
-    description: "분석이 끝나면 알려드려요",
-  },
-  {
-    key: "savedAlleyNews",
-    label: "저장한 골목 소식",
-    description: "유동인구·점수가 크게 바뀌면 알려드려요",
-  },
   { key: "marketing", label: "이벤트 · 혜택 알림" },
 ] as const;
 

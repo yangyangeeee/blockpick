@@ -100,7 +100,6 @@ function SettingsPage() {
             <SettingsRow
               key={item.key}
               label={item.label}
-              description={"description" in item ? item.description : undefined}
               trailing={renderToggle(item.key, item.label)}
             />
           ))}
