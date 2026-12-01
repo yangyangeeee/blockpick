@@ -32,7 +32,9 @@ function AuthProvider({ children }: AuthProviderProps) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, logIn, signUp, logOut }}>
+    <AuthContext.Provider
+      value={{ user, logIn, signUp, logOut, replaceUser: setUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

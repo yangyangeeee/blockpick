@@ -1,0 +1,52 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.12px;
+  color: var(--text-secondary);
+}
+
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--control-height);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.box:focus-within {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 0.5px var(--accent);
+}
+
+.box img {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
+}
+
+.select {
+  width: 100%;
+  height: 100%;
+  padding: 0 40px 0 16px;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: -0.14px;
+  cursor: pointer;
+  appearance: none;
+}
+
+.select option {
+  background: var(--bg-raised);
+}

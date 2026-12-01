@@ -1,11 +1,14 @@
 import { readJson, writeJson } from "../../storage/localStore";
 import type { AuthUser, SignUpInput } from "../../types/auth";
+import type { ProfileUpdate, UserSettings } from "../../types/user";
 
 const ACCOUNTS_KEY = "blockpick:mock-accounts";
 const SESSION_KEY = "blockpick:session";
 
-interface MockAccount extends SignUpInput {
+export interface MockAccount extends SignUpInput {
   id: string;
+  profile?: Omit<ProfileUpdate, "nickname">;
+  settings?: UserSettings;
 }
 
 function isList(value: unknown): value is MockAccount[] {
@@ -61,4 +64,34 @@ export function readMockSession(): AuthUser | null {
 
 export function writeMockSession(user: AuthUser | null) {
   writeJson(SESSION_KEY, user);
+}
+
+export function findMockAccount(id: string): MockAccount | null {
+  return readAccounts().find((account) => account.id === id) ?? null;
+}
+
+export function updateMockAccount(
+  id: string,
+  patch: Partial<MockAccount>,
+): MockAccount | null {
+  const accounts = readAccounts();
+  const target = accounts.find((account) => account.id === id);
+  if (!target) return null;
+  const updated = { ...target, ...patch };
+  writeJson(
+    ACCOUNTS_KEY,
+    accounts.map((account) => (account.id === id ? updated : account)),
+  );
+  return updated;
+}
+
+export function deleteMockAccount(id: string) {
+  writeJson(
+    ACCOUNTS_KEY,
+    readAccounts().filter((account) => account.id !== id),
+  );
+}
+
+export function toMockAuthUser(account: MockAccount): AuthUser {
+  return toAuthUser(account);
 }

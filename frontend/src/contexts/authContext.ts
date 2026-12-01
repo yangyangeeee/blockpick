@@ -6,6 +6,7 @@ export interface AuthContextValue {
   logIn: (email: string, password: string) => Promise<AuthUser>;
   signUp: (input: SignUpInput) => Promise<AuthUser>;
   logOut: (onLoggedOut?: () => void) => Promise<void>;
+  replaceUser: (user: AuthUser) => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

@@ -20,3 +20,9 @@ export function readLastConditions(): SurveyAnswers | null {
 export function writeLastConditions(answers: SurveyAnswers) {
   writeJson(STORAGE_KEY, answers);
 }
+
+export function clearLastConditions() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {}
+}

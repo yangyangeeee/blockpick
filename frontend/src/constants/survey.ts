@@ -82,7 +82,11 @@ export const BUDGET_OPTIONS: BudgetOption[] = [
     shortLabel: "3~5천만 원",
   },
   { value: "OVER_50M", label: "5,000만 원 이상", shortLabel: "5천만 원 이상" },
-  { value: "UNDECIDED", label: "아직 정하지 않았어요", shortLabel: "예산 미정" },
+  {
+    value: "UNDECIDED",
+    label: "아직 정하지 않았어요",
+    shortLabel: "예산 미정",
+  },
 ];
 
 export const OPERATION_TYPE_VALUES = [
@@ -124,7 +128,11 @@ export const PRIORITY_VALUES = [
 ] as const;
 
 export const PRIORITY_OPTIONS: PriorityOption[] = [
-  { value: "FOOT_TRAFFIC", label: "유동인구", description: "사람이 많이 지나가는 곳" },
+  {
+    value: "FOOT_TRAFFIC",
+    label: "유동인구",
+    description: "사람이 많이 지나가는 곳",
+  },
   { value: "RENT", label: "임대료", description: "초기 비용 부담이 적은 곳" },
   { value: "COMPETITION", label: "경쟁도", description: "같은 업종이 적은 곳" },
   { value: "VIBE", label: "분위기", description: "브랜드와 어울리는 동네" },

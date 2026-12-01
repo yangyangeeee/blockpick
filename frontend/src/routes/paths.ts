@@ -10,6 +10,9 @@ export const ROUTE_PATHS = {
   signup: "/signup",
   signupComplete: "/signup/complete",
   search: "/search",
+  settings: "/settings",
+  settingsProfile: "/settings/profile",
+  settingsPassword: "/settings/password",
 } as const;
 
 export function toResultPath(recommendationId: string): string {

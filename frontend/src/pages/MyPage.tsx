@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import Toast from "../components/Toast";
 import AlleyListItem from "../components/alley/AlleyListItem";
 import TopBarMain from "../components/layout/TopBarMain";
 import MyConditions from "../components/my/MyConditions";
@@ -9,7 +8,7 @@ import ProfileHeader from "../components/my/ProfileHeader";
 import useAuth from "../hooks/useAuth";
 import useMyProfile from "../hooks/useMyProfile";
 import useSavedAlleys from "../hooks/useSavedAlleys";
-import useTimedNotice from "../hooks/useTimedNotice";
+import { STARTUP_STAGES } from "../constants/settings";
 import { ROUTE_PATHS, toAlleyDetailPath } from "../routes/paths";
 import { readLastConditions } from "../storage/lastConditions";
 import { getInitials } from "../utils/authValidation";
@@ -18,7 +17,6 @@ import { getCategoryShortLabel } from "../utils/survey";
 import styles from "./MyPage.module.css";
 
 const SAVED_PREVIEW_COUNT = 3;
-const SETTINGS_NOTICE = "설정은 곧 열려요";
 
 function MyPage() {
   const navigate = useNavigate();
@@ -26,9 +24,15 @@ function MyPage() {
   const profileState = useMyProfile();
   const { savedAlleys } = useSavedAlleys();
   const [conditions] = useState(readLastConditions);
-  const [notice, showNotice] = useTimedNotice();
 
-  const categoryLabel = getCategoryShortLabel(conditions?.category ?? null);
+  const profile =
+    profileState.status === "success" ? profileState.profile : null;
+  const categoryLabel = getCategoryShortLabel(
+    profile?.category ?? conditions?.category ?? null,
+  );
+  const stageTitle = STARTUP_STAGES.find(
+    (stage) => stage.value === profile?.stage,
+  )?.title;
   const nickname = user?.nickname ?? "";
 
   const handleLogOut = () =>
@@ -43,10 +47,8 @@ function MyPage() {
             <ProfileHeader
               initials={getInitials(nickname)}
               nickname={nickname}
-              subtitle={[profileState.profile.stage, categoryLabel]
-                .filter(Boolean)
-                .join(" · ")}
-              onSettingsClick={() => showNotice(SETTINGS_NOTICE)}
+              subtitle={[stageTitle, categoryLabel].filter(Boolean).join(" · ")}
+              onSettingsClick={() => navigate(ROUTE_PATHS.settings)}
             />
             <div className={styles.stats}>
               <MyStats
@@ -104,7 +106,6 @@ function MyPage() {
           로그아웃
         </button>
       </main>
-      <Toast message={notice} />
     </>
   );
 }

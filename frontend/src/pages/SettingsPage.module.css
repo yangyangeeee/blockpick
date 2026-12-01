@@ -1,0 +1,54 @@
+.body {
+  padding: 36px var(--layout-padding-x) 28px;
+}
+
+.value {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.accountActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.logout,
+.withdraw {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  cursor: pointer;
+}
+
+.logout {
+  color: var(--text-secondary);
+}
+
+.withdraw {
+  color: var(--text-tertiary);
+}
+
+.divider {
+  width: 1px;
+  height: 12px;
+  background: var(--line);
+}
+
+.sheetBody {
+  margin-bottom: 28px;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: -0.14px;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}

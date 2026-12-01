@@ -14,3 +14,9 @@ export function readSavedAlleys(userId: string): SavedAlley[] {
 export function writeSavedAlleys(userId: string, alleys: SavedAlley[]) {
   writeJson(STORAGE_KEY_PREFIX + userId, alleys);
 }
+
+export function removeSavedAlleys(userId: string) {
+  try {
+    localStorage.removeItem(STORAGE_KEY_PREFIX + userId);
+  } catch {}
+}

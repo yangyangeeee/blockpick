@@ -6,9 +6,12 @@ import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import MyPage from "./pages/MyPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import PasswordChangePage from "./pages/PasswordChangePage";
+import ProfileEditPage from "./pages/ProfileEditPage";
 import ResultsPage from "./pages/ResultsPage";
 import SavedPage from "./pages/SavedPage";
 import SearchPage from "./pages/SearchPage";
+import SettingsPage from "./pages/SettingsPage";
 import SignupCompletePage from "./pages/SignupCompletePage";
 import SignupPage from "./pages/SignupPage";
 import SurveyPage from "./pages/SurveyPage";
@@ -41,6 +44,17 @@ function App() {
             element={<SignupCompletePage />}
           />
           <Route path={ROUTE_PATHS.search} element={<SearchPage />} />
+          <Route element={<RequireAuth />}>
+            <Route path={ROUTE_PATHS.settings} element={<SettingsPage />} />
+            <Route
+              path={ROUTE_PATHS.settingsProfile}
+              element={<ProfileEditPage />}
+            />
+            <Route
+              path={ROUTE_PATHS.settingsPassword}
+              element={<PasswordChangePage />}
+            />
+          </Route>
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

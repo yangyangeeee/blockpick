@@ -7,7 +7,7 @@ type LoadState =
   | { status: "success"; profile: MyProfile }
   | { status: "error" };
 
-function useMyProfile() {
+function useMyProfile(refreshKey = 0) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
 
   useEffect(() => {
@@ -24,7 +24,7 @@ function useMyProfile() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [refreshKey]);
 
   return state;
 }

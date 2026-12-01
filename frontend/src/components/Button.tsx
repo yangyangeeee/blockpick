@@ -3,7 +3,7 @@ import iconArrowDark from "../assets/icons/icon-arrow-dark.svg";
 import iconArrowLight from "../assets/icons/icon-arrow-light.svg";
 import styles from "./Button.module.css";
 
-type ButtonVariant = "primary" | "secondary";
+type ButtonVariant = "primary" | "secondary" | "danger";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -13,6 +13,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const ARROW_ICONS: Record<ButtonVariant, string> = {
   primary: iconArrowDark,
   secondary: iconArrowLight,
+  danger: iconArrowLight,
 };
 
 function Button({

@@ -1,5 +1,4 @@
 import { findMockAlleysByArea, toMockRecommendation } from "./alleyMock";
-import { countMockRecommendation } from "./userMock";
 import type { Area } from "../../types/area";
 import type { Recommendation } from "../../types/recommendation";
 import type { SurveyAnswers } from "../../types/survey";
@@ -8,6 +7,22 @@ import type { SurveyAnswers } from "../../types/survey";
 export const MOCK_RESPONSE_DELAY_MS = 4000;
 
 const STORAGE_PREFIX = "blockpick:mock-recommendation:";
+const COUNT_KEY = "blockpick:mock-recommendation-count";
+
+export function readMockRecommendationCount(): number {
+  try {
+    const count = Number(localStorage.getItem(COUNT_KEY));
+    return Number.isInteger(count) && count > 0 ? count : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function countMockRecommendation() {
+  try {
+    localStorage.setItem(COUNT_KEY, String(readMockRecommendationCount() + 1));
+  } catch {}
+}
 
 function buildAlleys(answers: SurveyAnswers, area: Area) {
   return findMockAlleysByArea(area).map((alley, index) =>
@@ -53,4 +68,13 @@ export function waitWithAbort(ms: number, signal?: AbortSignal) {
       reject(signal.reason);
     });
   });
+}
+
+export function clearMockRecommendations() {
+  try {
+    Object.keys(sessionStorage)
+      .filter((key) => key.startsWith(STORAGE_PREFIX))
+      .forEach((key) => sessionStorage.removeItem(key));
+    localStorage.removeItem(COUNT_KEY);
+  } catch {}
 }

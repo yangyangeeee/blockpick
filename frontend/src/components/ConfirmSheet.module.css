@@ -1,0 +1,17 @@
+.description {
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.14px;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.confirm {
+  flex: 0 0 100px;
+}
