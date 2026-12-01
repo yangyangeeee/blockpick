@@ -18,6 +18,7 @@ export interface AlleyDetail {
   address: string;
   districtNameEn: string;
   description: string;
+  weeklyScore: number;
   photoUrl: string | null;
   dailyFootTraffic: DailyFootTraffic[];
   footTrafficPeriod: string;
@@ -25,4 +26,19 @@ export interface AlleyDetail {
   competitorCount: number;
   analysisRadiusMeters: number;
   keywords: string[];
+}
+
+export interface WeeklyAlley {
+  alleyId: string;
+  rank: number;
+  name: string;
+  address: string;
+  score: number;
+  summary: string;
+  photoUrl: string | null;
+}
+
+export interface WeeklyAlleys {
+  weekStartDate: string;
+  alleys: WeeklyAlley[];
 }

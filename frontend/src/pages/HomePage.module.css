@@ -1,0 +1,73 @@
+.body {
+  padding: 16px var(--layout-padding-x) 32px;
+}
+
+.intro {
+  margin-bottom: 28px;
+}
+
+.title {
+  margin-top: 14px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -1.28px;
+  white-space: pre-line;
+}
+
+.description {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.14px;
+  color: var(--text-secondary);
+  white-space: pre-line;
+}
+
+.ranking {
+  margin-top: 40px;
+}
+
+.rankingHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.rankingTitle {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.34px;
+}
+
+.viewAll {
+  padding: 4px 0 4px 8px;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.rankingList {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.cta {
+  width: 100%;
+  margin-top: 28px;
+}
+
+.message {
+  padding: 48px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-align: center;
+}

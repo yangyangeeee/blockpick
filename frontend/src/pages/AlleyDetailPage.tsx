@@ -10,7 +10,7 @@ import AlleyMetricGrid from "../components/alley/AlleyMetricGrid";
 import type { AlleyMetric } from "../components/alley/AlleyMetricGrid";
 import FootTrafficChart from "../components/alley/FootTrafficChart";
 import TopBarBack from "../components/layout/TopBarBack";
-import AlleyPhoto from "../components/results/AlleyPhoto";
+import AlleyPhoto from "../components/alley/AlleyPhoto";
 import useAlleyReport from "../hooks/useAlleyReport";
 import type { AlleyReport } from "../hooks/useAlleyReport";
 import useTimedNotice from "../hooks/useTimedNotice";
@@ -70,7 +70,7 @@ function AlleyReportView({ report, onVacancyClick }: AlleyReportViewProps) {
           </p>
           <div className={styles.heading}>
             <h1 className={styles.name}>{detail.name}</h1>
-            {pick && <Score value={pick.score} />}
+            <Score value={pick?.score ?? detail.weeklyScore} />
           </div>
           <p className={styles.description}>
             {pick?.reason ?? detail.description}

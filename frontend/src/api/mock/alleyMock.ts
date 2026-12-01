@@ -1,6 +1,6 @@
 import { DAYS_OF_WEEK } from "../../constants/alley";
 import { SEARCHABLE_AREAS } from "../../constants/areas";
-import type { AlleyDetail, HourRange } from "../../types/alley";
+import type { AlleyDetail, HourRange, WeeklyAlleys } from "../../types/alley";
 import type { Area } from "../../types/area";
 import type { AlleyRecommendation } from "../../types/recommendation";
 import type { Category } from "../../types/survey";
@@ -53,6 +53,7 @@ interface MockAlley {
   address: string;
   districtCode: string;
   score: number;
+  weeklyScore: number;
   summary: string;
   reason: string;
   monthlyRent: number;
@@ -69,6 +70,7 @@ const MAPO_ALLEYS: MockAlley[] = [
     address: "마포구 홍익로",
     districtCode: MAPO_DISTRICT_CODE,
     score: 92,
+    weeklyScore: 85,
     summary: "2030 유동인구가 가장 많아요",
     reason:
       "2030 유동인구가 많고 카페 경쟁은 중간 수준이에요. 다만 주말에 사람이 몰려 평일 매출은 낮을 수 있어요.",
@@ -84,6 +86,7 @@ const MAPO_ALLEYS: MockAlley[] = [
     address: "마포구 연남동",
     districtCode: MAPO_DISTRICT_CODE,
     score: 88,
+    weeklyScore: 88,
     summary: "산책 동선이 길어 머무는 시간이 길어요",
     reason:
       "산책하며 머무는 시간이 길어 체류형 업종에 유리해요. 평일 저녁에도 유동인구가 꾸준해요.",
@@ -99,6 +102,7 @@ const MAPO_ALLEYS: MockAlley[] = [
     address: "마포구 망원동",
     districtCode: MAPO_DISTRICT_CODE,
     score: 81,
+    weeklyScore: 81,
     summary: "임대료가 낮아 초기 부담이 적어요",
     reason:
       "주변보다 임대료가 낮아 초기 비용 부담이 적어요. 동네 단골 위주라 홍보에 시간이 걸릴 수 있어요.",
@@ -108,6 +112,68 @@ const MAPO_ALLEYS: MockAlley[] = [
     peakHours: { start: 11, end: 13 },
     keywords: ["동네 단골", "망원시장", "낮은 임대료", "1인 가구"],
   },
+];
+
+const OTHER_ALLEYS: MockAlley[] = [
+  {
+    alleyId: "mock-seongsu-yeonmujang",
+    name: "성수 연무장길",
+    address: "성동구 성수동2가",
+    districtCode: "11200",
+    score: 90,
+    weeklyScore: 94,
+    summary:
+      "팝업 성지에서 정식 매장으로 넘어가는 브랜드가 가장 많은 골목이에요.",
+    reason:
+      "팝업 매장이 정식 매장으로 자리 잡는 비율이 높아요. 다만 임대료가 빠르게 오르고 있어요.",
+    monthlyRent: 420,
+    cafeCount: 15,
+    dailyCounts: [15000, 14000, 15500, 16500, 21000, 30000, 27000],
+    peakHours: { start: 13, end: 17 },
+    keywords: ["팝업 성지", "브랜드 쇼룸", "2030 타겟", "주말 집중"],
+  },
+  {
+    alleyId: "mock-ikseon",
+    name: "익선동 골목",
+    address: "종로구 익선동",
+    districtCode: "11110",
+    score: 79,
+    weeklyScore: 79,
+    summary: "한옥 골목이라 분위기 있는 공간을 찾는 손님이 많아요.",
+    reason:
+      "한옥 골목 특유의 분위기로 체류 시간이 길어요. 공간이 좁아 좌석 수는 적을 수 있어요.",
+    monthlyRent: 280,
+    cafeCount: 11,
+    dailyCounts: [9000, 8500, 9200, 9800, 13000, 18500, 16500],
+    peakHours: { start: 14, end: 18 },
+    keywords: ["한옥 골목", "데이트 코스", "외국인 관광", "체류형"],
+  },
+  {
+    alleyId: "mock-euljiro-3ga",
+    name: "을지로 3가",
+    address: "중구 을지로동",
+    districtCode: "11140",
+    score: 76,
+    weeklyScore: 76,
+    summary: "직장인 저녁 수요와 힙지로 방문객이 함께 있어요.",
+    reason:
+      "평일 저녁 직장인 수요가 꾸준해요. 주말에는 유동인구가 평일보다 적어요.",
+    monthlyRent: 220,
+    cafeCount: 8,
+    dailyCounts: [14000, 14500, 15000, 15500, 16000, 9000, 7000],
+    peakHours: { start: 18, end: 21 },
+    keywords: ["직장인 상권", "힙지로", "평일 저녁", "노포"],
+  },
+];
+
+const ALL_NAMED_ALLEYS = [...MAPO_ALLEYS, ...OTHER_ALLEYS];
+
+const WEEKLY_ALLEY_IDS: string[] = [
+  "mock-seongsu-yeonmujang",
+  "mock-yeonnam-forest",
+  "mock-mangwon-poeun",
+  "mock-ikseon",
+  "mock-euljiro-3ga",
 ];
 
 const GENERIC_ALLEY_ID = /^mock-(.+)-(\d+)$/;
@@ -128,8 +194,10 @@ export function findMockAlleysByArea(area: Area): MockAlley[] {
 }
 
 function findMockAlley(alleyId: string): MockAlley | null {
-  const mapoAlley = MAPO_ALLEYS.find((alley) => alley.alleyId === alleyId);
-  if (mapoAlley) return mapoAlley;
+  const namedAlley = ALL_NAMED_ALLEYS.find(
+    (alley) => alley.alleyId === alleyId,
+  );
+  if (namedAlley) return namedAlley;
 
   const match = GENERIC_ALLEY_ID.exec(alleyId);
   if (!match) return null;
@@ -184,6 +252,7 @@ export function loadMockAlleyDetail(
     address: alley.address,
     districtNameEn: DISTRICT_NAMES_EN[alley.districtCode] ?? "Seoul",
     description: alley.summary,
+    weeklyScore: alley.weeklyScore,
     photoUrl: null,
     dailyFootTraffic: toDailyFootTraffic(alley),
     footTrafficPeriod: FOOT_TRAFFIC_PERIOD,
@@ -192,4 +261,31 @@ export function loadMockAlleyDetail(
     analysisRadiusMeters: ANALYSIS_RADIUS_METERS,
     keywords: alley.keywords,
   };
+}
+
+function getWeekStartDate(today: Date): string {
+  const monday = new Date(today);
+  const daysSinceMonday = (today.getDay() + 6) % 7;
+  monday.setDate(today.getDate() - daysSinceMonday);
+  const month = String(monday.getMonth() + 1).padStart(2, "0");
+  const date = String(monday.getDate()).padStart(2, "0");
+  return `${monday.getFullYear()}-${month}-${date}`;
+}
+
+export function loadMockWeeklyAlleys(): WeeklyAlleys {
+  const weeklyAlleys = ALL_NAMED_ALLEYS.filter((alley) =>
+    WEEKLY_ALLEY_IDS.includes(alley.alleyId),
+  ).sort((a, b) => b.weeklyScore - a.weeklyScore);
+  const alleys = weeklyAlleys.map((alley, index) => {
+    return {
+      alleyId: alley.alleyId,
+      rank: index + 1,
+      name: alley.name,
+      address: alley.address,
+      score: alley.weeklyScore,
+      summary: alley.summary,
+      photoUrl: null,
+    };
+  });
+  return { weekStartDate: getWeekStartDate(new Date()), alleys };
 }

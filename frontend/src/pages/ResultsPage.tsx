@@ -3,9 +3,10 @@ import EmptyState from "../components/EmptyState";
 import Label from "../components/Label";
 import Tag from "../components/Tag";
 import TopBarBack from "../components/layout/TopBarBack";
-import AlleyListItem from "../components/results/AlleyListItem";
+import AlleyListItem from "../components/alley/AlleyListItem";
 import TopAlleyCard from "../components/results/TopAlleyCard";
 import useRecommendation from "../hooks/useRecommendation";
+import { toAlleyDetailPath } from "../routes/paths";
 import type { Recommendation } from "../types/recommendation";
 import { buildConditionTags, getCompetitorLabel } from "../utils/survey";
 import styles from "./ResultsPage.module.css";
@@ -46,8 +47,12 @@ function ResultContent({ recommendation }: { recommendation: Recommendation }) {
             {otherAlleys.map((alley) => (
               <AlleyListItem
                 key={alley.alleyId}
-                alley={alley}
-                recommendationId={id}
+                rank={alley.rank}
+                name={alley.name}
+                subtitle={alley.summary}
+                score={alley.score}
+                photoUrl={alley.photoUrl}
+                to={toAlleyDetailPath(alley.alleyId, id)}
               />
             ))}
           </ul>

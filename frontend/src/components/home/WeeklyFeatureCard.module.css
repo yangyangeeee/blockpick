@@ -1,0 +1,56 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card:active {
+  opacity: 0.7;
+}
+
+.rankLabel {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.address {
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+}
+
+.name {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.66px;
+  word-break: keep-all;
+}
+
+.summary {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.14px;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}

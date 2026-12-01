@@ -7,7 +7,7 @@ import { formatCount, formatManWon, formatRank } from "../../utils/format";
 import Button from "../Button";
 import Label from "../Label";
 import Score from "../Score";
-import AlleyPhoto from "./AlleyPhoto";
+import AlleyPhoto from "../alley/AlleyPhoto";
 import styles from "./TopAlleyCard.module.css";
 
 const SAVE_NOTICE = "저장 기능은 곧 열려요";
