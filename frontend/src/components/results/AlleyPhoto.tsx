@@ -4,7 +4,7 @@ import styles from "./AlleyPhoto.module.css";
 interface AlleyPhotoProps {
   photoUrl: string | null;
   alt: string;
-  size: "large" | "thumb";
+  size: "hero" | "large" | "thumb";
   children?: ReactNode;
 }
 

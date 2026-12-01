@@ -1,37 +1,17 @@
-import { useNavigate, useParams } from "react-router";
-import Button from "../components/Button";
+import { useParams } from "react-router";
+import EmptyState from "../components/EmptyState";
 import Label from "../components/Label";
 import Tag from "../components/Tag";
 import TopBarBack from "../components/layout/TopBarBack";
 import AlleyListItem from "../components/results/AlleyListItem";
 import TopAlleyCard from "../components/results/TopAlleyCard";
 import useRecommendation from "../hooks/useRecommendation";
-import { ROUTE_PATHS } from "../routes/paths";
 import type { Recommendation } from "../types/recommendation";
 import { buildConditionTags, getCompetitorLabel } from "../utils/survey";
 import styles from "./ResultsPage.module.css";
 
-interface ResultEmptyProps {
-  title: string;
-  description: string;
-}
-
-function ResultEmpty({ title, description }: ResultEmptyProps) {
-  const navigate = useNavigate();
-
-  return (
-    <div className={styles.empty}>
-      <h2 className={styles.emptyTitle}>{title}</h2>
-      <p className={styles.emptyDescription}>{description}</p>
-      <Button arrow onClick={() => navigate(ROUTE_PATHS.survey)}>
-        골목 추천 받기
-      </Button>
-    </div>
-  );
-}
-
 function ResultContent({ recommendation }: { recommendation: Recommendation }) {
-  const { conditions, alleys } = recommendation;
+  const { id, conditions, alleys } = recommendation;
   const [topAlley, ...otherAlleys] = alleys;
 
   return (
@@ -55,6 +35,7 @@ function ResultContent({ recommendation }: { recommendation: Recommendation }) {
         <TopAlleyCard
           alley={topAlley}
           competitorLabel={getCompetitorLabel(conditions.category)}
+          recommendationId={id}
         />
       )}
 
@@ -63,7 +44,11 @@ function ResultContent({ recommendation }: { recommendation: Recommendation }) {
           <h2 className={styles.othersTitle}>다른 후보</h2>
           <ul className={styles.otherList}>
             {otherAlleys.map((alley) => (
-              <AlleyListItem key={alley.alleyId} alley={alley} />
+              <AlleyListItem
+                key={alley.alleyId}
+                alley={alley}
+                recommendationId={id}
+              />
             ))}
           </ul>
         </section>
@@ -80,7 +65,7 @@ function ResultLoader({ recommendationId }: { recommendationId: string }) {
   }
   if (state.status === "error") {
     return (
-      <ResultEmpty
+      <EmptyState
         title="추천 결과를 찾을 수 없어요"
         description="결과가 만료됐거나 잘못된 주소예요. 조건을 다시 입력해 주세요."
       />
@@ -99,7 +84,7 @@ function ResultsPage() {
         {recommendationId ? (
           <ResultLoader recommendationId={recommendationId} />
         ) : (
-          <ResultEmpty
+          <EmptyState
             title="아직 받은 추천이 없어요"
             description="조건 5가지만 알려주면 나에게 맞는 골목을 찾아드릴게요."
           />

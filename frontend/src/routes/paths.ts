@@ -13,6 +13,16 @@ export function toResultPath(recommendationId: string): string {
   return `/results/${recommendationId}`;
 }
 
-export function toAlleyDetailPath(alleyId: string): string {
-  return `/alleys/${alleyId}`;
+export const RECOMMENDATION_PARAM = "recommendation";
+
+export function toAlleyDetailPath(
+  alleyId: string,
+  recommendationId?: string,
+): string {
+  const path = `/alleys/${alleyId}`;
+  if (!recommendationId) return path;
+  const params = new URLSearchParams({
+    [RECOMMENDATION_PARAM]: recommendationId,
+  });
+  return `${path}?${params}`;
 }

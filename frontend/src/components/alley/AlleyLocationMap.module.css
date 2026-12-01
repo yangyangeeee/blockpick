@@ -1,0 +1,94 @@
+.map {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--bg-raised);
+}
+
+.road {
+  position: absolute;
+  background: var(--line);
+}
+
+.mainStreet {
+  top: 110px;
+  left: -20px;
+  width: calc(100% + 40px);
+  height: 10px;
+}
+
+.avenue {
+  top: -20px;
+  left: 140px;
+  width: 8px;
+  height: 240px;
+}
+
+.diagonal {
+  top: 82px;
+  left: -30px;
+  width: calc(100% + 60px);
+  height: 5px;
+  transform: rotate(12deg);
+}
+
+.sideStreet {
+  top: -20px;
+  left: 250px;
+  width: 5px;
+  height: 240px;
+}
+
+.alleyway {
+  top: -20px;
+  left: 54px;
+  width: 4px;
+  height: 240px;
+  transform: rotate(-6deg);
+}
+
+.backStreet {
+  top: 155px;
+  left: -20px;
+  width: calc(100% + 40px);
+  height: 4px;
+  transform: rotate(-3deg);
+}
+
+.area {
+  position: absolute;
+  top: 88px;
+  left: calc(50% - 65px);
+  width: 130px;
+  height: 56px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.pin {
+  position: absolute;
+  top: 109px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.pin::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  content: "";
+  animation: pulse 1.8s var(--ease-out) infinite;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}

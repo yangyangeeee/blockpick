@@ -1,0 +1,64 @@
+.chart {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 18px 0 14px;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.track {
+  display: flex;
+  align-items: flex-end;
+  width: 16px;
+  height: 110px;
+}
+
+.bar {
+  position: relative;
+  width: 100%;
+  background: var(--line);
+  transform-origin: bottom;
+  animation: grow var(--duration-slow) var(--ease-out) both;
+  animation-delay: calc(var(--bar-index) * 40ms);
+}
+
+.weekend .bar {
+  background: var(--accent);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.value {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--accent);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.day {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-tertiary);
+}
+
+.weekend .day {
+  font-weight: 700;
+  color: var(--text-primary);
+}

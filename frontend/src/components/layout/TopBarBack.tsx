@@ -33,7 +33,11 @@ function TopBarBack({ title, right }: TopBarBackProps) {
       >
         <img src={iconBack} width={24} height={24} alt="" />
       </button>
-      <h1 className={styles.title}>{title}</h1>
+      {title ? (
+        <h1 className={styles.title}>{title}</h1>
+      ) : (
+        <span className={styles.title} />
+      )}
       {right && <div className={`font-display ${styles.right}`}>{right}</div>}
     </header>
   );

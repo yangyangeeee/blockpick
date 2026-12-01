@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import logoSymbol from "../../assets/logo/logo-symbol.svg";
 import { toAlleyDetailPath } from "../../routes/paths";
+import useTimedNotice from "../../hooks/useTimedNotice";
 import type { AlleyRecommendation } from "../../types/recommendation";
 import { formatCount, formatManWon, formatRank } from "../../utils/format";
 import Button from "../Button";
@@ -10,25 +10,21 @@ import Score from "../Score";
 import AlleyPhoto from "./AlleyPhoto";
 import styles from "./TopAlleyCard.module.css";
 
-const NOTICE_DURATION_MS = 2500;
+const SAVE_NOTICE = "저장 기능은 곧 열려요";
 
 interface TopAlleyCardProps {
   alley: AlleyRecommendation;
   competitorLabel: string;
+  recommendationId: string;
 }
 
-function TopAlleyCard({ alley, competitorLabel }: TopAlleyCardProps) {
+function TopAlleyCard({
+  alley,
+  competitorLabel,
+  recommendationId,
+}: TopAlleyCardProps) {
   const navigate = useNavigate();
-  const [isSaveNoticeVisible, setIsSaveNoticeVisible] = useState(false);
-
-  useEffect(() => {
-    if (!isSaveNoticeVisible) return;
-    const timer = setTimeout(
-      () => setIsSaveNoticeVisible(false),
-      NOTICE_DURATION_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [isSaveNoticeVisible]);
+  const [notice, showNotice] = useTimedNotice();
 
   const metrics = [
     {
@@ -76,19 +72,21 @@ function TopAlleyCard({ alley, competitorLabel }: TopAlleyCardProps) {
         <Button
           variant="secondary"
           className={styles.saveButton}
-          onClick={() => setIsSaveNoticeVisible(true)}
+          onClick={() => showNotice(SAVE_NOTICE)}
         >
           저장
         </Button>
         <Button
           arrow
-          onClick={() => navigate(toAlleyDetailPath(alley.alleyId))}
+          onClick={() =>
+            navigate(toAlleyDetailPath(alley.alleyId, recommendationId))
+          }
         >
           상세 분석 보기
         </Button>
         {/* TODO: 로그인·저장 기능 구현 후 실제 저장으로 교체 */}
         <p className={styles.notice} role="status">
-          {isSaveNoticeVisible ? "저장 기능은 곧 열려요" : ""}
+          {notice}
         </p>
       </div>
     </article>

@@ -7,12 +7,16 @@ import styles from "./AlleyListItem.module.css";
 
 interface AlleyListItemProps {
   alley: AlleyRecommendation;
+  recommendationId: string;
 }
 
-function AlleyListItem({ alley }: AlleyListItemProps) {
+function AlleyListItem({ alley, recommendationId }: AlleyListItemProps) {
   return (
     <li className={styles.item}>
-      <Link className={styles.link} to={toAlleyDetailPath(alley.alleyId)}>
+      <Link
+        className={styles.link}
+        to={toAlleyDetailPath(alley.alleyId, recommendationId)}
+      >
         <span className={`font-display ${styles.rank}`}>
           {formatRank(alley.rank)}
         </span>

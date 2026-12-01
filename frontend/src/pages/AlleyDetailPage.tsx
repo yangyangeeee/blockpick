@@ -1,14 +1,165 @@
-import { useParams } from "react-router";
-import ComingSoon from "../components/ComingSoon";
+import { useParams, useSearchParams } from "react-router";
+import Button from "../components/Button";
+import EmptyState from "../components/EmptyState";
+import Label from "../components/Label";
+import Score from "../components/Score";
+import Tag from "../components/Tag";
+import Toast from "../components/Toast";
+import AlleyLocationMap from "../components/alley/AlleyLocationMap";
+import AlleyMetricGrid from "../components/alley/AlleyMetricGrid";
+import type { AlleyMetric } from "../components/alley/AlleyMetricGrid";
+import FootTrafficChart from "../components/alley/FootTrafficChart";
 import TopBarBack from "../components/layout/TopBarBack";
+import AlleyPhoto from "../components/results/AlleyPhoto";
+import useAlleyReport from "../hooks/useAlleyReport";
+import type { AlleyReport } from "../hooks/useAlleyReport";
+import useTimedNotice from "../hooks/useTimedNotice";
+import { RECOMMENDATION_PARAM } from "../routes/paths";
+import { getWeekdayAverage, getWeekendAverage } from "../utils/alley";
+import { formatPeopleParts, formatRank } from "../utils/format";
+import { getCompetitorLabel } from "../utils/survey";
+import styles from "./AlleyDetailPage.module.css";
 
-function AlleyDetailPage() {
-  const { alleyId } = useParams();
+const SAVE_NOTICE = "저장 기능은 곧 열려요";
+const VACANCY_NOTICE = "공실 공간 보기는 곧 열려요";
+
+function buildMetrics({ detail, category }: AlleyReport): AlleyMetric[] {
+  const { dailyFootTraffic, peakHours } = detail;
+  return [
+    {
+      label: "주말 유동인구",
+      ...formatPeopleParts(getWeekendAverage(dailyFootTraffic)),
+    },
+    {
+      label: "주중 유동인구",
+      ...formatPeopleParts(getWeekdayAverage(dailyFootTraffic)),
+    },
+    {
+      label: "피크 시간",
+      value: `${peakHours.start}–${peakHours.end}`,
+      unit: "시",
+    },
+    {
+      label: getCompetitorLabel(category),
+      value: String(detail.competitorCount),
+      unit: "곳",
+    },
+  ];
+}
+
+interface AlleyReportViewProps {
+  report: AlleyReport;
+  onVacancyClick: () => void;
+}
+
+function AlleyReportView({ report, onVacancyClick }: AlleyReportViewProps) {
+  const { detail, pick } = report;
 
   return (
     <>
-      <TopBarBack right="SAVE" />
-      <ComingSoon title={`골목 상세 #${alleyId}`} />
+      <AlleyPhoto photoUrl={detail.photoUrl} alt={detail.name} size="hero">
+        {pick && (
+          <Label className={styles.rankLabel}>NO.{formatRank(pick.rank)}</Label>
+        )}
+      </AlleyPhoto>
+
+      <div className={styles.body}>
+        <header>
+          <p className={`font-display ${styles.eyebrow}`}>
+            ALLEY REPORT · {detail.districtNameEn.toUpperCase()}
+          </p>
+          <div className={styles.heading}>
+            <h1 className={styles.name}>{detail.name}</h1>
+            {pick && <Score value={pick.score} />}
+          </div>
+          <p className={styles.description}>
+            {pick?.reason ?? detail.description}
+          </p>
+        </header>
+
+        <section className={styles.metrics} aria-label="핵심 지표">
+          <AlleyMetricGrid metrics={buildMetrics(report)} />
+        </section>
+
+        <section className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>요일별 유동인구</h2>
+            <p className={`font-display ${styles.period}`}>
+              {detail.footTrafficPeriod}
+            </p>
+          </div>
+          <FootTrafficChart daily={detail.dailyFootTraffic} />
+        </section>
+
+        <section className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>위치</h2>
+            <p className={styles.radius}>
+              <span className="sr-only">{detail.address} </span>
+              반경 {detail.analysisRadiusMeters}m
+            </p>
+          </div>
+          <AlleyLocationMap />
+        </section>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>동네 키워드</h2>
+          <ul className={styles.keywords}>
+            {detail.keywords.map((keyword) => (
+              <li key={keyword}>
+                <Tag>{keyword}</Tag>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <Button arrow className={styles.vacancyButton} onClick={onVacancyClick}>
+          이 골목의 공실 공간 보기
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function AlleyDetailPage() {
+  const { alleyId = "" } = useParams();
+  const [searchParams] = useSearchParams();
+  const state = useAlleyReport(alleyId, searchParams.get(RECOMMENDATION_PARAM));
+  const [notice, showNotice] = useTimedNotice();
+
+  const saveButton = (
+    <button
+      type="button"
+      className={styles.saveButton}
+      onClick={() => showNotice(SAVE_NOTICE)}
+    >
+      SAVE
+    </button>
+  );
+
+  return (
+    <>
+      <TopBarBack right={state.status === "success" ? saveButton : undefined} />
+      <main>
+        {state.status === "loading" && (
+          <p className={styles.loading}>골목 정보를 불러오는 중이에요</p>
+        )}
+        {state.status === "error" && (
+          <div className={styles.body}>
+            <EmptyState
+              title="골목 정보를 찾을 수 없어요"
+              description="없어졌거나 잘못된 주소예요. 조건을 입력하면 맞는 골목을 다시 찾아드릴게요."
+            />
+          </div>
+        )}
+        {state.status === "success" && (
+          <AlleyReportView
+            report={state.report}
+            onVacancyClick={() => showNotice(VACANCY_NOTICE)}
+          />
+        )}
+      </main>
+      <Toast message={notice} />
     </>
   );
 }

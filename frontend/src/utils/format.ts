@@ -17,3 +17,15 @@ export function formatManWon(value: number): string {
 export function formatRank(rank: number): string {
   return String(rank).padStart(2, "0");
 }
+
+export interface CountParts {
+  value: string;
+  unit: string;
+}
+
+export function formatPeopleParts(count: number): CountParts {
+  if (count < TEN_THOUSAND) {
+    return { value: count.toLocaleString("ko-KR"), unit: "명" };
+  }
+  return { value: toShortDecimal(count / TEN_THOUSAND), unit: "만 명" };
+}
