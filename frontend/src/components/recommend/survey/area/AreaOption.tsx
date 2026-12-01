@@ -1,4 +1,4 @@
-import type { RecommendedArea } from "../../../types/area";
+import type { RecommendedArea } from "../../../../types/area";
 import SelectionCheck from "../SelectionCheck";
 import styles from "./AreaOption.module.css";
 

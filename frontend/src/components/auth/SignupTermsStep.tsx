@@ -5,7 +5,7 @@ import type { Agreements, TermKey } from "../../types/auth";
 import { hasRequiredAgreements } from "../../utils/authValidation";
 import BottomSheet from "../BottomSheet";
 import Button from "../Button";
-import SelectionCheck from "../survey/SelectionCheck";
+import SelectionCheck from "../recommend/survey/SelectionCheck";
 import AuthStepHeader from "./AuthStepHeader";
 import styles from "./SignupStep.module.css";
 

@@ -1,5 +1,5 @@
-import { BUDGET_OPTIONS } from "../../constants/survey";
-import type { Budget } from "../../types/survey";
+import { BUDGET_OPTIONS } from "../../../constants/survey";
+import type { Budget } from "../../../types/survey";
 import styles from "./BudgetStep.module.css";
 import Option from "./Option";
 

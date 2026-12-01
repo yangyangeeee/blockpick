@@ -1,5 +1,5 @@
-import type { Area } from "../../../types/area";
-import { formatAreaName } from "../../../utils/area";
+import type { Area } from "../../../../types/area";
+import { formatAreaName } from "../../../../utils/area";
 import styles from "./SelectedAreaCard.module.css";
 
 interface SelectedAreaCardProps {

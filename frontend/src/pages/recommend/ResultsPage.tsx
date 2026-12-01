@@ -7,13 +7,17 @@ import StatusLayout from "../../components/StatusLayout";
 import Tag from "../../components/Tag";
 import TopBarBack from "../../components/layout/TopBarBack";
 import AlleyListItem from "../../components/alley/AlleyListItem";
-import NoMatchResult from "../../components/results/NoMatchResult";
-import ResultsSkeleton from "../../components/results/ResultsSkeleton";
-import ReasonFallbackResult from "../../components/results/ReasonFallbackResult";
-import TopAlleyCard from "../../components/results/TopAlleyCard";
+import NoMatchResult from "../../components/recommend/results/NoMatchResult";
+import ResultsSkeleton from "../../components/recommend/results/ResultsSkeleton";
+import ReasonFallbackResult from "../../components/recommend/results/ReasonFallbackResult";
+import TopAlleyCard from "../../components/recommend/results/TopAlleyCard";
 import useLatestRecommendation from "../../hooks/useLatestRecommendation";
 import useRecommendation from "../../hooks/useRecommendation";
-import { ROUTE_PATHS, toAlleyDetailPath, toResultPath } from "../../routes/paths";
+import {
+  ROUTE_PATHS,
+  toAlleyDetailPath,
+  toResultPath,
+} from "../../routes/paths";
 import type { Recommendation } from "../../types/recommendation";
 import { buildConditionTags, getCompetitorLabel } from "../../utils/survey";
 import styles from "./ResultsPage.module.css";

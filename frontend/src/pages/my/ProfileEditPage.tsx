@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { updateMyProfile } from "../../api/me";
 import TopBarBack from "../../components/layout/TopBarBack";
-import ProfileForm from "../../components/settings/ProfileForm";
+import ProfileForm from "../../components/my/settings/ProfileForm";
 import useAuth from "../../hooks/useAuth";
 import useMyProfile from "../../hooks/useMyProfile";
 import useToast from "../../hooks/useToast";

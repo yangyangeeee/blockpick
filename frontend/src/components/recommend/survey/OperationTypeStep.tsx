@@ -1,5 +1,5 @@
-import { OPERATION_TYPE_OPTIONS } from "../../constants/survey";
-import type { OperationType } from "../../types/survey";
+import { OPERATION_TYPE_OPTIONS } from "../../../constants/survey";
+import type { OperationType } from "../../../types/survey";
 import OperationTypeCard from "./OperationTypeCard";
 import styles from "./OperationTypeStep.module.css";
 

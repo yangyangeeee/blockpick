@@ -1,5 +1,5 @@
-import iconSearchMuted from "../../../assets/icons/icon-search-muted.svg";
-import { AREA_SEARCH_PLACEHOLDER } from "../../../constants/areas";
+import iconSearchMuted from "../../../../assets/icons/icon-search-muted.svg";
+import { AREA_SEARCH_PLACEHOLDER } from "../../../../constants/areas";
 import styles from "./AreaSearchTrigger.module.css";
 
 interface AreaSearchTriggerProps {

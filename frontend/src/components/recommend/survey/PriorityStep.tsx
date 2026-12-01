@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { MAX_PRIORITIES, PRIORITY_OPTIONS } from "../../constants/survey";
-import type { Priority } from "../../types/survey";
+import { MAX_PRIORITIES, PRIORITY_OPTIONS } from "../../../constants/survey";
+import type { Priority } from "../../../types/survey";
 import Option from "./Option";
 import styles from "./PriorityStep.module.css";
 

@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { RECOMMENDED_AREAS } from "../../../constants/areas";
-import type { Area } from "../../../types/area";
+import { RECOMMENDED_AREAS } from "../../../../constants/areas";
+import type { Area } from "../../../../types/area";
 import AreaOption from "./AreaOption";
 import AreaSearchTrigger from "./AreaSearchTrigger";
 import styles from "./AreaStep.module.css";

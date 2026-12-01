@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router";
 import Button from "../../components/Button";
 import EmptyPanel from "../../components/EmptyPanel";
-import HistoryItem from "../../components/history/HistoryItem";
+import HistoryItem from "../../components/recommend/history/HistoryItem";
 import TopBarBack from "../../components/layout/TopBarBack";
 import useRecommendationHistory from "../../hooks/useRecommendationHistory";
 import { ROUTE_PATHS } from "../../routes/paths";

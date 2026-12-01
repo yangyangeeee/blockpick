@@ -1,13 +1,13 @@
 import { useNavigate } from "react-router";
-import logoSymbol from "../../assets/logo/logo-symbol.svg";
-import useSavedAlleys from "../../hooks/useSavedAlleys";
-import { toAlleyDetailPath } from "../../routes/paths";
-import type { AlleyRecommendation } from "../../types/recommendation";
-import { formatCount, formatManWon, formatRank } from "../../utils/format";
-import Button from "../Button";
-import Label from "../Label";
-import Score from "../Score";
-import AlleyPhoto from "../alley/AlleyPhoto";
+import logoSymbol from "../../../assets/logo/logo-symbol.svg";
+import useSavedAlleys from "../../../hooks/useSavedAlleys";
+import { toAlleyDetailPath } from "../../../routes/paths";
+import type { AlleyRecommendation } from "../../../types/recommendation";
+import { formatCount, formatManWon, formatRank } from "../../../utils/format";
+import Button from "../../Button";
+import Label from "../../Label";
+import Score from "../../Score";
+import AlleyPhoto from "../../alley/AlleyPhoto";
 import styles from "./TopAlleyCard.module.css";
 
 interface TopAlleyCardProps {

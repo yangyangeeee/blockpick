@@ -1,9 +1,9 @@
 import { Link } from "react-router";
-import iconChevronRight from "../../assets/icons/icon-chevron-right.svg";
-import { toResultPath } from "../../routes/paths";
-import type { Recommendation } from "../../types/recommendation";
-import { formatDotDate } from "../../utils/format";
-import { buildConditionTags } from "../../utils/survey";
+import iconChevronRight from "../../../assets/icons/icon-chevron-right.svg";
+import { toResultPath } from "../../../routes/paths";
+import type { Recommendation } from "../../../types/recommendation";
+import { formatDotDate } from "../../../utils/format";
+import { buildConditionTags } from "../../../utils/survey";
 import styles from "./HistoryItem.module.css";
 
 interface HistoryItemProps {

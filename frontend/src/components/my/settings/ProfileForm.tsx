@@ -1,13 +1,16 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { NICKNAME_MAX_LENGTH, NICKNAME_MIN_LENGTH } from "../../constants/auth";
-import { STARTUP_STAGES } from "../../constants/settings";
-import { CATEGORY_OPTIONS } from "../../constants/survey";
-import type { ProfileUpdate } from "../../types/user";
-import { getInitials, isValidNickname } from "../../utils/authValidation";
-import Button from "../Button";
-import Dropdown from "../form/Dropdown";
-import TextField from "../form/TextField";
+import {
+  NICKNAME_MAX_LENGTH,
+  NICKNAME_MIN_LENGTH,
+} from "../../../constants/auth";
+import { STARTUP_STAGES } from "../../../constants/settings";
+import { CATEGORY_OPTIONS } from "../../../constants/survey";
+import type { ProfileUpdate } from "../../../types/user";
+import { getInitials, isValidNickname } from "../../../utils/authValidation";
+import Button from "../../Button";
+import Dropdown from "../../form/Dropdown";
+import TextField from "../../form/TextField";
 import styles from "./ProfileForm.module.css";
 
 interface ProfileFormProps {

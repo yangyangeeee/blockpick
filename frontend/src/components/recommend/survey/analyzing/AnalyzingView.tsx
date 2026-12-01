@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import logoSymbol from "../../../assets/logo/logo-symbol.svg";
+import logoSymbol from "../../../../assets/logo/logo-symbol.svg";
 import {
   ANALYSIS_STAGES,
   EXPECTED_ANALYSIS_MS,
   MAX_PROGRESS_BEFORE_COMPLETE,
   PROGRESS_TICK_MS,
-} from "../../../constants/analysis";
+} from "../../../../constants/analysis";
 import styles from "./AnalyzingView.module.css";
 
 interface AnalyzingViewProps {

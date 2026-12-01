@@ -1,16 +1,16 @@
 import { useState } from "react";
-import iconClock from "../../../assets/icons/icon-clock.svg";
-import iconPin from "../../../assets/icons/icon-pin.svg";
+import iconClock from "../../../../assets/icons/icon-clock.svg";
+import iconPin from "../../../../assets/icons/icon-pin.svg";
 import {
   FALLBACK_KEYWORD_COUNT,
   POPULAR_KEYWORDS,
-} from "../../../constants/areas";
-import useRecentAreas from "../../../hooks/useRecentAreas";
-import type { Area } from "../../../types/area";
-import { searchAreas } from "../../../utils/area";
-import Tag from "../../Tag";
-import EmptySearchResult from "../../search/EmptySearchResult";
-import HighlightedText from "../../search/HighlightedText";
+} from "../../../../constants/areas";
+import useRecentAreas from "../../../../hooks/useRecentAreas";
+import type { Area } from "../../../../types/area";
+import { searchAreas } from "../../../../utils/area";
+import Tag from "../../../Tag";
+import EmptySearchResult from "../../../search/EmptySearchResult";
+import HighlightedText from "../../../search/HighlightedText";
 import AreaListItem from "./AreaListItem";
 import AreaSearchField from "./AreaSearchField";
 import styles from "./AreaSearchPanel.module.css";

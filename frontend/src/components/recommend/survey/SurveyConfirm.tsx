@@ -1,6 +1,6 @@
-import { CONFIRM_COPY } from "../../constants/survey";
-import type { SurveyAnswers } from "../../types/survey";
-import { summarizeAnswers } from "../../utils/survey";
+import { CONFIRM_COPY } from "../../../constants/survey";
+import type { SurveyAnswers } from "../../../types/survey";
+import { summarizeAnswers } from "../../../utils/survey";
 import QuestionHeader from "./QuestionHeader";
 import styles from "./SurveyConfirm.module.css";
 

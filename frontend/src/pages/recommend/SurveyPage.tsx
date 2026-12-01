@@ -2,16 +2,16 @@ import { useCallback, useId, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import Button from "../../components/Button";
 import TopBarBack from "../../components/layout/TopBarBack";
-import BudgetStep from "../../components/survey/BudgetStep";
-import CategoryStep from "../../components/survey/CategoryStep";
-import OperationTypeStep from "../../components/survey/OperationTypeStep";
-import PriorityStep from "../../components/survey/PriorityStep";
-import QuestionHeader from "../../components/survey/QuestionHeader";
-import SurveyConfirm from "../../components/survey/SurveyConfirm";
-import SurveyProgress from "../../components/survey/SurveyProgress";
-import AreaSearchPanel from "../../components/survey/area/AreaSearchPanel";
-import AreaStep from "../../components/survey/area/AreaStep";
-import AnalyzingStep from "../../components/survey/analyzing/AnalyzingStep";
+import BudgetStep from "../../components/recommend/survey/BudgetStep";
+import CategoryStep from "../../components/recommend/survey/CategoryStep";
+import OperationTypeStep from "../../components/recommend/survey/OperationTypeStep";
+import PriorityStep from "../../components/recommend/survey/PriorityStep";
+import QuestionHeader from "../../components/recommend/survey/QuestionHeader";
+import SurveyConfirm from "../../components/recommend/survey/SurveyConfirm";
+import SurveyProgress from "../../components/recommend/survey/SurveyProgress";
+import AreaSearchPanel from "../../components/recommend/survey/area/AreaSearchPanel";
+import AreaStep from "../../components/recommend/survey/area/AreaStep";
+import AnalyzingStep from "../../components/recommend/survey/analyzing/AnalyzingStep";
 import { SEARCHABLE_AREAS } from "../../constants/areas";
 import {
   INITIAL_ANSWERS,

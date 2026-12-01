@@ -1,4 +1,4 @@
-import Skeleton from "../Skeleton";
+import Skeleton from "../../Skeleton";
 import styles from "./ResultsSkeleton.module.css";
 
 const TAG_WIDTHS = [44, 72, 52, 64];

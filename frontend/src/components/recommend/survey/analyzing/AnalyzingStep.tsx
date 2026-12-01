@@ -1,12 +1,12 @@
 import { useEffect } from "react";
-import { COMPLETE_HOLD_MS } from "../../../constants/analysis";
-import useCreateRecommendation from "../../../hooks/useCreateRecommendation";
-import type { SurveyAnswers } from "../../../types/survey";
-import { formatAreaName } from "../../../utils/area";
-import Button from "../../Button";
-import EmptyPanel from "../../EmptyPanel";
-import NetworkError from "../../NetworkError";
-import TopBarBack from "../../layout/TopBarBack";
+import { COMPLETE_HOLD_MS } from "../../../../constants/analysis";
+import useCreateRecommendation from "../../../../hooks/useCreateRecommendation";
+import type { SurveyAnswers } from "../../../../types/survey";
+import { formatAreaName } from "../../../../utils/area";
+import Button from "../../../Button";
+import EmptyPanel from "../../../EmptyPanel";
+import NetworkError from "../../../NetworkError";
+import TopBarBack from "../../../layout/TopBarBack";
 import styles from "./AnalyzingStep.module.css";
 import AnalyzingView from "./AnalyzingView";
 

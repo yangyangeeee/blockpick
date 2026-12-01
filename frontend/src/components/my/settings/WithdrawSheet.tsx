@@ -1,6 +1,6 @@
 import { useState } from "react";
-import ConfirmSheet from "../ConfirmSheet";
-import SelectionCheck from "../survey/SelectionCheck";
+import ConfirmSheet from "../../ConfirmSheet";
+import SelectionCheck from "../../recommend/survey/SelectionCheck";
 import styles from "./WithdrawSheet.module.css";
 
 interface WithdrawSheetProps {

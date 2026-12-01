@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { regenerateReasons } from "../../api/recommendations";
-import useToast from "../../hooks/useToast";
-import { toAlleyDetailPath } from "../../routes/paths";
-import type { Recommendation } from "../../types/recommendation";
-import Score from "../Score";
+import { regenerateReasons } from "../../../api/recommendations";
+import useToast from "../../../hooks/useToast";
+import { toAlleyDetailPath } from "../../../routes/paths";
+import type { Recommendation } from "../../../types/recommendation";
+import Score from "../../Score";
 import styles from "./ReasonFallbackResult.module.css";
 
 interface ReasonFallbackResultProps {

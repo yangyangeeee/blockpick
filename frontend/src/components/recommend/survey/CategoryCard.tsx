@@ -1,4 +1,4 @@
-import type { CategoryOption } from "../../types/survey";
+import type { CategoryOption } from "../../../types/survey";
 import styles from "./CategoryCard.module.css";
 import SelectionCheck from "./SelectionCheck";
 

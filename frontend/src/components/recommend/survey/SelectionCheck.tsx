@@ -1,4 +1,4 @@
-import iconCheck from "../../assets/icons/icon-check.svg";
+import iconCheck from "../../../assets/icons/icon-check.svg";
 import styles from "./SelectionCheck.module.css";
 
 interface SelectionCheckProps {

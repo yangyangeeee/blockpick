@@ -1,7 +1,7 @@
 import { useRef } from "react";
-import iconClear from "../../../assets/icons/icon-clear.svg";
-import iconSearchActive from "../../../assets/icons/icon-search-active.svg";
-import { AREA_SEARCH_PLACEHOLDER } from "../../../constants/areas";
+import iconClear from "../../../../assets/icons/icon-clear.svg";
+import iconSearchActive from "../../../../assets/icons/icon-search-active.svg";
+import { AREA_SEARCH_PLACEHOLDER } from "../../../../constants/areas";
 import styles from "./AreaSearchField.module.css";
 
 interface AreaSearchFieldProps {

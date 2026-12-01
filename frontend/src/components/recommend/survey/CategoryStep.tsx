@@ -1,5 +1,5 @@
-import { CATEGORY_OPTIONS } from "../../constants/survey";
-import type { Category } from "../../types/survey";
+import { CATEGORY_OPTIONS } from "../../../constants/survey";
+import type { Category } from "../../../types/survey";
 import CategoryCard from "./CategoryCard";
 import styles from "./CategoryStep.module.css";
 

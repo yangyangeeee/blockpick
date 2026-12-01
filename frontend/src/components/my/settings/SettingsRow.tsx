@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import iconChevronRight from "../../assets/icons/icon-chevron-right.svg";
+import iconChevronRight from "../../../assets/icons/icon-chevron-right.svg";
 import styles from "./Settings.module.css";
 
 interface SettingsRowProps {

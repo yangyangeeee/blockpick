@@ -1,4 +1,4 @@
-import type { OperationTypeOption } from "../../types/survey";
+import type { OperationTypeOption } from "../../../types/survey";
 import styles from "./OperationTypeCard.module.css";
 
 interface OperationTypeCardProps {

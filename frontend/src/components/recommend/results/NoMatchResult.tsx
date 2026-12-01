@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router";
-import { toSurveyConfirmPath } from "../../routes/paths";
-import type { Recommendation } from "../../types/recommendation";
-import { buildConditionTags } from "../../utils/survey";
-import Button from "../Button";
-import EmptyPanel from "../EmptyPanel";
-import Tag from "../Tag";
+import { toSurveyConfirmPath } from "../../../routes/paths";
+import type { Recommendation } from "../../../types/recommendation";
+import { buildConditionTags } from "../../../utils/survey";
+import Button from "../../Button";
+import EmptyPanel from "../../EmptyPanel";
+import Tag from "../../Tag";
 import styles from "./NoMatchResult.module.css";
 
 interface NoMatchResultProps {

@@ -6,9 +6,9 @@ import Button from "../../components/Button";
 import Dialog from "../../components/Dialog";
 import Toggle from "../../components/form/Toggle";
 import TopBarBack from "../../components/layout/TopBarBack";
-import SettingsRow from "../../components/settings/SettingsRow";
-import SettingsSection from "../../components/settings/SettingsSection";
-import WithdrawSheet from "../../components/settings/WithdrawSheet";
+import SettingsRow from "../../components/my/settings/SettingsRow";
+import SettingsSection from "../../components/my/settings/SettingsSection";
+import WithdrawSheet from "../../components/my/settings/WithdrawSheet";
 import { TERMS } from "../../constants/auth";
 import {
   APP_VERSION,
