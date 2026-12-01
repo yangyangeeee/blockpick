@@ -1,0 +1,34 @@
+# 환경 변수 · 비밀 키
+.env
+.env.*
+!.env.example
+*.pem
+
+# OS · 에디터
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# frontend (Node)
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# backend (Spring · Gradle)
+build/
+bin/
+.gradle/
+out/
+backend/src/main/resources/application-secret.yml
+HELP.md
+
+# data (Python)
+__pycache__/
+.venv/
+*.ipynb_checkpoints
+.ipynb_checkpoints/
+data/raw/
