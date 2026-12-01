@@ -1,4 +1,5 @@
 .tag {
+  display: inline-block;
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -9,6 +10,9 @@
   letter-spacing: -0.12px;
   color: var(--text-secondary);
   white-space: nowrap;
+}
+
+.interactive {
   cursor: pointer;
   transition:
     border-color var(--duration-base) var(--ease-out),
@@ -18,12 +22,12 @@
 }
 
 @media (hover: hover) {
-  .tag:hover {
+  .interactive:hover {
     border-color: var(--text-tertiary);
     color: var(--text-primary);
   }
 }
 
-.tag:active {
+.interactive:active {
   transform: scale(0.96);
 }

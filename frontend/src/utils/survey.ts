@@ -4,8 +4,28 @@ import {
   OPERATION_TYPE_OPTIONS,
   PRIORITY_OPTIONS,
 } from "../constants/survey";
-import type { ChoiceOption, SurveyAnswers } from "../types/survey";
+import type { Category, ChoiceOption, SurveyAnswers } from "../types/survey";
 import { formatAreaName } from "./area";
+
+export function buildConditionTags(answers: SurveyAnswers): string[] {
+  const category = CATEGORY_OPTIONS.find((o) => o.value === answers.category);
+  const budget = BUDGET_OPTIONS.find((o) => o.value === answers.budget);
+  const operationType = OPERATION_TYPE_OPTIONS.find(
+    (o) => o.value === answers.operationType,
+  );
+  return [
+    category?.shortLabel,
+    budget?.shortLabel,
+    answers.area?.name,
+    operationType?.label,
+  ].filter((tag): tag is string => Boolean(tag));
+}
+
+export function getCompetitorLabel(category: Category | null): string {
+  const option = CATEGORY_OPTIONS.find((o) => o.value === category);
+  if (!option || option.value === "ETC") return "경쟁 점포";
+  return `경쟁 ${option.shortLabel}`;
+}
 
 export interface AnswerSummary {
   step: number;

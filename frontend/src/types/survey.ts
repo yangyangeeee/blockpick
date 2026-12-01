@@ -30,8 +30,13 @@ export interface ChoiceOption<T extends string> {
   label: string;
 }
 
-export type CategoryOption = ChoiceOption<Category>;
-export type BudgetOption = ChoiceOption<Budget>;
+export interface CategoryOption extends ChoiceOption<Category> {
+  shortLabel: string;
+}
+
+export interface BudgetOption extends ChoiceOption<Budget> {
+  shortLabel: string;
+}
 
 export interface OperationTypeOption extends ChoiceOption<OperationType> {
   description: string;

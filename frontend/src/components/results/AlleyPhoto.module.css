@@ -1,0 +1,35 @@
+.photo {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(
+    150deg,
+    var(--photo-placeholder-from) 14%,
+    var(--photo-placeholder-to) 86%
+  );
+}
+
+.large {
+  width: 100%;
+  height: 210px;
+}
+
+.thumb {
+  width: 56px;
+  height: 56px;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.duotone {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  mix-blend-mode: multiply;
+  opacity: 0.75;
+}

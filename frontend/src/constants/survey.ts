@@ -53,12 +53,12 @@ export const CATEGORY_VALUES = [
 ] as const;
 
 export const CATEGORY_OPTIONS: CategoryOption[] = [
-  { value: "CAFE", label: "카페·디저트" },
-  { value: "FOOD", label: "음식점" },
-  { value: "FASHION", label: "의류·잡화" },
-  { value: "BEAUTY", label: "뷰티" },
-  { value: "CRAFT", label: "공방·소품" },
-  { value: "ETC", label: "기타" },
+  { value: "CAFE", label: "카페·디저트", shortLabel: "카페" },
+  { value: "FOOD", label: "음식점", shortLabel: "음식점" },
+  { value: "FASHION", label: "의류·잡화", shortLabel: "의류·잡화" },
+  { value: "BEAUTY", label: "뷰티", shortLabel: "뷰티" },
+  { value: "CRAFT", label: "공방·소품", shortLabel: "공방" },
+  { value: "ETC", label: "기타", shortLabel: "기타" },
 ];
 
 export const BUDGET_VALUES = [
@@ -70,11 +70,19 @@ export const BUDGET_VALUES = [
 ] as const;
 
 export const BUDGET_OPTIONS: BudgetOption[] = [
-  { value: "UNDER_10M", label: "1,000만 원 이하" },
-  { value: "FROM_10M_TO_30M", label: "1,000~3,000만 원" },
-  { value: "FROM_30M_TO_50M", label: "3,000~5,000만 원" },
-  { value: "OVER_50M", label: "5,000만 원 이상" },
-  { value: "UNDECIDED", label: "아직 정하지 않았어요" },
+  { value: "UNDER_10M", label: "1,000만 원 이하", shortLabel: "1천만 원 이하" },
+  {
+    value: "FROM_10M_TO_30M",
+    label: "1,000~3,000만 원",
+    shortLabel: "1~3천만 원",
+  },
+  {
+    value: "FROM_30M_TO_50M",
+    label: "3,000~5,000만 원",
+    shortLabel: "3~5천만 원",
+  },
+  { value: "OVER_50M", label: "5,000만 원 이상", shortLabel: "5천만 원 이상" },
+  { value: "UNDECIDED", label: "아직 정하지 않았어요", shortLabel: "예산 미정" },
 ];
 
 export const OPERATION_TYPE_VALUES = [

@@ -1,0 +1,20 @@
+.score {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  gap: 3px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -1.04px;
+}
+
+.max {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
