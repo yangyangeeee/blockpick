@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { updateMyProfile } from "../api/me";
-import TopBarBack from "../components/layout/TopBarBack";
-import ProfileForm from "../components/settings/ProfileForm";
-import useAuth from "../hooks/useAuth";
-import useMyProfile from "../hooks/useMyProfile";
-import useToast from "../hooks/useToast";
-import type { ProfileUpdate } from "../types/user";
+import { updateMyProfile } from "../../api/me";
+import TopBarBack from "../../components/layout/TopBarBack";
+import ProfileForm from "../../components/settings/ProfileForm";
+import useAuth from "../../hooks/useAuth";
+import useMyProfile from "../../hooks/useMyProfile";
+import useToast from "../../hooks/useToast";
+import type { ProfileUpdate } from "../../types/user";
 
 const SAVED_NOTICE = "프로필을 저장했어요";
 const FAILED_NOTICE = "저장하지 못했어요. 잠시 후 다시 시도해 주세요";

@@ -1,13 +1,13 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
-import Button from "../components/Button";
-import Logo from "../components/Logo";
-import TextField from "../components/form/TextField";
-import TopBarBack from "../components/layout/TopBarBack";
-import useAuth from "../hooks/useAuth";
-import useAuthHandoff from "../hooks/useAuthHandoff";
-import { readSafeRedirect, ROUTE_PATHS, toSignupPath } from "../routes/paths";
+import Button from "../../components/Button";
+import Logo from "../../components/Logo";
+import TextField from "../../components/form/TextField";
+import TopBarBack from "../../components/layout/TopBarBack";
+import useAuth from "../../hooks/useAuth";
+import useAuthHandoff from "../../hooks/useAuthHandoff";
+import { readSafeRedirect, ROUTE_PATHS, toSignupPath } from "../../routes/paths";
 import styles from "./LoginPage.module.css";
 
 const LOGIN_FAILED_MESSAGE = "이메일 또는 비밀번호가 맞지 않아요";

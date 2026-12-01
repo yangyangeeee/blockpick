@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { resetPassword, verifyResetToken } from "../api/auth";
-import logoSymbol from "../assets/logo/logo-symbol.svg";
-import Button from "../components/Button";
-import EmptyPanel from "../components/EmptyPanel";
-import StatusLayout from "../components/StatusLayout";
-import TextField from "../components/form/TextField";
-import TopBarBack from "../components/layout/TopBarBack";
-import useAuth from "../hooks/useAuth";
-import { RESET_TOKEN_PARAM, ROUTE_PATHS } from "../routes/paths";
-import { isValidPassword } from "../utils/authValidation";
+import { resetPassword, verifyResetToken } from "../../api/auth";
+import logoSymbol from "../../assets/logo/logo-symbol.svg";
+import Button from "../../components/Button";
+import EmptyPanel from "../../components/EmptyPanel";
+import StatusLayout from "../../components/StatusLayout";
+import TextField from "../../components/form/TextField";
+import TopBarBack from "../../components/layout/TopBarBack";
+import useAuth from "../../hooks/useAuth";
+import { RESET_TOKEN_PARAM, ROUTE_PATHS } from "../../routes/paths";
+import { isValidPassword } from "../../utils/authValidation";
 import {
   getConfirmFeedback,
   getNewPasswordFeedback,
-} from "../utils/passwordFeedback";
+} from "../../utils/passwordFeedback";
 import styles from "./ResetPasswordPage.module.css";
 
 type ResetState =

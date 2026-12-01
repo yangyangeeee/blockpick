@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { requestPasswordReset } from "../api/auth";
-import logoSymbol from "../assets/logo/logo-symbol.svg";
-import Button from "../components/Button";
-import TextField from "../components/form/TextField";
-import TopBarBack from "../components/layout/TopBarBack";
-import useToast from "../hooks/useToast";
-import { ROUTE_PATHS } from "../routes/paths";
-import { isValidEmail } from "../utils/authValidation";
+import { requestPasswordReset } from "../../api/auth";
+import logoSymbol from "../../assets/logo/logo-symbol.svg";
+import Button from "../../components/Button";
+import TextField from "../../components/form/TextField";
+import TopBarBack from "../../components/layout/TopBarBack";
+import useToast from "../../hooks/useToast";
+import { ROUTE_PATHS } from "../../routes/paths";
+import { isValidEmail } from "../../utils/authValidation";
 import styles from "./ForgotPasswordPage.module.css";
 
 const RESEND_COOLDOWN_SECONDS = 30;

@@ -1,22 +1,22 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import SearchAutocomplete from "../components/search/SearchAutocomplete";
-import SearchBar from "../components/search/SearchBar";
-import SearchResults from "../components/search/SearchResults";
-import SearchStart from "../components/search/SearchStart";
+import SearchAutocomplete from "../../components/search/SearchAutocomplete";
+import SearchBar from "../../components/search/SearchBar";
+import SearchResults from "../../components/search/SearchResults";
+import SearchStart from "../../components/search/SearchStart";
 import {
   SEARCH_QUERY_PARAM,
   SEARCH_SORT_OPTIONS,
   SEARCH_SORT_PARAM,
   SEARCH_TAB_PARAM,
   SEARCH_TABS,
-} from "../constants/search";
-import useAuth from "../hooks/useAuth";
-import useRecentSearches from "../hooks/useRecentSearches";
-import useSearch from "../hooks/useSearch";
-import { readLastConditions } from "../storage/lastConditions";
-import type { SearchSort, SearchTab } from "../types/search";
-import { getCategoryShortLabel } from "../utils/survey";
+} from "../../constants/search";
+import useAuth from "../../hooks/useAuth";
+import useRecentSearches from "../../hooks/useRecentSearches";
+import useSearch from "../../hooks/useSearch";
+import { readLastConditions } from "../../storage/lastConditions";
+import type { SearchSort, SearchTab } from "../../types/search";
+import { getCategoryShortLabel } from "../../utils/survey";
 
 type SearchView = "start" | "autocomplete" | "results";
 

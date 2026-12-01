@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import iconSearch from "../assets/icons/icon-search-muted.svg";
-import Score from "../components/Score";
-import TopBarBack from "../components/layout/TopBarBack";
-import { CATEGORY_OPTIONS } from "../constants/survey";
-import useLatestRecommendation from "../hooks/useLatestRecommendation";
-import useSavedAlleys from "../hooks/useSavedAlleys";
-import useSearch from "../hooks/useSearch";
-import { ROUTE_PATHS, toSpacePath } from "../routes/paths";
-import type { Recommendation } from "../types/recommendation";
-import { formatKoreanDate } from "../utils/format";
+import iconSearch from "../../assets/icons/icon-search-muted.svg";
+import Score from "../../components/Score";
+import TopBarBack from "../../components/layout/TopBarBack";
+import { CATEGORY_OPTIONS } from "../../constants/survey";
+import useLatestRecommendation from "../../hooks/useLatestRecommendation";
+import useSavedAlleys from "../../hooks/useSavedAlleys";
+import useSearch from "../../hooks/useSearch";
+import { ROUTE_PATHS, toSpacePath } from "../../routes/paths";
+import type { Recommendation } from "../../types/recommendation";
+import { formatKoreanDate } from "../../utils/format";
 import styles from "./SpacePickerPage.module.css";
 
 interface PickRow {

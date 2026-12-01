@@ -4,12 +4,12 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router";
-import logoSymbol from "../assets/logo/logo-symbol.svg";
-import Button from "../components/Button";
-import AlleyPhoto from "../components/alley/AlleyPhoto";
-import useAuth from "../hooks/useAuth";
-import { readSafeRedirect, ROUTE_PATHS } from "../routes/paths";
-import type { PendingSave } from "../storage/pendingSave";
+import logoSymbol from "../../assets/logo/logo-symbol.svg";
+import Button from "../../components/Button";
+import AlleyPhoto from "../../components/alley/AlleyPhoto";
+import useAuth from "../../hooks/useAuth";
+import { readSafeRedirect, ROUTE_PATHS } from "../../routes/paths";
+import type { PendingSave } from "../../storage/pendingSave";
 import styles from "./SignupCompletePage.module.css";
 
 export interface SignupCompleteState {

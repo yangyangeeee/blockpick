@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import SignupInfoStep from "../components/auth/SignupInfoStep";
-import SignupTermsStep from "../components/auth/SignupTermsStep";
-import TopBarBack from "../components/layout/TopBarBack";
-import { SIGNUP_STEP_PARAM, SIGNUP_TERMS_STEP, TERMS } from "../constants/auth";
-import useAuth from "../hooks/useAuth";
-import useAuthHandoff from "../hooks/useAuthHandoff";
+import SignupInfoStep from "../../components/auth/SignupInfoStep";
+import SignupTermsStep from "../../components/auth/SignupTermsStep";
+import TopBarBack from "../../components/layout/TopBarBack";
+import { SIGNUP_STEP_PARAM, SIGNUP_TERMS_STEP, TERMS } from "../../constants/auth";
+import useAuth from "../../hooks/useAuth";
+import useAuthHandoff from "../../hooks/useAuthHandoff";
 import {
   readSafeRedirect,
   ROUTE_PATHS,
   toSignupCompletePath,
   toSignupPath,
-} from "../routes/paths";
+} from "../../routes/paths";
 import type { SignupCompleteState } from "./SignupCompletePage";
-import type { Agreements, SignupInfo } from "../types/auth";
-import { isSignupInfoComplete } from "../utils/authValidation";
+import type { Agreements, SignupInfo } from "../../types/auth";
+import { isSignupInfoComplete } from "../../utils/authValidation";
 
 const INITIAL_INFO: SignupInfo = {
   email: "",

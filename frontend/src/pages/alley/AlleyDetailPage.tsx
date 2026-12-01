@@ -1,29 +1,29 @@
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import Button from "../components/Button";
-import EmptyPanel from "../components/EmptyPanel";
-import Label from "../components/Label";
-import Score from "../components/Score";
-import StatusLayout from "../components/StatusLayout";
-import Tag from "../components/Tag";
-import AlleyDetailSkeleton from "../components/alley/AlleyDetailSkeleton";
-import AlleyLocationMap from "../components/alley/AlleyLocationMap";
-import AlleyMetricGrid from "../components/alley/AlleyMetricGrid";
-import type { AlleyMetric } from "../components/alley/AlleyMetricGrid";
-import FootTrafficChart from "../components/alley/FootTrafficChart";
-import AlleyPhoto from "../components/alley/AlleyPhoto";
-import TopBarBack from "../components/layout/TopBarBack";
-import useAlleyReport from "../hooks/useAlleyReport";
-import type { AlleyReport } from "../hooks/useAlleyReport";
-import useSavedAlleys from "../hooks/useSavedAlleys";
-import type { SaveTarget } from "../hooks/useSavedAlleys";
+import Button from "../../components/Button";
+import EmptyPanel from "../../components/EmptyPanel";
+import Label from "../../components/Label";
+import Score from "../../components/Score";
+import StatusLayout from "../../components/StatusLayout";
+import Tag from "../../components/Tag";
+import AlleyDetailSkeleton from "../../components/alley/AlleyDetailSkeleton";
+import AlleyLocationMap from "../../components/alley/AlleyLocationMap";
+import AlleyMetricGrid from "../../components/alley/AlleyMetricGrid";
+import type { AlleyMetric } from "../../components/alley/AlleyMetricGrid";
+import FootTrafficChart from "../../components/alley/FootTrafficChart";
+import AlleyPhoto from "../../components/alley/AlleyPhoto";
+import TopBarBack from "../../components/layout/TopBarBack";
+import useAlleyReport from "../../hooks/useAlleyReport";
+import type { AlleyReport } from "../../hooks/useAlleyReport";
+import useSavedAlleys from "../../hooks/useSavedAlleys";
+import type { SaveTarget } from "../../hooks/useSavedAlleys";
 import {
   RECOMMENDATION_PARAM,
   ROUTE_PATHS,
   toSpacePath,
-} from "../routes/paths";
-import { getWeekdayAverage, getWeekendAverage } from "../utils/alley";
-import { formatPeopleParts, formatRank } from "../utils/format";
-import { getCompetitorLabel } from "../utils/survey";
+} from "../../routes/paths";
+import { getWeekdayAverage, getWeekendAverage } from "../../utils/alley";
+import { formatPeopleParts, formatRank } from "../../utils/format";
+import { getCompetitorLabel } from "../../utils/survey";
 import styles from "./AlleyDetailPage.module.css";
 
 function toSaveTarget({ detail, pick }: AlleyReport): SaveTarget {

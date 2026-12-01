@@ -1,15 +1,15 @@
 import { useNavigate } from "react-router";
-import Button from "../components/Button";
-import Label from "../components/Label";
-import NetworkError from "../components/NetworkError";
-import AlleyListItem from "../components/alley/AlleyListItem";
-import HomeSkeleton from "../components/home/HomeSkeleton";
-import WeeklyFeatureCard from "../components/home/WeeklyFeatureCard";
-import TopBarMain from "../components/layout/TopBarMain";
-import useWeeklyAlleys from "../hooks/useWeeklyAlleys";
-import { ROUTE_PATHS, toAlleyDetailPath } from "../routes/paths";
-import type { WeeklyAlleys } from "../types/alley";
-import { formatMonthDay } from "../utils/format";
+import Button from "../../components/Button";
+import Label from "../../components/Label";
+import NetworkError from "../../components/NetworkError";
+import AlleyListItem from "../../components/alley/AlleyListItem";
+import HomeSkeleton from "../../components/home/HomeSkeleton";
+import WeeklyFeatureCard from "../../components/home/WeeklyFeatureCard";
+import TopBarMain from "../../components/layout/TopBarMain";
+import useWeeklyAlleys from "../../hooks/useWeeklyAlleys";
+import { ROUTE_PATHS, toAlleyDetailPath } from "../../routes/paths";
+import type { WeeklyAlleys } from "../../types/alley";
+import { formatMonthDay } from "../../utils/format";
 import styles from "./HomePage.module.css";
 
 interface WeeklyRankingProps {

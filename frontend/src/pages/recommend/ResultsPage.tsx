@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
-import Button from "../components/Button";
-import EmptyPanel from "../components/EmptyPanel";
-import Label from "../components/Label";
-import StatusLayout from "../components/StatusLayout";
-import Tag from "../components/Tag";
-import TopBarBack from "../components/layout/TopBarBack";
-import AlleyListItem from "../components/alley/AlleyListItem";
-import NoMatchResult from "../components/results/NoMatchResult";
-import ResultsSkeleton from "../components/results/ResultsSkeleton";
-import ReasonFallbackResult from "../components/results/ReasonFallbackResult";
-import TopAlleyCard from "../components/results/TopAlleyCard";
-import useLatestRecommendation from "../hooks/useLatestRecommendation";
-import useRecommendation from "../hooks/useRecommendation";
-import { ROUTE_PATHS, toAlleyDetailPath, toResultPath } from "../routes/paths";
-import type { Recommendation } from "../types/recommendation";
-import { buildConditionTags, getCompetitorLabel } from "../utils/survey";
+import Button from "../../components/Button";
+import EmptyPanel from "../../components/EmptyPanel";
+import Label from "../../components/Label";
+import StatusLayout from "../../components/StatusLayout";
+import Tag from "../../components/Tag";
+import TopBarBack from "../../components/layout/TopBarBack";
+import AlleyListItem from "../../components/alley/AlleyListItem";
+import NoMatchResult from "../../components/results/NoMatchResult";
+import ResultsSkeleton from "../../components/results/ResultsSkeleton";
+import ReasonFallbackResult from "../../components/results/ReasonFallbackResult";
+import TopAlleyCard from "../../components/results/TopAlleyCard";
+import useLatestRecommendation from "../../hooks/useLatestRecommendation";
+import useRecommendation from "../../hooks/useRecommendation";
+import { ROUTE_PATHS, toAlleyDetailPath, toResultPath } from "../../routes/paths";
+import type { Recommendation } from "../../types/recommendation";
+import { buildConditionTags, getCompetitorLabel } from "../../utils/survey";
 import styles from "./ResultsPage.module.css";
 
 interface ResultContentProps {

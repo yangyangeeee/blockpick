@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import Button from "../components/Button";
-import EmptyPanel from "../components/EmptyPanel";
-import Label from "../components/Label";
-import NetworkError from "../components/NetworkError";
-import Skeleton from "../components/Skeleton";
-import StatusLayout from "../components/StatusLayout";
-import TopBarBack from "../components/layout/TopBarBack";
-import AgentList from "../components/space/AgentList";
-import BudgetCard from "../components/space/BudgetCard";
-import InquirySheet from "../components/space/InquirySheet";
-import RentStatsCard from "../components/space/RentStatsCard";
-import useAuth from "../hooks/useAuth";
-import useNearbyAgents from "../hooks/useNearbyAgents";
-import useSpaceOverview from "../hooks/useSpaceOverview";
-import { ROUTE_PATHS } from "../routes/paths";
-import { readLastConditions } from "../storage/lastConditions";
+import Button from "../../components/Button";
+import EmptyPanel from "../../components/EmptyPanel";
+import Label from "../../components/Label";
+import NetworkError from "../../components/NetworkError";
+import Skeleton from "../../components/Skeleton";
+import StatusLayout from "../../components/StatusLayout";
+import TopBarBack from "../../components/layout/TopBarBack";
+import AgentList from "../../components/space/AgentList";
+import BudgetCard from "../../components/space/BudgetCard";
+import InquirySheet from "../../components/space/InquirySheet";
+import RentStatsCard from "../../components/space/RentStatsCard";
+import useAuth from "../../hooks/useAuth";
+import useNearbyAgents from "../../hooks/useNearbyAgents";
+import useSpaceOverview from "../../hooks/useSpaceOverview";
+import { ROUTE_PATHS } from "../../routes/paths";
+import { readLastConditions } from "../../storage/lastConditions";
 import styles from "./SpacePage.module.css";
 
 function SpaceSkeleton() {

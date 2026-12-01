@@ -1,28 +1,28 @@
 import { useCallback, useId, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import Button from "../components/Button";
-import TopBarBack from "../components/layout/TopBarBack";
-import BudgetStep from "../components/survey/BudgetStep";
-import CategoryStep from "../components/survey/CategoryStep";
-import OperationTypeStep from "../components/survey/OperationTypeStep";
-import PriorityStep from "../components/survey/PriorityStep";
-import QuestionHeader from "../components/survey/QuestionHeader";
-import SurveyConfirm from "../components/survey/SurveyConfirm";
-import SurveyProgress from "../components/survey/SurveyProgress";
-import AreaSearchPanel from "../components/survey/area/AreaSearchPanel";
-import AreaStep from "../components/survey/area/AreaStep";
-import AnalyzingStep from "../components/survey/analyzing/AnalyzingStep";
-import { SEARCHABLE_AREAS } from "../constants/areas";
+import Button from "../../components/Button";
+import TopBarBack from "../../components/layout/TopBarBack";
+import BudgetStep from "../../components/survey/BudgetStep";
+import CategoryStep from "../../components/survey/CategoryStep";
+import OperationTypeStep from "../../components/survey/OperationTypeStep";
+import PriorityStep from "../../components/survey/PriorityStep";
+import QuestionHeader from "../../components/survey/QuestionHeader";
+import SurveyConfirm from "../../components/survey/SurveyConfirm";
+import SurveyProgress from "../../components/survey/SurveyProgress";
+import AreaSearchPanel from "../../components/survey/area/AreaSearchPanel";
+import AreaStep from "../../components/survey/area/AreaStep";
+import AnalyzingStep from "../../components/survey/analyzing/AnalyzingStep";
+import { SEARCHABLE_AREAS } from "../../constants/areas";
 import {
   INITIAL_ANSWERS,
   QUESTION_COPIES,
   TOTAL_STEPS,
-} from "../constants/survey";
-import useAuth from "../hooks/useAuth";
-import { SURVEY_AREA_PARAM, toResultPath } from "../routes/paths";
-import { readLastConditions } from "../storage/lastConditions";
-import type { Area } from "../types/area";
-import type { SurveyAnswers } from "../types/survey";
+} from "../../constants/survey";
+import useAuth from "../../hooks/useAuth";
+import { SURVEY_AREA_PARAM, toResultPath } from "../../routes/paths";
+import { readLastConditions } from "../../storage/lastConditions";
+import type { Area } from "../../types/area";
+import type { SurveyAnswers } from "../../types/survey";
 import styles from "./SurveyPage.module.css";
 
 const FIRST_STEP = 1;

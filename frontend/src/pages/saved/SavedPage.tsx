@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import Button from "../components/Button";
-import EmptyPanel from "../components/EmptyPanel";
-import DropdownCompact from "../components/form/DropdownCompact";
-import TopBarMain from "../components/layout/TopBarMain";
-import SavedAlleyItem from "../components/saved/SavedAlleyItem";
-import { SAVED_SORT_OPTIONS } from "../constants/saved";
-import type { SavedSort } from "../constants/saved";
-import useAuth from "../hooks/useAuth";
-import useSavedAlleys from "../hooks/useSavedAlleys";
-import useSavedScoreChanges from "../hooks/useSavedScoreChanges";
-import { ROUTE_PATHS, toLoginPath } from "../routes/paths";
-import type { SavedAlley } from "../types/alley";
+import Button from "../../components/Button";
+import EmptyPanel from "../../components/EmptyPanel";
+import DropdownCompact from "../../components/form/DropdownCompact";
+import TopBarMain from "../../components/layout/TopBarMain";
+import SavedAlleyItem from "../../components/saved/SavedAlleyItem";
+import { SAVED_SORT_OPTIONS } from "../../constants/saved";
+import type { SavedSort } from "../../constants/saved";
+import useAuth from "../../hooks/useAuth";
+import useSavedAlleys from "../../hooks/useSavedAlleys";
+import useSavedScoreChanges from "../../hooks/useSavedScoreChanges";
+import { ROUTE_PATHS, toLoginPath } from "../../routes/paths";
+import type { SavedAlley } from "../../types/alley";
 import styles from "./SavedPage.module.css";
 
 function sortSavedAlleys(

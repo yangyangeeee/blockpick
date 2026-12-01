@@ -1,30 +1,30 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { deleteMyAccount, deleteRecommendationHistory } from "../api/me";
-import BottomSheet from "../components/BottomSheet";
-import Button from "../components/Button";
-import Dialog from "../components/Dialog";
-import Toggle from "../components/form/Toggle";
-import TopBarBack from "../components/layout/TopBarBack";
-import SettingsRow from "../components/settings/SettingsRow";
-import SettingsSection from "../components/settings/SettingsSection";
-import WithdrawSheet from "../components/settings/WithdrawSheet";
-import { TERMS } from "../constants/auth";
+import { deleteMyAccount, deleteRecommendationHistory } from "../../api/me";
+import BottomSheet from "../../components/BottomSheet";
+import Button from "../../components/Button";
+import Dialog from "../../components/Dialog";
+import Toggle from "../../components/form/Toggle";
+import TopBarBack from "../../components/layout/TopBarBack";
+import SettingsRow from "../../components/settings/SettingsRow";
+import SettingsSection from "../../components/settings/SettingsSection";
+import WithdrawSheet from "../../components/settings/WithdrawSheet";
+import { TERMS } from "../../constants/auth";
 import {
   APP_VERSION,
   NOTIFICATION_SETTINGS,
   PRIVACY_SETTINGS,
-} from "../constants/settings";
-import useAuth from "../hooks/useAuth";
-import useMyProfile from "../hooks/useMyProfile";
-import useMySettings from "../hooks/useMySettings";
-import useSavedAlleys from "../hooks/useSavedAlleys";
-import useToast from "../hooks/useToast";
-import { ROUTE_PATHS } from "../routes/paths";
-import { clearLastConditions } from "../storage/lastConditions";
-import { removeSavedAlleys } from "../storage/savedAlleys";
-import type { TermKey } from "../types/auth";
-import type { SettingKey } from "../types/user";
+} from "../../constants/settings";
+import useAuth from "../../hooks/useAuth";
+import useMyProfile from "../../hooks/useMyProfile";
+import useMySettings from "../../hooks/useMySettings";
+import useSavedAlleys from "../../hooks/useSavedAlleys";
+import useToast from "../../hooks/useToast";
+import { ROUTE_PATHS } from "../../routes/paths";
+import { clearLastConditions } from "../../storage/lastConditions";
+import { removeSavedAlleys } from "../../storage/savedAlleys";
+import type { TermKey } from "../../types/auth";
+import type { SettingKey } from "../../types/user";
 import styles from "./SettingsPage.module.css";
 
 type OpenSheet = "clearHistory" | "withdraw" | null;

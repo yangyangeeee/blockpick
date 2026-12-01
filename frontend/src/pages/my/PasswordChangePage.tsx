@@ -1,16 +1,16 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { changePassword } from "../api/me";
-import Button from "../components/Button";
-import TextField from "../components/form/TextField";
-import TopBarBack from "../components/layout/TopBarBack";
-import useToast from "../hooks/useToast";
-import { isValidPassword } from "../utils/authValidation";
+import { changePassword } from "../../api/me";
+import Button from "../../components/Button";
+import TextField from "../../components/form/TextField";
+import TopBarBack from "../../components/layout/TopBarBack";
+import useToast from "../../hooks/useToast";
+import { isValidPassword } from "../../utils/authValidation";
 import {
   getConfirmFeedback,
   getNewPasswordFeedback,
-} from "../utils/passwordFeedback";
-import type { FieldFeedback } from "../utils/passwordFeedback";
+} from "../../utils/passwordFeedback";
+import type { FieldFeedback } from "../../utils/passwordFeedback";
 import styles from "./PasswordChangePage.module.css";
 
 const CHANGED_NOTICE = "비밀번호를 바꿨어요";

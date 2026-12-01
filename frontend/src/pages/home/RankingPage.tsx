@@ -1,15 +1,15 @@
 import { useSearchParams } from "react-router";
-import { getRankingDistricts } from "../api/alleys";
-import NetworkError from "../components/NetworkError";
-import DropdownCompact from "../components/form/DropdownCompact";
-import TopBarBack from "../components/layout/TopBarBack";
-import RankingItem from "../components/ranking/RankingItem";
-import RankingSkeleton from "../components/ranking/RankingSkeleton";
-import { CATEGORY_OPTIONS } from "../constants/survey";
-import useWeeklyRanking from "../hooks/useWeeklyRanking";
-import type { WeeklyRanking } from "../types/alley";
-import type { Category } from "../types/survey";
-import { formatCount, formatMonthDay } from "../utils/format";
+import { getRankingDistricts } from "../../api/alleys";
+import NetworkError from "../../components/NetworkError";
+import DropdownCompact from "../../components/form/DropdownCompact";
+import TopBarBack from "../../components/layout/TopBarBack";
+import RankingItem from "../../components/ranking/RankingItem";
+import RankingSkeleton from "../../components/ranking/RankingSkeleton";
+import { CATEGORY_OPTIONS } from "../../constants/survey";
+import useWeeklyRanking from "../../hooks/useWeeklyRanking";
+import type { WeeklyRanking } from "../../types/alley";
+import type { Category } from "../../types/survey";
+import { formatCount, formatMonthDay } from "../../utils/format";
 import styles from "./RankingPage.module.css";
 
 const CATEGORY_PARAM = "category";
