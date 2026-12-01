@@ -176,14 +176,12 @@ function DrawerContent({ onClose, onNotice }: DrawerContentProps) {
             !user,
           )}
           {renderLink(toAreaBrowsePath(), iconMap, "지역별 골목 둘러보기")}
+          {renderLink(ROUTE_PATHS.space, iconStore, "공간 구하기")}
         </ul>
 
         <hr className={styles.divider} />
         <h2 className={`font-display ${styles.groupLabel}`}>COMING SOON</h2>
-        <ul className={styles.items}>
-          {renderSoon(iconStore, "공실 공간 찾기")}
-          {renderSoon(iconDoc, "창업 가이드")}
-        </ul>
+        <ul className={styles.items}>{renderSoon(iconDoc, "창업 가이드")}</ul>
 
         <hr className={`${styles.divider} ${styles.supportDivider}`} />
         <ul className={styles.items}>

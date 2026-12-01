@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { toAlleyDetailPath } from "../../routes/paths";
-import type { RankChange, RankedAlley } from "../../types/alley";
+import type { RankedAlley } from "../../types/alley";
+import type { RankChange } from "../../types/search";
 import AlleyPhoto from "../alley/AlleyPhoto";
 import styles from "./RankingItem.module.css";
 

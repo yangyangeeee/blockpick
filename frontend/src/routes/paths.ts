@@ -13,6 +13,8 @@ export const ROUTE_PATHS = {
   resetPassword: "/reset-password",
   search: "/search",
   ranking: "/ranking",
+  space: "/space",
+  spaceDetail: "/space/:alleyId",
   history: "/history",
   settings: "/settings",
   settingsProfile: "/settings/profile",
@@ -21,6 +23,10 @@ export const ROUTE_PATHS = {
 
 export function toResultPath(recommendationId: string): string {
   return `/results/${recommendationId}`;
+}
+
+export function toSpacePath(alleyId: string): string {
+  return `/space/${alleyId}`;
 }
 
 export const RECOMMENDATION_PARAM = "recommendation";

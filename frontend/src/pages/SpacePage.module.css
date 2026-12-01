@@ -1,0 +1,61 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--top-bar-height));
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px var(--layout-padding-x) 24px;
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--top-bar-height));
+  padding: 16px var(--layout-padding-x) 24px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.name {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.22px;
+}
+
+.radius {
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -0.13px;
+  color: var(--text-secondary);
+}
+
+.ctaBar {
+  position: sticky;
+  bottom: 0;
+  padding: 12px var(--layout-padding-x)
+    calc(28px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--bg-base);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeletonCard {
+  margin-top: 16px;
+}

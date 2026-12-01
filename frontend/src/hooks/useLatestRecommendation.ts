@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { getLatestRecommendation } from "../api/recommendations";
+import type { Recommendation } from "../types/recommendation";
 
 type LatestState =
   | { status: "loading" }
-  | { status: "success"; recommendationId: string | null };
+  | { status: "success"; recommendation: Recommendation | null };
 
 function useLatestRecommendation() {
   const [state, setState] = useState<LatestState>({ status: "loading" });
@@ -11,10 +12,8 @@ function useLatestRecommendation() {
   useEffect(() => {
     let ignore = false;
 
-    getLatestRecommendation().then((latest) => {
-      if (!ignore) {
-        setState({ status: "success", recommendationId: latest?.id ?? null });
-      }
+    getLatestRecommendation().then((recommendation) => {
+      if (!ignore) setState({ status: "success", recommendation });
     });
 
     return () => {

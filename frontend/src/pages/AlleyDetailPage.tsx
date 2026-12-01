@@ -16,7 +16,11 @@ import useAlleyReport from "../hooks/useAlleyReport";
 import type { AlleyReport } from "../hooks/useAlleyReport";
 import useSavedAlleys from "../hooks/useSavedAlleys";
 import type { SaveTarget } from "../hooks/useSavedAlleys";
-import { RECOMMENDATION_PARAM, ROUTE_PATHS } from "../routes/paths";
+import {
+  RECOMMENDATION_PARAM,
+  ROUTE_PATHS,
+  toSpacePath,
+} from "../routes/paths";
 import { getWeekdayAverage, getWeekendAverage } from "../utils/alley";
 import { formatPeopleParts, formatRank } from "../utils/format";
 import { getCompetitorLabel } from "../utils/survey";
@@ -68,6 +72,7 @@ function AlleyReportView({
   saved,
   onToggleSave,
 }: AlleyReportViewProps) {
+  const navigate = useNavigate();
   const { detail, pick } = report;
 
   return (
@@ -141,6 +146,14 @@ function AlleyReportView({
             이 골목 저장하기
           </Button>
         )}
+        <Button
+          variant="secondary"
+          arrow
+          className={styles.spaceLink}
+          onClick={() => navigate(toSpacePath(detail.alleyId))}
+        >
+          이 골목에서 공간 구하기
+        </Button>
       </div>
     </>
   );

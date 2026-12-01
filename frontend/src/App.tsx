@@ -19,6 +19,8 @@ import SavedPage from "./pages/SavedPage";
 import SearchPage from "./pages/SearchPage";
 import SettingsPage from "./pages/SettingsPage";
 import SignupCompletePage from "./pages/SignupCompletePage";
+import SpacePage from "./pages/SpacePage";
+import SpacePickerPage from "./pages/SpacePickerPage";
 import SignupPage from "./pages/SignupPage";
 import SurveyPage from "./pages/SurveyPage";
 import RequireAuth from "./routes/RequireAuth";
@@ -67,6 +69,8 @@ function App() {
               />
               <Route path={ROUTE_PATHS.search} element={<SearchPage />} />
               <Route path={ROUTE_PATHS.ranking} element={<RankingPage />} />
+              <Route path={ROUTE_PATHS.space} element={<SpacePickerPage />} />
+              <Route path={ROUTE_PATHS.spaceDetail} element={<SpacePage />} />
               <Route element={<RequireAuth />}>
                 <Route path={ROUTE_PATHS.history} element={<HistoryPage />} />
                 <Route path={ROUTE_PATHS.settings} element={<SettingsPage />} />

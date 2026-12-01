@@ -4,11 +4,11 @@ import { CATEGORY_OPTIONS } from "../../constants/survey";
 import type {
   AlleyDetail,
   HourRange,
-  RankChange,
   WeeklyAlleys,
   WeeklyRanking,
 } from "../../types/alley";
 import type { Area } from "../../types/area";
+import type { RankChange } from "../../types/search";
 import type { AlleyRecommendation } from "../../types/recommendation";
 import type { Budget, Category, SurveyAnswers } from "../../types/survey";
 import { getWeekendAverage } from "../../utils/alley";

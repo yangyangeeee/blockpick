@@ -26,6 +26,7 @@
 
   /* Shape */
   --control-height: 48px;
+  --control-height-sm: 34px;
   --radius: 4px;
   --radius-pill: 999px;
 

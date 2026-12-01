@@ -1,4 +1,5 @@
 import type { DAYS_OF_WEEK } from "../constants/alley";
+import type { RankChange } from "./search";
 
 export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
 
@@ -54,8 +55,6 @@ export interface SavedAlley {
   photoUrl: string | null;
   savedAt: string;
 }
-
-export type RankChange = number | "NEW";
 
 export interface RankedAlley {
   alleyId: string;

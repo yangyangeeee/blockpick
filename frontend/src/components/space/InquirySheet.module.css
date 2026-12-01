@@ -1,0 +1,101 @@
+.subtitle {
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -0.13px;
+  color: var(--text-secondary);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.messageBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+.message {
+  min-height: 140px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.14px;
+  color: var(--text-primary);
+  resize: none;
+  outline: none;
+}
+
+.message::placeholder {
+  color: var(--text-tertiary);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.regenerate {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.12px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.regenerate:disabled {
+  color: var(--text-tertiary);
+  cursor: progress;
+}
+
+.count {
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.recipient {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -0.13px;
+}
+
+.recipientLabel {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.copy {
+  flex-shrink: 0;
+  width: 96px;
+  justify-content: flex-start;
+}

@@ -147,8 +147,8 @@ function LatestResult() {
   const state = useLatestRecommendation();
 
   if (state.status === "loading") return <ResultsSkeleton />;
-  if (state.recommendationId) {
-    return <Navigate to={toResultPath(state.recommendationId)} replace />;
+  if (state.recommendation) {
+    return <Navigate to={toResultPath(state.recommendation.id)} replace />;
   }
   return <NoRecommendationYet />;
 }
