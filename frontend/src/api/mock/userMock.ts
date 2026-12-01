@@ -2,11 +2,7 @@ import type { MyProfile } from "../../types/user";
 
 const RECOMMENDATION_COUNT_KEY = "blockpick:mock-recommendation-count";
 
-const MOCK_USER = {
-  nickname: "서윤",
-  initials: "SY",
-  stage: "예비 창업자",
-};
+const DEFAULT_STAGE = "예비 창업자";
 
 function readRecommendationCount(): number {
   try {
@@ -28,7 +24,7 @@ export function countMockRecommendation() {
 
 export function loadMockProfile(): MyProfile {
   return {
-    ...MOCK_USER,
+    stage: DEFAULT_STAGE,
     recommendationCount: readRecommendationCount(),
     inquiryCount: 0,
   };

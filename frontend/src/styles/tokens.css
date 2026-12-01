@@ -9,6 +9,8 @@
   --accent: #c9f26b;
   --accent-on: #121614;
   --accent-dim: #26301c;
+  --danger: #ff6b5c;
+  --overlay: rgb(0 0 0 / 60%);
   /* 사진이 없을 때의 자리표시 그라데이션 */
   --photo-placeholder-from: #8c8c87;
   --photo-placeholder-to: #292b29;

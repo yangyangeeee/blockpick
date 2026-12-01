@@ -1,10 +1,29 @@
 import logoSymbol from "../assets/logo/logo-symbol.svg";
 import styles from "./Logo.module.css";
 
-function Logo() {
+type LogoSize = "default" | "large";
+
+const SYMBOL_SIZES: Record<LogoSize, number> = {
+  default: 22,
+  large: 29.76,
+};
+
+interface LogoProps {
+  size?: LogoSize;
+}
+
+function Logo({ size = "default" }: LogoProps) {
   return (
-    <span className={styles.lockup} aria-label="BlockPick">
-      <img src={logoSymbol} width={22} height={22} alt="" />
+    <span
+      className={`${styles.lockup} ${size === "large" ? styles.large : ""}`}
+      aria-label="BlockPick"
+    >
+      <img
+        src={logoSymbol}
+        width={SYMBOL_SIZES[size]}
+        height={SYMBOL_SIZES[size]}
+        alt=""
+      />
       <span className={styles.wordmark} aria-hidden="true">
         Bl
         <span className={styles.blockO} />

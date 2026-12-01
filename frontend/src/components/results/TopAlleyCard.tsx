@@ -35,6 +35,7 @@ function TopAlleyCard({
       score: alley.score,
       photoUrl: alley.photoUrl,
     });
+    if (nowSaved === null) return;
     showNotice(nowSaved ? SAVED_NOTICE : UNSAVED_NOTICE);
   };
 

@@ -30,3 +30,8 @@
   opacity: 1;
   transform: scale(1);
 }
+
+.large {
+  width: 20px;
+  height: 20px;
+}

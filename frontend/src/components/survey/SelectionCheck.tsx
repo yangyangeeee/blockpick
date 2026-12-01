@@ -3,12 +3,13 @@ import styles from "./SelectionCheck.module.css";
 
 interface SelectionCheckProps {
   checked: boolean;
+  size?: "default" | "large";
 }
 
-function SelectionCheck({ checked }: SelectionCheckProps) {
+function SelectionCheck({ checked, size = "default" }: SelectionCheckProps) {
   return (
     <span
-      className={`${styles.box} ${checked ? styles.checked : ""}`}
+      className={`${styles.box} ${checked ? styles.checked : ""} ${size === "large" ? styles.large : ""}`}
       aria-hidden="true"
     >
       <img

@@ -1,0 +1,61 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--top-bar-height));
+  padding: 40px var(--layout-padding-x) 32px;
+}
+
+.title {
+  margin-top: 44px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.72px;
+  white-space: pre-line;
+}
+
+.description {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.14px;
+  color: var(--text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.submit {
+  margin-top: 10px;
+}
+
+.signup {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: -0.13px;
+  color: var(--text-tertiary);
+}
+
+.signupLink {
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.copyright {
+  margin-top: auto;
+  padding-top: 32px;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.54px;
+  color: var(--text-tertiary);
+}

@@ -7,6 +7,8 @@ export const ROUTE_PATHS = {
   saved: "/saved",
   my: "/mypage",
   login: "/login",
+  signup: "/signup",
+  signupComplete: "/signup/complete",
   search: "/search",
 } as const;
 
@@ -37,4 +39,16 @@ export const SURVEY_AREA_PARAM = "area";
 export function toSurveyWithAreaPath(areaId: string): string {
   const params = new URLSearchParams({ [SURVEY_AREA_PARAM]: areaId });
   return `${ROUTE_PATHS.survey}?${params}`;
+}
+
+export const LOGIN_REDIRECT_PARAM = "redirect";
+
+export function toLoginPath(redirectTo?: string): string {
+  if (!redirectTo) return ROUTE_PATHS.login;
+  const params = new URLSearchParams({ [LOGIN_REDIRECT_PARAM]: redirectTo });
+  return `${ROUTE_PATHS.login}?${params}`;
+}
+
+export function isSafeRedirect(path: string | null): path is string {
+  return Boolean(path?.startsWith("/") && !path.startsWith("//"));
 }

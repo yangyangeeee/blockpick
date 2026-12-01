@@ -144,6 +144,7 @@ function AlleyDetailPage() {
     const saved = isSaved(report.detail.alleyId);
     const handleClick = () => {
       const nowSaved = toggleSaved(toSaveTarget(report));
+      if (nowSaved === null) return;
       showNotice(nowSaved ? SAVED_NOTICE : UNSAVED_NOTICE);
     };
     return (

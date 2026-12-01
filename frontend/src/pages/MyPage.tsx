@@ -1,31 +1,38 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import Toast from "../components/Toast";
 import AlleyListItem from "../components/alley/AlleyListItem";
 import TopBarMain from "../components/layout/TopBarMain";
 import MyConditions from "../components/my/MyConditions";
 import MyStats from "../components/my/MyStats";
 import ProfileHeader from "../components/my/ProfileHeader";
+import useAuth from "../hooks/useAuth";
 import useMyProfile from "../hooks/useMyProfile";
 import useSavedAlleys from "../hooks/useSavedAlleys";
 import useTimedNotice from "../hooks/useTimedNotice";
 import { ROUTE_PATHS, toAlleyDetailPath } from "../routes/paths";
 import { readLastConditions } from "../storage/lastConditions";
+import { getInitials } from "../utils/authValidation";
 import { formatKoreanDate } from "../utils/format";
 import { getCategoryShortLabel } from "../utils/survey";
 import styles from "./MyPage.module.css";
 
 const SAVED_PREVIEW_COUNT = 3;
 const SETTINGS_NOTICE = "설정은 곧 열려요";
-const LOGOUT_NOTICE = "로그인 기능은 곧 열려요";
 
 function MyPage() {
+  const navigate = useNavigate();
+  const { user, logOut } = useAuth();
   const profileState = useMyProfile();
   const { savedAlleys } = useSavedAlleys();
   const [conditions] = useState(readLastConditions);
   const [notice, showNotice] = useTimedNotice();
 
   const categoryLabel = getCategoryShortLabel(conditions?.category ?? null);
+  const nickname = user?.nickname ?? "";
+
+  const handleLogOut = () =>
+    logOut(() => navigate(ROUTE_PATHS.home, { replace: true }));
 
   return (
     <>
@@ -34,8 +41,8 @@ function MyPage() {
         {profileState.status === "success" && (
           <>
             <ProfileHeader
-              initials={profileState.profile.initials}
-              nickname={profileState.profile.nickname}
+              initials={getInitials(nickname)}
+              nickname={nickname}
               subtitle={[profileState.profile.stage, categoryLabel]
                 .filter(Boolean)
                 .join(" · ")}
@@ -93,11 +100,7 @@ function MyPage() {
           )}
         </section>
 
-        <button
-          type="button"
-          className={styles.logout}
-          onClick={() => showNotice(LOGOUT_NOTICE)}
-        >
+        <button type="button" className={styles.logout} onClick={handleLogOut}>
           로그아웃
         </button>
       </main>

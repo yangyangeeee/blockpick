@@ -1,0 +1,168 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--top-bar-height));
+  padding: 12px var(--layout-padding-x) 24px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 18px;
+}
+
+.submit {
+  margin-top: auto;
+}
+
+.inlineButton {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.12px;
+  cursor: pointer;
+}
+
+.inlineButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.agreeAll {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.agreeAll:has(:focus-visible),
+.termLabel:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.agreed {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  box-shadow: inset 0 0 0 0.5px var(--accent);
+}
+
+.agreeAllLabel {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.32px;
+}
+
+.terms {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.term {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 4px;
+}
+
+.termLabel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 0 14px 18px;
+  cursor: pointer;
+}
+
+.badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.11px;
+  color: var(--text-tertiary);
+}
+
+.required {
+  color: var(--accent);
+}
+
+.termText {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.termName {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: -0.14px;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewButton {
+  flex-shrink: 0;
+  padding: 8px 0 8px 8px;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.12px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.hint,
+.error {
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: -0.12px;
+  word-break: keep-all;
+}
+
+.hint {
+  color: var(--text-tertiary);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.sheetBody {
+  margin-bottom: 28px;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: -0.14px;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
