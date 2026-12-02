@@ -1,0 +1,15 @@
+# 줄바꿈은 OS와 상관없이 LF로 통일
+* text=auto eol=lf
+
+# Windows 배치 파일은 CRLF여야 실행됨
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
