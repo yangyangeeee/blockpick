@@ -11,7 +11,9 @@ public enum Indicator {
     COMPETITION(25, 50, false),
     STABILITY(25, 50, false),
     GROWTH(20, 40, true),
-    YOUTH(0, 30, true);
+    YOUTH(0, 30, true),
+    RENT(0, 30, false),
+    ACCESSIBILITY(0, 30, false);
 
     private final int baseWeight;
     private final int prioritizedWeight;

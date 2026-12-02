@@ -7,8 +7,7 @@ import com.blockpick.alley.domain.Alley;
 public record AlleyIndicators(
         Alley alley,
         Map<Indicator, Double> values,
-        int weekendFootTraffic,
-        int competitorCount) {
+        AlleyFacts facts) {
 
     public String alleyCode() {
         return alley.getCode();

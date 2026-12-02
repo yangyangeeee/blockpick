@@ -160,7 +160,7 @@
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|---|---|
 | `category` | string | O | `CAFE` `FOOD` `FASHION` `BEAUTY` `CRAFT` `ETC` |
-| `budget` | string | O | `UNDER_10M` `FROM_10M_TO_30M` `FROM_30M_TO_50M` `OVER_50M` `UNDECIDED`. 임대료 데이터 연결 전까지 점수에 반영하지 않음 |
+| `budget` | string | O | `UNDER_10M` `FROM_10M_TO_30M` `FROM_30M_TO_50M` `OVER_50M` `UNDECIDED`. 예상 월세가 예산 기준을 넘으면 감점 (아래 규칙 4) |
 | `area` | object | O | 지역. 지금은 `districtCode`(자치구 5자리)로만 후보를 거름 |
 | `operationType` | string | O | `POPUP` `TEMPORARY` `PERMANENT` |
 | `priorities` | string[] | O | 최대 2개. `FOOT_TRAFFIC` `RENT` `COMPETITION` `YOUTH` `ACCESSIBILITY` |
@@ -211,7 +211,7 @@
         "유동인구 서울 상위 22%",
         "유동인구 1년 새 6% 증가"
       ],
-      "metrics": { "weekendFootTraffic": 13892, "competitorCount": 10, "monthlyRent": null },
+      "metrics": { "weekendFootTraffic": 13892, "competitorCount": 10, "monthlyRent": 175 },
       "photoUrl": null
     }
   ]
@@ -231,7 +231,7 @@
 | `alleys[].highlights` | string[] | 백분위 70 이상 지표의 근거 문장, 높은 순 최대 3개 |
 | `alleys[].metrics.weekendFootTraffic` | number | 주말 하루 평균 유동인구 |
 | `alleys[].metrics.competitorCount` | number | 같은 업종 점포 수 (`ETC`는 전체 점포 수) |
-| `alleys[].metrics.monthlyRent` | number \| null | 월 임대료. R-ONE 연결 전까지 `null` |
+| `alleys[].metrics.monthlyRent` | number \| null | 예상 월 임대료(만 원) = R-ONE 소규모 상가 ㎡당 임대료 × 33㎡. 상권 값이 없으면 서울 평균. 시세 미수집이면 `null` |
 
 ### 에러
 
@@ -252,16 +252,21 @@
    | 안정성 | 최근 4분기 같은 업종 폐업 수 합 ÷ 점포 수 합 | 작을수록 | 25 | – |
    | 성장성 | 총 유동인구 ÷ 1년 전 같은 분기 총 유동인구 − 1 | 클수록 | 20 | – |
    | 젊은 개성 | 0.8 × 20·30대 유동인구 비율 + 0.2 × 개인 매장 비율(1 − 프랜차이즈 ÷ 전체 점포, 전 업종) | 클수록 | 0 | 30 |
+   | 임대료 | 골목이 속한 R-ONE 상권의 소규모 상가 ㎡당 월 임대료 (천원) | 작을수록 | 0 | 30 |
+   | 접근성 | 가장 가까운 지하철역까지 직선거리(m) | 작을수록 | 0 | 30 |
 
-   젊은 개성은 기본 가중치가 0이라 `YOUTH`를 골랐을 때만 점수에 들어간다. 개인 매장 비율은 골목 평균이 92%로 차이가 작아 보조로만 섞는다.
+   기본 가중치가 0인 지표(젊은 개성·임대료·접근성)는 중요 요소로 골랐을 때만 점수에 들어간다.
+
+   **임대료 추정**: 골목의 행정동 → `rone_region_dong` → R-ONE 상권. 한 행정동이 여러 상권에 걸치면 매핑 신뢰도(상>중>하)가 가장 높은 상권들의 평균. 매핑이 없거나 그 상권에 소규모 상가 값이 없으면(양재말죽거리·동교/연남·잠실/송파·북촌) 서울 평균을 쓴다. 서울 평균으로 대신한 골목은 서로 같은 값이라 임대료 지표에서는 원값 없음(백분위 50)으로 둔다. R-ONE 상권이 여러 행정동을 묶은 단위라 같은 구 안에서는 값이 같은 골목이 많다. 개인 매장 비율은 골목 평균이 92%로 차이가 작아 보조로만 섞는다.
 
    `ETC`는 대응 업종이 없어 전체 업종 점포로 경쟁도·안정성을 계산한다.
 
 2. **백분위**: 지표마다 서울 전체에서 몇 등인지 0~100으로 바꾼다. 같은 값은 평균 순위. 원값을 계산할 수 없으면(점포 0곳이라 폐업률 없음, 1년 전 데이터 없음 등) 50으로 둔다.
 3. **가중치 조정**
    - 고른 중요 요소는 표의 "골랐을 때" 가중치로 바꾼다 (`FOOT_TRAFFIC` → 유동인구, `COMPETITION` → 경쟁도, `YOUTH` → 젊은 개성)
-   - `RENT` `ACCESSIBILITY`는 아직 데이터가 없어 점수에 영향이 없고 `score_detail.excludedPriorities`에 기록
    - 운영 형태: `POPUP`은 안정성 ×0.5, `PERMANENT`는 안정성 ×1.5
-4. **점수** = Σ(백분위 × 가중치) ÷ Σ가중치
+4. **점수** = Σ(백분위 × 가중치) ÷ Σ가중치 − 예산 감점 (0 미만이면 0)
+   - 예산 감점: 예상 월세 ÷ 예산별 기준 월세(`UNDER_10M` 80만, `FROM_10M_TO_30M` 150만, `FROM_30M_TO_50M` 250만, `OVER_50M` 400만 원)가 1.2배를 넘으면 넘은 만큼 0.1배당 5점, 최대 20점. `UNDECIDED`는 감점 없음
+   - 임대료가 상권 단위 추정이라 후보에서 빼지 않고 감점만 한다
 5. **후보와 순위**: `area.districtCode`가 같은 골목만 후보. 점수 높은 순, 같으면 골목 코드 순으로 3곳.
-6. **점수 버전**: 현재 `v2` (`RecommendationService.SCORING_VERSION`). 계산 방식을 바꾸면 버전을 올려서 예전 방식의 결과가 재사용되지 않게 한다.
+6. **점수 버전**: 현재 `v3` (`RecommendationService.SCORING_VERSION`). 계산 방식을 바꾸면 버전을 올려서 예전 방식의 결과가 재사용되지 않게 한다.

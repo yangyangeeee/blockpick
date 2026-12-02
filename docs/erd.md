@@ -25,7 +25,7 @@
 | alley_transit | 1,090 | 적재 단계에서 거리 계산 | ✅ 적재 |
 | rone_region | 69 | CSV (서울 상권 68곳 + 서울 전체) | ✅ 적재 |
 | rone_region_dong | 121 | CSV (수동 매핑) | ✅ 적재 |
-| district_rent_stat | 0 | R-ONE API 분기 배치 | ⬜ 7단계 |
+| district_rent_stat | 69 | R-ONE API (서버 시작 시 비어 있으면 수집, 매월 1일 갱신) | ✅ 적재 |
 | users · saved_alley | 0 | 회원가입·저장 API | ⬜ 6단계 |
 | recommendation · recommendation_item | 0 | 추천 API | ⬜ 3~4단계 |
 | alley_trend | 0 | 분기 배치로 순위 계산 | ⬜ 5단계 |

@@ -22,13 +22,14 @@ class ScoreWeightsTest {
     }
 
     @Test
-    @DisplayName("고른 중요 요소는 2배, 데이터가 없는 요소는 영향 없음")
+    @DisplayName("고른 중요 요소는 골랐을 때 가중치로 바뀜")
     void priorities() {
         ScoreWeights weights = ScoreWeights.of(List.of(Priority.FOOT_TRAFFIC, Priority.RENT),
                 OperationType.TEMPORARY);
 
         assertThat(weights.of(Indicator.FOOT_TRAFFIC)).isEqualTo(60);
-        assertThat(weights.total()).isEqualTo(130);
+        assertThat(weights.of(Indicator.RENT)).isEqualTo(30);
+        assertThat(weights.total()).isEqualTo(160);
     }
 
     @Test

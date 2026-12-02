@@ -25,6 +25,15 @@ blockpick:
 
 rone:
   api-key: ${RONE_API_KEY:}
+  base-url: https://www.reb.or.kr/r-one/openapi
+  import-on-startup: true
+  # 매월 1일 04시. R-ONE은 분기 공표라 같은 분기면 덮어쓰기만 함
+  import-cron: "0 0 4 1 * *"
+  # 표본 개편(약 2년 주기) 때마다 새 통계표 ID로 나뉨. 개편되면 여기만 바꿈
+  tables:
+    small-store-rent: T269273143698159
+    small-store-vacancy: T262053143683833
+    first-floor-vacancy: T263283143729355
 
 logging:
   level:

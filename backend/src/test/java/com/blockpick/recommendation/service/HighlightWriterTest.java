@@ -42,7 +42,16 @@ class HighlightWriterTest {
         assertThat(HighlightWriter.summary(weak)).isEqualTo(HighlightWriter.DEFAULT_SUMMARY);
     }
 
+    @Test
+    @DisplayName("접근성은 가장 가까운 역 이름과 거리로 표기")
+    void accessibility() {
+        ScoreDetail detail = detail(false, Map.of(Indicator.ACCESSIBILITY, new IndicatorScore(372.0, 88.0, 30)));
+
+        assertThat(HighlightWriter.highlights(detail)).containsExactly("지하철 동묘앞역 372m");
+        assertThat(HighlightWriter.summary(detail)).isEqualTo("동묘앞역 372m 거리예요");
+    }
+
     private ScoreDetail detail(boolean weekendFocused, Map<Indicator, IndicatorScore> scores) {
-        return new ScoreDetail(new EnumMap<>(scores), List.of(), weekendFocused, 0, 0);
+        return new ScoreDetail(new EnumMap<>(scores), List.of(), weekendFocused, 0, 0, null, null, "동묘앞", 372, 0);
     }
 }

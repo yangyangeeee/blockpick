@@ -25,7 +25,7 @@ class AlleyScorerTest {
                 indicators("B", MAPO, 300, 3, 0.03, 0.3),
                 indicators("C", GANGNAM, 500, 0.5, 0.005, 0.5));
 
-        List<ScoredAlley> ranked = AlleyScorer.rank(all, MAPO, BASE_WEIGHTS, 3);
+        List<ScoredAlley> ranked = AlleyScorer.rank(all, MAPO, BASE_WEIGHTS, Budget.UNDECIDED, 3);
 
         assertThat(ranked).extracting(scored -> scored.source().alleyCode()).containsExactly("A", "B");
         assertThat(ranked.get(1).score()).isEqualTo(25.0);
@@ -38,9 +38,9 @@ class AlleyScorerTest {
         partial.put(Indicator.FOOT_TRAFFIC, 200.0);
         List<AlleyIndicators> all = List.of(
                 indicators("A", MAPO, 100, 1, 0.01, 0.1),
-                new AlleyIndicators(alley("B", MAPO), partial, 0, 0));
+                new AlleyIndicators(alley("B", MAPO), partial, facts(null)));
 
-        ScoredAlley scored = AlleyScorer.rank(all, MAPO, BASE_WEIGHTS, 3).stream()
+        ScoredAlley scored = AlleyScorer.rank(all, MAPO, BASE_WEIGHTS, Budget.UNDECIDED, 3).stream()
                 .filter(result -> result.source().alleyCode().equals("B"))
                 .findFirst().orElseThrow();
 
@@ -57,9 +57,22 @@ class AlleyScorerTest {
                 indicators("A", MAPO, 100, 1, 0.01, 0.1),
                 indicators("C", MAPO, 100, 1, 0.01, 0.1));
 
-        List<ScoredAlley> ranked = AlleyScorer.rank(all, MAPO, BASE_WEIGHTS, 2);
+        List<ScoredAlley> ranked = AlleyScorer.rank(all, MAPO, BASE_WEIGHTS, Budget.UNDECIDED, 2);
 
         assertThat(ranked).extracting(scored -> scored.source().alleyCode()).containsExactly("A", "B");
+    }
+
+    @Test
+    @DisplayName("예상 월세가 예산 기준을 크게 넘으면 감점하고 근거에 남김")
+    void budgetPenalty() {
+        AlleyIndicators expensive = new AlleyIndicators(alley("A", MAPO),
+                indicators("A", MAPO, 100, 1, 0.01, 0.1).values(), facts(150));
+
+        ScoredAlley scored = AlleyScorer.rank(List.of(expensive), MAPO, BASE_WEIGHTS, Budget.UNDER_10M, 1)
+                .getFirst();
+
+        // 월 150만 원 ÷ 기준 80만 원 = 1.875배 → (1.875 - 1.2) × 50 = 33.75 → 최대 20점
+        assertThat(scored.budgetPenalty()).isEqualTo(20.0);
     }
 
     private AlleyIndicators indicators(String code, String guCode, double footTraffic, double competition,
@@ -69,7 +82,11 @@ class AlleyScorerTest {
         values.put(Indicator.COMPETITION, competition);
         values.put(Indicator.STABILITY, closeRate);
         values.put(Indicator.GROWTH, growth);
-        return new AlleyIndicators(alley(code, guCode), values, 0, 0);
+        return new AlleyIndicators(alley(code, guCode), values, facts(null));
+    }
+
+    private AlleyFacts facts(Integer monthlyRent) {
+        return new AlleyFacts(0, 0, monthlyRent, null, null, null);
     }
 
     private Alley alley(String code, String guCode) {

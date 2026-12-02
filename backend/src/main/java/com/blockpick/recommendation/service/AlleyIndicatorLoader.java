@@ -10,15 +10,22 @@ import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
 
 import com.blockpick.alley.domain.AlleyPopulation;
+import com.blockpick.alley.domain.AlleyTransit;
 import com.blockpick.alley.domain.BusinessCategory;
 import com.blockpick.alley.domain.Quarter;
 import com.blockpick.alley.repository.AlleyPopulationRepository;
 import com.blockpick.alley.repository.AlleyStoreStatRepository;
 import com.blockpick.alley.repository.AlleyStoreSum;
 import com.blockpick.alley.repository.AlleyTotal;
+import com.blockpick.alley.repository.AlleyTransitRepository;
+import com.blockpick.recommendation.domain.AlleyFacts;
 import com.blockpick.recommendation.domain.AlleyIndicators;
 import com.blockpick.recommendation.domain.Indicator;
 import com.blockpick.recommendation.domain.OperationType;
+import com.blockpick.rent.domain.RentBasis;
+import com.blockpick.rent.domain.RentEstimate;
+import com.blockpick.rent.domain.RentTable;
+import com.blockpick.rent.service.RentTableLoader;
 
 import lombok.RequiredArgsConstructor;
 
@@ -34,48 +41,79 @@ public class AlleyIndicatorLoader {
 
     private final AlleyPopulationRepository alleyPopulationRepository;
     private final AlleyStoreStatRepository alleyStoreStatRepository;
+    private final AlleyTransitRepository alleyTransitRepository;
+    private final RentTableLoader rentTableLoader;
+
+    /** 한 번의 추천 계산에서 모든 골목이 같이 쓰는 조회 결과 */
+    private record Sources(
+            OperationType operationType,
+            Map<String, Integer> lastYearTotals,
+            Map<String, AlleyStoreSum> currentStores,
+            Map<String, AlleyStoreSum> recentStores,
+            Map<String, AlleyStoreSum> allStores,
+            Map<String, AlleyTransit> transits,
+            RentTable rentTable) {
+    }
 
     public List<AlleyIndicators> load(Quarter base, BusinessCategory category, OperationType operationType) {
-        Map<String, Integer> lastYearTotals = alleyPopulationRepository
-                .findTotalsInQuarter(base.sameQuarterLastYear().code()).stream()
-                .collect(Collectors.toMap(AlleyTotal::alleyCode, AlleyTotal::total));
-        Map<String, AlleyStoreSum> currentStores = byAlley(sumStores(List.of(base.code()), category));
-        Map<String, AlleyStoreSum> recentStores = byAlley(sumStores(recentQuarters(base), category));
-        Map<String, AlleyStoreSum> allStores = byAlley(
-                alleyStoreStatRepository.sumAllCategoriesByAlley(List.of(base.code())));
+        Sources sources = new Sources(
+                operationType,
+                alleyPopulationRepository.findTotalsInQuarter(base.sameQuarterLastYear().code()).stream()
+                        .collect(Collectors.toMap(AlleyTotal::alleyCode, AlleyTotal::total)),
+                byAlley(sumStores(List.of(base.code()), category)),
+                byAlley(sumStores(recentQuarters(base), category)),
+                byAlley(alleyStoreStatRepository.sumAllCategoriesByAlley(List.of(base.code()))),
+                alleyTransitRepository.findAll().stream()
+                        .collect(Collectors.toMap(AlleyTransit::getAlleyCode, Function.identity())),
+                rentTableLoader.loadLatest());
 
         return alleyPopulationRepository.findAllInQuarterWithAlley(base.code()).stream()
-                .map(population -> toIndicators(population, operationType,
-                        lastYearTotals, currentStores, recentStores, allStores))
+                .map(population -> toIndicators(population, sources))
                 .toList();
     }
 
-    private AlleyIndicators toIndicators(AlleyPopulation population, OperationType operationType,
-            Map<String, Integer> lastYearTotals, Map<String, AlleyStoreSum> currentStores,
-            Map<String, AlleyStoreSum> recentStores, Map<String, AlleyStoreSum> allStores) {
+    private AlleyIndicators toIndicators(AlleyPopulation population, Sources sources) {
         String code = population.getAlley().getCode();
         double dailyAverage = population.dailyAverage();
         int weekendAverage = population.weekendDailyAverage();
-        long storeCount = storeCountOf(currentStores.get(code));
+        long storeCount = storeCountOf(sources.currentStores().get(code));
+        AlleyTransit transit = sources.transits().get(code);
+        RentEstimate rent = sources.rentTable().estimate(population.getAlley().getDongCode());
 
         Map<Indicator, Double> values = new EnumMap<>(Indicator.class);
-        values.put(Indicator.FOOT_TRAFFIC, operationType.isWeekendFocused() ? weekendAverage : dailyAverage);
+        values.put(Indicator.FOOT_TRAFFIC,
+                sources.operationType().isWeekendFocused() ? weekendAverage : dailyAverage);
         if (dailyAverage > 0) {
             values.put(Indicator.COMPETITION, storeCount / (dailyAverage / PER_TEN_THOUSAND));
         }
-        AlleyStoreSum recent = recentStores.get(code);
+        AlleyStoreSum recent = sources.recentStores().get(code);
         if (recent != null && recent.storeCount() > 0) {
             values.put(Indicator.STABILITY, (double) recent.closeCount() / recent.storeCount());
         }
-        Integer lastYearTotal = lastYearTotals.get(code);
+        Integer lastYearTotal = sources.lastYearTotals().get(code);
         if (lastYearTotal != null && lastYearTotal > 0) {
             values.put(Indicator.GROWTH, (double) population.getTotal() / lastYearTotal - 1);
         }
-        Double youth = youthOf(population, allStores.get(code));
+        Double youth = youthOf(population, sources.allStores().get(code));
         if (youth != null) {
             values.put(Indicator.YOUTH, youth);
         }
-        return new AlleyIndicators(population.getAlley(), values, weekendAverage, Math.toIntExact(storeCount));
+        // 서울 평균으로 대신한 골목은 서로 같은 값이라 순위에 넣지 않고 중간값으로 둠
+        if (rent != null && rent.basis() == RentBasis.REGION) {
+            values.put(Indicator.RENT, rent.rentPerM2());
+        }
+        if (transit != null) {
+            values.put(Indicator.ACCESSIBILITY, (double) transit.getNearestDistanceM());
+        }
+
+        AlleyFacts facts = new AlleyFacts(
+                weekendAverage,
+                Math.toIntExact(storeCount),
+                rent == null ? null : rent.monthlyRentManWon(),
+                rent == null ? null : rent.basis(),
+                transit == null ? null : transit.getNearestStationName(),
+                transit == null ? null : transit.getNearestDistanceM());
+        return new AlleyIndicators(population.getAlley(), values, facts);
     }
 
     private Double youthOf(AlleyPopulation population, AlleyStoreSum stores) {

@@ -3,6 +3,7 @@ package com.blockpick.recommendation.service;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.blockpick.recommendation.domain.Indicator;
 import com.blockpick.recommendation.domain.IndicatorScore;
@@ -20,7 +21,7 @@ public final class HighlightWriter {
 
     public static List<String> highlights(ScoreDetail detail) {
         return strongIndicators(detail).stream()
-                .map(entry -> highlight(entry.getKey(), entry.getValue(), detail.weekendFocused()))
+                .map(entry -> highlight(entry.getKey(), entry.getValue(), detail))
                 .limit(MAX_HIGHLIGHTS)
                 .toList();
     }
@@ -28,7 +29,7 @@ public final class HighlightWriter {
     public static String summary(ScoreDetail detail) {
         return strongIndicators(detail).stream()
                 .findFirst()
-                .map(entry -> summary(entry.getKey(), entry.getValue(), detail.weekendFocused()))
+                .map(entry -> summary(entry.getKey(), entry.getValue(), detail))
                 .orElse(DEFAULT_SUMMARY);
     }
 
@@ -41,7 +42,8 @@ public final class HighlightWriter {
                 .toList();
     }
 
-    private static String highlight(Indicator indicator, IndicatorScore score, boolean weekendFocused) {
+    private static String highlight(Indicator indicator, IndicatorScore score, ScoreDetail detail) {
+        boolean weekendFocused = detail.weekendFocused();
         int top = topPercent(score);
         return switch (indicator) {
             case FOOT_TRAFFIC -> (weekendFocused ? "주말 유동인구" : "유동인구") + " 서울 상위 " + top + "%";
@@ -49,10 +51,14 @@ public final class HighlightWriter {
             case STABILITY -> "폐업률이 낮은 편 (서울 상위 " + top + "%)";
             case GROWTH -> "유동인구 1년 새 " + growthPercent(score) + "% 증가";
             case YOUTH -> "20·30대·개인 매장 비중 서울 상위 " + top + "%";
+            case RENT -> "상권 임대료가 낮은 편 (서울 상위 " + top + "%)";
+            case ACCESSIBILITY -> stationText(detail).map(station -> "지하철 " + station)
+                    .orElse("역 접근성 서울 상위 " + top + "%");
         };
     }
 
-    private static String summary(Indicator indicator, IndicatorScore score, boolean weekendFocused) {
+    private static String summary(Indicator indicator, IndicatorScore score, ScoreDetail detail) {
+        boolean weekendFocused = detail.weekendFocused();
         return switch (indicator) {
             case FOOT_TRAFFIC -> (weekendFocused ? "주말 유동인구가" : "유동인구가")
                     + " 서울 상위 " + topPercent(score) + "%예요";
@@ -60,7 +66,17 @@ public final class HighlightWriter {
             case STABILITY -> "문 닫는 가게가 적은 편이에요";
             case GROWTH -> "1년 새 유동인구가 " + growthPercent(score) + "% 늘었어요";
             case YOUTH -> "20·30대와 개인 매장 비중이 높은 편이에요";
+            case RENT -> "상권 임대료가 낮은 편이에요";
+            case ACCESSIBILITY -> stationText(detail).map(station -> station + " 거리예요")
+                    .orElse("지하철역이 가까운 편이에요");
         };
+    }
+
+    private static Optional<String> stationText(ScoreDetail detail) {
+        if (detail.nearestStationName() == null || detail.nearestDistanceM() == null) {
+            return Optional.empty();
+        }
+        return Optional.of(detail.nearestStationName() + "역 " + detail.nearestDistanceM() + "m");
     }
 
     private static int topPercent(IndicatorScore score) {

@@ -7,10 +7,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum Priority {
     FOOT_TRAFFIC(Indicator.FOOT_TRAFFIC),
-    RENT(null),
+    RENT(Indicator.RENT),
     COMPETITION(Indicator.COMPETITION),
     YOUTH(Indicator.YOUTH),
-    ACCESSIBILITY(null);
+    ACCESSIBILITY(Indicator.ACCESSIBILITY);
 
     private final Indicator indicator;
 

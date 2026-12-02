@@ -14,11 +14,11 @@ public final class AlleyScorer {
     }
 
     public static List<ScoredAlley> rank(List<AlleyIndicators> allAlleys, String districtCode,
-            ScoreWeights weights, int limit) {
+            ScoreWeights weights, Budget budget, int limit) {
         Map<Indicator, Map<String, Double>> percentiles = percentilesByIndicator(allAlleys);
         return allAlleys.stream()
                 .filter(alley -> alley.alley().getGuCode().equals(districtCode))
-                .map(alley -> score(alley, percentiles, weights))
+                .map(alley -> score(alley, percentiles, weights, budget))
                 .sorted(Comparator.comparingDouble(ScoredAlley::score).reversed()
                         .thenComparing(scored -> scored.source().alleyCode()))
                 .limit(limit)
@@ -37,7 +37,7 @@ public final class AlleyScorer {
     }
 
     private static ScoredAlley score(AlleyIndicators alley, Map<Indicator, Map<String, Double>> percentiles,
-            ScoreWeights weights) {
+            ScoreWeights weights, Budget budget) {
         Map<Indicator, IndicatorScore> breakdown = new EnumMap<>(Indicator.class);
         double weightedSum = 0;
         for (Indicator indicator : Indicator.values()) {
@@ -46,6 +46,8 @@ public final class AlleyScorer {
             breakdown.put(indicator, new IndicatorScore(alley.values().get(indicator), percentile, weight));
             weightedSum += percentile * weight;
         }
-        return new ScoredAlley(alley, weightedSum / weights.total(), breakdown);
+        double penalty = BudgetPenalty.of(budget, alley.facts().monthlyRent());
+        double score = Math.max(0, weightedSum / weights.total() - penalty);
+        return new ScoredAlley(alley, score, penalty, breakdown);
     }
 }
