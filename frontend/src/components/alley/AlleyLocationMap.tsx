@@ -5,7 +5,6 @@ import styles from "./AlleyLocationMap.module.css";
 const AREA_FILL_OPACITY = 0.14;
 const AREA_STROKE_OPACITY = 0.9;
 const AREA_STROKE_WEIGHT = 2;
-// 상권 반경이 클수록 한 단계 넓게 (카카오 지도 레벨: 숫자가 클수록 넓음)
 const WIDE_AREA_RADIUS_M = 220;
 const DEFAULT_LEVEL = 4;
 const WIDE_LEVEL = 5;
@@ -71,7 +70,6 @@ function LiveMap({
           center,
           level:
             radius && radius > WIDE_AREA_RADIUS_M ? WIDE_LEVEL : DEFAULT_LEVEL,
-          // 페이지를 스크롤하다 지도가 확대되지 않도록 휠은 끄고 버튼으로만 확대
           scrollwheel: false,
         });
         map.addControl(

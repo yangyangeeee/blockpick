@@ -1,4 +1,3 @@
-// 카카오 지도 SDK 중 위치 지도·로드뷰에 쓰는 부분만 선언
 declare namespace kakao.maps {
   function load(callback: () => void): void;
 

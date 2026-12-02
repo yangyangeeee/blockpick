@@ -13,7 +13,6 @@ import com.blockpick.photo.client.TourProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-// 1,090곳 조회에 몇 분 걸려서 서버 시작을 막지 않도록 별도 스레드에서 실행
 @Slf4j
 @Component
 @RequiredArgsConstructor

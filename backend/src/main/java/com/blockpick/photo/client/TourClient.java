@@ -50,7 +50,6 @@ public class TourClient {
     }
 
     List<TourPlace> parse(String body) {
-        // 키 오류 등은 JSON이 아닌 XML로 옴
         if (body == null || !body.stripLeading().startsWith("{")) {
             throw new TourApiException("TourAPI 응답이 JSON이 아님: " + abbreviate(body));
         }
@@ -59,7 +58,6 @@ public class TourClient {
         if (!SUCCESS_CODE.equals(code)) {
             throw new TourApiException("TourAPI 조회 실패: " + code);
         }
-        // 결과가 없으면 items가 빈 문자열로 옴
         JsonNode items = response.path("body").path("items").path("item");
         if (items.isObject()) {
             return List.of(toPlace(items));

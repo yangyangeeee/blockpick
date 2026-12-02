@@ -26,7 +26,6 @@ public class PhotoImportService {
         return !alleyPhotoRepository.findAlleysWithoutPhotoRow().isEmpty();
     }
 
-    // 개발 계정은 하루 호출 한도가 있어 실패하면 멈추고, 다음 실행 때 남은 골목부터 이어서 받음
     public void importMissing() {
         List<AlleyLocation> locations = alleyPhotoRepository.findAlleysWithoutPhotoRow();
         int found = 0;

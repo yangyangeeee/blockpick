@@ -24,7 +24,6 @@ function injectScript(appKey: string): Promise<typeof kakao> {
   });
 }
 
-// 여러 화면에서 불러도 스크립트는 한 번만 넣음
 export function loadKakaoMaps(appKey: string): Promise<typeof kakao> {
   if (!sdkPromise) {
     sdkPromise = injectScript(appKey).catch((error: unknown) => {
