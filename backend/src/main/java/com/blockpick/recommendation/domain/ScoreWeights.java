@@ -8,18 +8,15 @@ import java.util.stream.Collectors;
 
 public record ScoreWeights(Map<Indicator, Double> values) {
 
-    private static final double PRIORITY_MULTIPLIER = 2.0;
-
     public static ScoreWeights of(Collection<Priority> priorities, OperationType operationType) {
         Set<Indicator> prioritized = priorities.stream()
                 .flatMap(priority -> priority.indicator().stream())
                 .collect(Collectors.toSet());
         Map<Indicator, Double> values = new EnumMap<>(Indicator.class);
         for (Indicator indicator : Indicator.values()) {
-            double weight = indicator.getBaseWeight();
-            if (prioritized.contains(indicator)) {
-                weight *= PRIORITY_MULTIPLIER;
-            }
+            double weight = prioritized.contains(indicator)
+                    ? indicator.getPrioritizedWeight()
+                    : indicator.getBaseWeight();
             if (indicator == Indicator.STABILITY) {
                 weight *= operationType.getStabilityMultiplier();
             }

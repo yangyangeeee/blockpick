@@ -26,7 +26,7 @@ public interface AlleyStoreStatRepository extends JpaRepository<AlleyStoreStat, 
 
     @Query("""
             select new com.blockpick.alley.repository.AlleyStoreSum(
-                s.id.alleyCode, sum(s.storeCount), sum(s.closeCount))
+                s.id.alleyCode, sum(s.storeCount), sum(s.closeCount), sum(s.franchiseCount))
             from AlleyStoreStat s
             where s.id.quarter in :quarters and s.id.categoryCode in :categoryCodes
             group by s.id.alleyCode
@@ -36,7 +36,7 @@ public interface AlleyStoreStatRepository extends JpaRepository<AlleyStoreStat, 
 
     @Query("""
             select new com.blockpick.alley.repository.AlleyStoreSum(
-                s.id.alleyCode, sum(s.storeCount), sum(s.closeCount))
+                s.id.alleyCode, sum(s.storeCount), sum(s.closeCount), sum(s.franchiseCount))
             from AlleyStoreStat s
             where s.id.quarter in :quarters
             group by s.id.alleyCode

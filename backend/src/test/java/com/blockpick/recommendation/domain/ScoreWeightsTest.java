@@ -32,6 +32,17 @@ class ScoreWeightsTest {
     }
 
     @Test
+    @DisplayName("젊은 개성은 기본 0, 골랐을 때만 30")
+    void youthOnlyWhenPrioritized() {
+        assertThat(ScoreWeights.of(List.of(), OperationType.TEMPORARY).of(Indicator.YOUTH)).isZero();
+
+        ScoreWeights weights = ScoreWeights.of(List.of(Priority.YOUTH), OperationType.TEMPORARY);
+
+        assertThat(weights.of(Indicator.YOUTH)).isEqualTo(30);
+        assertThat(weights.total()).isEqualTo(130);
+    }
+
+    @Test
     @DisplayName("팝업은 안정성 절반, 정식 매장은 1.5배")
     void operationType() {
         assertThat(ScoreWeights.of(List.of(), OperationType.POPUP).of(Indicator.STABILITY)).isEqualTo(12.5);

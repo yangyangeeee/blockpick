@@ -159,6 +159,13 @@ public class AlleyPopulation {
         return Math.round((float) (sat + sun) / weekendDays);
     }
 
+    public Double youngRatio() {
+        if (total == 0) {
+            return null;
+        }
+        return (double) (age20 + age30) / total;
+    }
+
     public TimeSlot peakTimeSlot() {
         return Arrays.stream(TimeSlot.values())
                 .max(Comparator.comparingDouble(slot -> slot.hourlyAverageIn(this)))

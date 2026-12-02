@@ -48,6 +48,7 @@ public final class HighlightWriter {
             case COMPETITION -> "같은 업종 경쟁이 적은 편 (서울 상위 " + top + "%)";
             case STABILITY -> "폐업률이 낮은 편 (서울 상위 " + top + "%)";
             case GROWTH -> "유동인구 1년 새 " + growthPercent(score) + "% 증가";
+            case YOUTH -> "20·30대·개인 매장 비중 서울 상위 " + top + "%";
         };
     }
 
@@ -58,6 +59,7 @@ public final class HighlightWriter {
             case COMPETITION -> "같은 업종 점포가 적은 편이에요";
             case STABILITY -> "문 닫는 가게가 적은 편이에요";
             case GROWTH -> "1년 새 유동인구가 " + growthPercent(score) + "% 늘었어요";
+            case YOUTH -> "20·30대와 개인 매장 비중이 높은 편이에요";
         };
     }
 

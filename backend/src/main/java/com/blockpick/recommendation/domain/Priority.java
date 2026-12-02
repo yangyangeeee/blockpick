@@ -9,7 +9,7 @@ public enum Priority {
     FOOT_TRAFFIC(Indicator.FOOT_TRAFFIC),
     RENT(null),
     COMPETITION(Indicator.COMPETITION),
-    VIBE(null),
+    YOUTH(Indicator.YOUTH),
     ACCESSIBILITY(null);
 
     private final Indicator indicator;

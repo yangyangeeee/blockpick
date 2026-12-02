@@ -123,7 +123,7 @@ export const PRIORITY_VALUES = [
   "FOOT_TRAFFIC",
   "RENT",
   "COMPETITION",
-  "VIBE",
+  "YOUTH",
   "ACCESSIBILITY",
 ] as const;
 
@@ -135,7 +135,11 @@ export const PRIORITY_OPTIONS: PriorityOption[] = [
   },
   { value: "RENT", label: "임대료", description: "초기 비용 부담이 적은 곳" },
   { value: "COMPETITION", label: "경쟁도", description: "같은 업종이 적은 곳" },
-  { value: "VIBE", label: "분위기", description: "브랜드와 어울리는 동네" },
+  {
+    value: "YOUTH",
+    label: "젊은 개성",
+    description: "20·30대와 개인 매장이 많은 곳",
+  },
   { value: "ACCESSIBILITY", label: "접근성", description: "역에서 가까운 곳" },
 ];
 
