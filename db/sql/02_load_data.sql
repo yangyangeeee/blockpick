@@ -1,0 +1,28 @@
+-- 정제된 CSV(/data)를 적재. 부모 테이블(alley, category)부터 넣어야 외래키 오류가 나지 않음
+SET NAMES utf8mb4;
+
+LOAD DATA INFILE '/data/alley.csv' INTO TABLE alley
+CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
+IGNORE 1 LINES
+(code, name, display_name, gu_code, gu_name, dong_code, dong_name, x_tm, y_tm, lat, lng, area_m2, @has_rone)
+SET has_rone_region = (@has_rone = 'True');
+
+LOAD DATA INFILE '/data/category.csv' INTO TABLE category
+CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
+IGNORE 1 LINES (code, name);
+
+LOAD DATA INFILE '/data/alley_population.csv' INTO TABLE alley_population
+CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
+IGNORE 1 LINES;
+
+LOAD DATA INFILE '/data/alley_store_stat.csv' INTO TABLE alley_store_stat
+CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
+IGNORE 1 LINES;
+
+LOAD DATA INFILE '/data/alley_change.csv' INTO TABLE alley_change
+CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
+IGNORE 1 LINES;
+
+LOAD DATA INFILE '/data/rone_region_dong.csv' INTO TABLE rone_region_dong
+CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
+IGNORE 1 LINES;

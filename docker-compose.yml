@@ -13,11 +13,16 @@ services:
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
+      # 컨테이너 안 /data의 CSV를 LOAD DATA INFILE로 읽기 위한 허용
+      - --secure-file-priv=/data
     ports:
       # 내 PC 포트:컨테이너 포트 — PC에 이미 MySQL(3306)이 있으면 DB_PORT를 다른 값으로
       - "${DB_PORT}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
+      # 볼륨이 비어 있을 때 한 번만 이름순 실행 (스키마 → CSV 적재)
+      - ./db/sql:/docker-entrypoint-initdb.d
+      - ./db/data:/data
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
