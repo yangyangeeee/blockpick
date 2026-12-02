@@ -4,6 +4,8 @@ export interface AlleyMetrics {
   weekendFootTraffic: number;
   competitorCount: number;
   monthlyRent: number | null;
+  // REGION: 골목이 속한 R-ONE 상권 평균, SEOUL_AVERAGE: 상권 값이 없어 서울 평균
+  rentBasis?: "REGION" | "SEOUL_AVERAGE" | null;
 }
 
 export interface AlleyRecommendation {

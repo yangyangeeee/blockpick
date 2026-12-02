@@ -9,7 +9,6 @@ interface RentStatsCardProps {
 
 const EMPTY_VALUE = "—";
 
-// 비교할 직전 분기가 없으면 변화 대신 출처를 보여 줌
 function describeChange(
   change: number | null,
   unit: string,

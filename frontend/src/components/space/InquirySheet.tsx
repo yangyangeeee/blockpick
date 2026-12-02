@@ -51,10 +51,10 @@ function InquirySheet({
     agents.find((item) => item.id === selectedAgentId) ?? agents[0] ?? null;
 
   useEffect(() => {
-    if (!open || generatedAttempt === attempt) return;
+    if (!open || generatedAttempt === attempt || !answers.category) return;
     let ignore = false;
 
-    createInquiryDraft(alleyId, alleyName, answers, estimate, attempt)
+    createInquiryDraft(alleyId, answers.category, answers.budget, attempt)
       .then((draft) => {
         if (ignore) return;
         setMessage(draft.message);

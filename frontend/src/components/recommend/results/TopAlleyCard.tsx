@@ -10,6 +10,12 @@ import Score from "../../Score";
 import AlleyPhoto from "../../alley/AlleyPhoto";
 import styles from "./TopAlleyCard.module.css";
 
+// 임대료는 33㎡ 매장을 가정한 상권 단위 추정이라 근거를 같이 보여 줌
+const RENT_BASIS_NOTES = {
+  REGION: "상권 평균 추정",
+  SEOUL_AVERAGE: "서울 평균 추정",
+} as const;
+
 interface TopAlleyCardProps {
   alley: AlleyRecommendation;
   competitorLabel: string;
@@ -36,12 +42,19 @@ function TopAlleyCard({
     });
   };
 
-  const { weekendFootTraffic, competitorCount, monthlyRent } = alley.metrics;
-  const metrics = [
+  const { weekendFootTraffic, competitorCount, monthlyRent, rentBasis } =
+    alley.metrics;
+  const metrics: { label: string; value: string; note?: string }[] = [
     { label: "주말 유동인구", value: formatCount(weekendFootTraffic) },
     { label: competitorLabel, value: `${competitorCount}곳` },
     ...(monthlyRent !== null
-      ? [{ label: "월 임대료", value: formatManWon(monthlyRent) }]
+      ? [
+          {
+            label: "예상 월세",
+            value: formatManWon(monthlyRent),
+            note: RENT_BASIS_NOTES[rentBasis ?? "REGION"],
+          },
+        ]
       : []),
   ];
 
@@ -72,13 +85,20 @@ function TopAlleyCard({
           <span className="font-display">BLOCK PICK 추천 근거</span>
         </h3>
         <p className={styles.reasonText}>{alley.reason}</p>
+        {alley.caution && (
+          <div className={styles.caution}>
+            <p className={styles.cautionLabel}>확인할 점</p>
+            <p className={styles.cautionText}>{alley.caution}</p>
+          </div>
+        )}
       </section>
 
       <dl className={styles.metrics}>
-        {metrics.map(({ label, value }) => (
+        {metrics.map(({ label, value, note }) => (
           <div key={label} className={styles.metric}>
             <dt className={styles.metricLabel}>{label}</dt>
             <dd className={`font-display ${styles.metricValue}`}>{value}</dd>
+            {note && <dd className={styles.metricNote}>{note}</dd>}
           </div>
         ))}
       </dl>

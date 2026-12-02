@@ -8,22 +8,19 @@ import type {
 } from "../types/recommendation";
 import type { SurveyAnswers } from "../types/survey";
 import { ApiError, assertOnline, getJson, postJson } from "./client";
-import {
-  fillMockReasons,
-  loadMockRecommendation,
-  waitWithAbort,
-} from "./mock/recommendationMock";
 
 const NOT_FOUND_STATUS = 404;
-const MOCK_LOAD_DELAY_MS = 400;
 const SERVER_ID_PATTERN = /^\d+$/;
 
 interface ClaimResponse {
   claimedCount: number;
 }
 
-function isServerRecommendationId(id: string): boolean {
-  return SERVER_ID_PATTERN.test(id);
+// 서버 연동 전 이 브라우저에 만들어진 예전 ID(UUID)는 서버에 없으므로 바로 404로 처리
+function assertServerId(id: string) {
+  if (!SERVER_ID_PATTERN.test(id)) {
+    throw new ApiError(NOT_FOUND_STATUS, `Recommendation ${id} not found`);
+  }
 }
 
 export async function createRecommendation(
@@ -42,16 +39,9 @@ export async function createRecommendation(
 }
 
 export async function getRecommendation(id: string): Promise<Recommendation> {
-  if (isServerRecommendationId(id)) {
-    assertOnline();
-    return getJson<Recommendation>(`/recommendations/${id}`);
-  }
-  await waitWithAbort(MOCK_LOAD_DELAY_MS);
-  const recommendation = loadMockRecommendation(id);
-  if (!recommendation) {
-    throw new ApiError(NOT_FOUND_STATUS, `Recommendation ${id} not found`);
-  }
-  return recommendation;
+  assertServerId(id);
+  assertOnline();
+  return getJson<Recommendation>(`/recommendations/${id}`);
 }
 
 export function getRecommendationHistory(): Promise<Recommendation[]> {
@@ -84,13 +74,7 @@ export async function claimGuestRecommendations(): Promise<number> {
 }
 
 export async function regenerateReasons(id: string): Promise<Recommendation> {
+  assertServerId(id);
   assertOnline();
-  if (isServerRecommendationId(id)) {
-    return postJson<Recommendation>(`/recommendations/${id}/reasons`, {});
-  }
-  const recommendation = fillMockReasons(id);
-  if (!recommendation) {
-    throw new ApiError(NOT_FOUND_STATUS, `Recommendation ${id} not found`);
-  }
-  return recommendation;
+  return postJson<Recommendation>(`/recommendations/${id}/reasons`, {});
 }

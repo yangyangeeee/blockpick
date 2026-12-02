@@ -1,6 +1,5 @@
 export interface RentStats {
   regionName: string;
-  // REGION: 골목이 속한 R-ONE 상권, SEOUL_AVERAGE: 매핑이 없어 서울 전체
   basis?: "REGION" | "SEOUL_AVERAGE";
   quarter: string;
   vacancyRate: number | null;

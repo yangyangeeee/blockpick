@@ -56,7 +56,8 @@ public class RecommendationResponseMapper {
                 item.getReasonText(),
                 item.getCautionText(),
                 HighlightWriter.highlights(detail),
-                new AlleyMetricsResponse(detail.weekendFootTraffic(), detail.competitorCount(), detail.monthlyRent()),
+                new AlleyMetricsResponse(detail.weekendFootTraffic(), detail.competitorCount(), detail.monthlyRent(),
+                        detail.monthlyRent() == null ? null : detail.rentBasis()),
                 photo == null ? null : photo.getImageUrl(),
                 photo == null ? null : photo.credit());
     }

@@ -34,6 +34,7 @@
 | 502 Bad Gateway | 외부 API(카카오) 호출 실패 |
 | 409 Conflict | 이미 있는 값과 겹침 (가입한 이메일) |
 | 410 Gone | 만료됐거나 이미 쓴 링크 (비밀번호 재설정) |
+| 429 Too Many Requests | 로그인을 너무 많이 틀림 (10분 뒤 다시 가능) |
 | 503 Service Unavailable | 지금 처리할 수 없음 (AI 설명 생성 실패, 순위 계산 전 등) |
 
 ---
@@ -453,6 +454,7 @@
 | `alleys[].highlights` | string[] | 백분위 70 이상 지표의 근거 문장, 높은 순 최대 3개. 성장률은 0% 초과 100% 이하일 때만 (그 이상은 상권 영역 변경 등 데이터 변동으로 보고 제외) |
 | `alleys[].metrics.weekendFootTraffic` | number | 주말 하루 평균 유동인구 |
 | `alleys[].metrics.competitorCount` | number | 같은 업종 점포 수 (`ETC`는 전체 점포 수) |
+| `alleys[].metrics.rentBasis` | string \| null | 임대료 추정 근거. `REGION`(골목이 속한 R-ONE 상권 평균) 또는 `SEOUL_AVERAGE`(상권 값이 없어 서울 평균). 화면은 "상권 평균 추정"·"서울 평균 추정"으로 표시 |
 | `alleys[].photoUrl` | string \| null | 대표 사진 원본 |
 | `alleys[].photoCredit` | string \| null | 사진 출처 표기 |
 | `alleys[].metrics.monthlyRent` | number \| null | 예상 월 임대료(만 원) = R-ONE 소규모 상가 ㎡당 임대료 × 33㎡. 상권 값이 없으면 서울 평균. 시세 미수집이면 `null` |
@@ -565,6 +567,8 @@ AI 설명이 비어 있는 추천(생성 실패, LLM 키 없음 등)의 설명�
 
 `{ "email", "password" }` → 200 회원 정보 + 세션 쿠키. 틀리면 401 `이메일 또는 비밀번호가 맞지 않아요` (이메일이 없는지 비밀번호가 틀렸는지 구분하지 않음).
 로그인할 때 세션 ID를 새로 바꿔서 세션 고정 공격을 막는다.
+
+**시도 제한**: 10분 안에 같은 이메일로 5번 또는 같은 IP로 20번 틀리면 남은 시간 동안 429 `로그인 시도가 너무 많아요. 10분 뒤에 다시 시도해 주세요`. 성공하면 그 이메일의 실패 기록은 지운다. 서버 메모리에 세므로 서버가 한 대일 때만 정확하다 (`LoginAttemptLimiter`).
 
 ### POST /api/auth/logout → 204
 

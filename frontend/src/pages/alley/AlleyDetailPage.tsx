@@ -131,6 +131,12 @@ function AlleyReportView({
             {score !== null && <Score value={score} />}
           </div>
           {description && <p className={styles.description}>{description}</p>}
+          {pick?.caution && (
+            <p className={styles.caution}>
+              <span className={styles.cautionLabel}>확인할 점</span>
+              {pick.caution}
+            </p>
+          )}
         </header>
 
         {metrics.length > 0 && (

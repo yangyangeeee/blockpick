@@ -82,10 +82,13 @@ public class AuthController {
     @ApiResponse(responseCode = "401", description = "이메일 또는 비밀번호가 맞지 않음",
             content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "429", description = "10분 안에 같은 이메일 5번·같은 IP 20번 틀림",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorResponse.class)))
     @PostMapping("/login")
     public AuthUserResponse logIn(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        AuthenticatedUser user = authService.logIn(request);
+        AuthenticatedUser user = authService.logIn(request, httpRequest.getRemoteAddr());
         sessionAuthenticator.logIn(user, httpRequest, httpResponse);
         return authService.getUser(user.id());
     }

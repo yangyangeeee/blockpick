@@ -67,6 +67,29 @@
   word-break: keep-all;
 }
 
+.caution {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.cautionLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.cautionText {
+  font-size: 13px;
+  line-height: 1.6;
+  letter-spacing: -0.13px;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
 .metrics {
   display: flex;
   margin: 16px 0 0;
@@ -112,4 +135,11 @@
 
 .saveButton {
   flex: 0 0 100px;
+}
+
+.metricNote {
+  margin-top: 2px;
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--text-tertiary);
 }

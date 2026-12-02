@@ -13,8 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.blockpick.global.exception.BadRequestException;
 import com.blockpick.global.exception.ConflictException;
+import com.blockpick.global.exception.TooManyRequestsException;
 import com.blockpick.global.exception.UnauthorizedException;
 import com.blockpick.global.security.AuthenticatedUser;
+import com.blockpick.global.security.LoginAttemptLimiter;
 import com.blockpick.user.domain.User;
 import com.blockpick.user.dto.AuthUserResponse;
 import com.blockpick.user.dto.LoginRequest;
@@ -31,10 +33,12 @@ public class AuthService {
     static final String EMAIL_TAKEN_MESSAGE = "이미 가입한 이메일이에요";
     static final String TERMS_REQUIRED_MESSAGE = "필수 약관에 동의해 주세요";
     static final String LOGIN_FAILED_MESSAGE = "이메일 또는 비밀번호가 맞지 않아요";
+    static final String TOO_MANY_ATTEMPTS_MESSAGE = "로그인 시도가 너무 많아요. 10분 뒤에 다시 시도해 주세요";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
+    private final LoginAttemptLimiter loginAttemptLimiter;
 
     public boolean isEmailAvailable(String email) {
         return !userRepository.existsByEmail(EmailNormalizer.normalize(email));
@@ -59,13 +63,19 @@ public class AuthService {
         return new AuthenticatedUser(user.getId(), user.getEmail(), null);
     }
 
-    public AuthenticatedUser logIn(LoginRequest request) {
+    public AuthenticatedUser logIn(LoginRequest request, String clientIp) {
+        String email = EmailNormalizer.normalize(request.email());
+        if (loginAttemptLimiter.isBlocked(email, clientIp)) {
+            throw new TooManyRequestsException(TOO_MANY_ATTEMPTS_MESSAGE);
+        }
         try {
-            return (AuthenticatedUser) authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(
-                            EmailNormalizer.normalize(request.email()), request.password()))
+            AuthenticatedUser user = (AuthenticatedUser) authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, request.password()))
                     .getPrincipal();
+            loginAttemptLimiter.recordSuccess(email);
+            return user;
         } catch (AuthenticationException exception) {
+            loginAttemptLimiter.recordFailure(email, clientIp);
             throw new UnauthorizedException(LOGIN_FAILED_MESSAGE);
         }
     }
