@@ -53,4 +53,18 @@ public class RecommendationController {
     public RecommendationResponse get(@Parameter(description = "추천 ID", example = "1") @PathVariable String id) {
         return recommendationService.get(id);
     }
+
+    @Operation(summary = "AI 설명 다시 만들기", description = "설명 생성에 실패해 비어 있는 추천 이유를 다시 만들고 추천 결과를 반환. 이미 있으면 그대로 반환")
+    @ApiResponse(responseCode = "200", description = "설명이 채워진 추천 결과")
+    @ApiResponse(responseCode = "404", description = "없는 추천 ID",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "503", description = "LLM을 쓸 수 없거나 생성에 실패함",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorResponse.class)))
+    @PostMapping("/{id}/reasons")
+    public RecommendationResponse regenerateReasons(
+            @Parameter(description = "추천 ID", example = "1") @PathVariable String id) {
+        return recommendationService.regenerateReasons(id);
+    }
 }

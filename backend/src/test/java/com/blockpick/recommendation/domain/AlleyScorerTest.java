@@ -71,7 +71,6 @@ class AlleyScorerTest {
         ScoredAlley scored = AlleyScorer.rank(List.of(expensive), MAPO, BASE_WEIGHTS, Budget.UNDER_10M, 1)
                 .getFirst();
 
-        // 월 150만 원 ÷ 기준 80만 원 = 1.875배 → (1.875 - 1.2) × 50 = 33.75 → 최대 20점
         assertThat(scored.budgetPenalty()).isEqualTo(20.0);
     }
 

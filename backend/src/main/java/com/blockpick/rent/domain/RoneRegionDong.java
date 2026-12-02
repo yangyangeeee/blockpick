@@ -11,7 +11,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** R-ONE 상권 → 행정동 수동 매핑 */
 @Entity
 @Table(name = "rone_region_dong")
 @Getter

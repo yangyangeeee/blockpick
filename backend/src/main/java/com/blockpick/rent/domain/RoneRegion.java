@@ -8,7 +8,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** R-ONE 서울 상권 코드표 (서울 전체 500002 포함) */
 @Entity
 @Table(name = "rone_region")
 @Getter

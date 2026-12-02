@@ -84,7 +84,6 @@ public final class HighlightWriter {
         return Math.max(1, (int) Math.ceil(FULL_PERCENT - score.percentile()));
     }
 
-    // 상권 영역 변경 등으로 1년에 수백 %씩 바뀐 값은 근거 문장으로 쓰지 않음
     private static boolean isReadableGrowth(IndicatorScore score) {
         int percent = growthPercent(score);
         return percent > 0 && percent <= MAX_READABLE_GROWTH_PERCENT;

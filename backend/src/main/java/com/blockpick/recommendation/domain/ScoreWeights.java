@@ -8,7 +8,6 @@ import java.util.stream.Collectors;
 
 public record ScoreWeights(Map<Indicator, Double> values) {
 
-    // 어떤 중요 요소를 고르든 같은 만큼 올려서 규칙을 하나로 유지
     static final int PRIORITY_BONUS = 30;
 
     public static ScoreWeights of(Collection<Priority> priorities, OperationType operationType) {

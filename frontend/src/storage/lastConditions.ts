@@ -28,7 +28,6 @@ export function readLastConditions(
 ): SurveyAnswers | null {
   const stored = readJson(toStorageKey(userId), isSurveyAnswers, null);
   if (!stored) return null;
-  // 이름이 바뀐 예전 선택지(VIBE 등)는 빼고 복원
   return { ...stored, priorities: stored.priorities.filter(isPriority) };
 }
 

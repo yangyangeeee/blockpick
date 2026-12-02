@@ -11,7 +11,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** R-ONE 상권별 분기 임대 시세 */
 @Entity
 @Table(name = "district_rent_stat")
 @Getter
@@ -27,7 +26,6 @@ public class DistrictRentStat {
     @Column(precision = 5, scale = 2)
     private BigDecimal vacancyRateSmall;
 
-    // 천원/㎡ (월)
     @Column(name = "rent_per_m2", precision = 8, scale = 2)
     private BigDecimal rentPerM2;
 

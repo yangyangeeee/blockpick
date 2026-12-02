@@ -22,7 +22,6 @@ import com.blockpick.rent.repository.RoneRegionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-/** R-ONE 최신 분기 임대료·공실률을 받아 district_rent_stat에 저장 (같은 분기면 덮어씀) */
 @Slf4j
 @Service
 @RequiredArgsConstructor

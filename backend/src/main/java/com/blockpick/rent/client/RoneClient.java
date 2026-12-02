@@ -9,7 +9,6 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** 한국부동산원 R-ONE 오픈API 통계표 데이터 조회 */
 @Component
 public class RoneClient {
 
@@ -56,7 +55,6 @@ public class RoneClient {
                 .body(String.class);
     }
 
-    // 오류여도 HTTP 200이고 head.RESULT.CODE로 구분함
     private int readTotal(JsonNode root, String tableId) {
         JsonNode head = root.path(0).path("head");
         String code = head.path(1).path("RESULT").path("CODE").asString("");

@@ -14,6 +14,7 @@ export interface AlleyRecommendation {
   score: number;
   summary: string;
   reason: string | null;
+  caution?: string | null;
   highlights: string[];
   metrics: AlleyMetrics;
   photoUrl: string | null;

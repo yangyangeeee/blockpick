@@ -5,7 +5,6 @@ import java.util.Map;
 
 import com.blockpick.rent.domain.RentBasis;
 
-// 예전 버전으로 저장된 JSON도 읽을 수 있게 필드를 추가만 하고 구조는 평평하게 유지
 public record ScoreDetail(
         Map<Indicator, IndicatorScore> indicators,
         List<Priority> excludedPriorities,

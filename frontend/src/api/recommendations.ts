@@ -70,7 +70,7 @@ export async function claimGuestRecommendations(): Promise<number> {
 export async function regenerateReasons(id: string): Promise<Recommendation> {
   assertOnline();
   if (isServerRecommendationId(id)) {
-    throw new ApiError(NOT_FOUND_STATUS, "Reason API not ready");
+    return postJson<Recommendation>(`/recommendations/${id}/reasons`, {});
   }
   const recommendation = fillMockReasons(id);
   if (!recommendation) {

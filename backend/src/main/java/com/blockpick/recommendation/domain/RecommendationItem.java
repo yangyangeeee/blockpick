@@ -69,4 +69,10 @@ public class RecommendationItem {
     public int getItemRank() {
         return id.getItemRank();
     }
+
+    public void applyLlmReason(String reasonText, String cautionText) {
+        this.reasonText = reasonText;
+        this.cautionText = cautionText;
+        this.reasonSource = ReasonSource.LLM;
+    }
 }

@@ -5,10 +5,6 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.stream.Collectors;
 
-/**
- * 행정동 → 임대료 추정. 한 행정동이 여러 상권에 매핑되면 신뢰도가 가장 높은 상권들의 평균을 쓰고,
- * 매핑이 없거나 그 상권에 임대료 값이 없으면 서울 평균을 씀.
- */
 public final class RentTable {
 
     private static final List<String> CONFIDENCE_ORDER = List.of("상", "중", "하");
@@ -38,7 +34,6 @@ public final class RentTable {
         return new RentTable(null, Map.of(), Map.of());
     }
 
-    /** 서울 평균 값도 없으면(시세 미수집) null */
     public RentEstimate estimate(String dongCode) {
         OptionalDouble regionRent = regionRent(dongCode);
         if (regionRent.isPresent()) {

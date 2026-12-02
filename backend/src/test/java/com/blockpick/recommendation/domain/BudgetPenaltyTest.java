@@ -19,7 +19,6 @@ class BudgetPenaltyTest {
     @Test
     @DisplayName("120%를 넘은 만큼 10%p당 5점 감점")
     void proportionalPenalty() {
-        // 210 ÷ 150 = 1.4배 → (1.4 - 1.2) × 50 = 10
         assertThat(BudgetPenalty.of(Budget.FROM_10M_TO_30M, 210, RentBasis.REGION)).isCloseTo(10.0, offset(1e-9));
     }
 

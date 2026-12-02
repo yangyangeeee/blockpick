@@ -11,7 +11,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** 골목별 가장 가까운 지하철역 (역사마스터 좌표로 미리 계산) */
 @Entity
 @Table(name = "alley_transit")
 @Getter
@@ -32,7 +31,6 @@ public class AlleyTransit {
     @Column(nullable = false, length = 60)
     private String nearestStationLines;
 
-    // 직선거리
     @Column(name = "nearest_distance_m", nullable = false)
     private int nearestDistanceM;
 

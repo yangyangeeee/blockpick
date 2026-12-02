@@ -19,6 +19,12 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(exception.getMessage());
     }
 
+    @ExceptionHandler(ServiceUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ErrorResponse handleServiceUnavailable(ServiceUnavailableException exception) {
+        return new ErrorResponse(exception.getMessage());
+    }
+
     @ExceptionHandler({MethodArgumentTypeMismatchException.class, MethodArgumentNotValidException.class,
             HttpMessageNotReadableException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)

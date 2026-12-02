@@ -30,8 +30,9 @@
 |---|---|---|
 | GET | `/api/health` | 서버 상태 확인 |
 | GET | `/api/alleys/{code}` | 골목 상세 (기본 정보, 요일·시간대 유동인구, 업종 경쟁 점포 수) |
-| POST | `/api/recommendations` | 조건으로 추천 생성 (상위 3곳 저장) |
+| POST | `/api/recommendations` | 조건으로 추천 생성 (상위 3곳 저장 + AI 설명 생성) |
 | GET | `/api/recommendations/{id}` | 추천 결과 조회 |
+| POST | `/api/recommendations/{id}/reasons` | 비어 있는 AI 설명 다시 만들기 |
 
 ---
 
@@ -136,6 +137,9 @@
 설문 조건으로 골목 점수를 계산해 상위 3곳을 저장하고 추천 ID를 반환한다.
 같은 조건·같은 데이터 분기·같은 점수 버전으로 이미 만든 추천이 있으면 다시 계산하지 않고 그 ID를 돌려준다 (`condition_hash` = SHA-256(점수 버전 + 정렬한 조건 JSON)).
 
+저장한 뒤 같은 요청 안에서 AI 설명(추천 이유·주의할 점)을 만든다. 그래서 처음 보는 조건은 응답까지 약 10초 걸린다 (점수 계산 1~2초 + Claude 호출). 설명 생성에 실패해도 추천은 정상으로 저장되고 201을 응답하며, 설명은 `null`로 남는다 (아래 "AI 설명" 참고).
+같은 조건이 동시에 들어오면(연속 클릭 등) 앞 요청이 저장을 끝낼 때까지 기다렸다가 같은 ID를 돌려준다.
+
 ### 요청 본문
 
 프론트 `SurveyAnswers`와 같은 형태. 알 수 없는 필드(예: `area.keywords`)는 무시한다.
@@ -205,7 +209,8 @@
       "address": "마포구 성산1동",
       "score": 75,
       "summary": "문 닫는 가게가 적은 편이에요",
-      "reason": null,
+      "reason": "하루 유동인구 약 1.3만 명으로 서울 상위 22%이고, 경쟁이 적은 순으로도 서울 상위 35%예요. ...",
+      "caution": "임대료 175만 원은 서울 평균으로 낸 추정값이라 실제 매물 시세를 꼭 확인해 보세요.",
       "highlights": [
         "폐업률이 낮은 편 (서울 상위 19%)",
         "유동인구 서울 상위 22%",
@@ -227,7 +232,8 @@
 | `alleys` | array | 점수 높은 순 최대 3곳. 고른 구에 골목이 3곳보다 적으면 그만큼만 |
 | `alleys[].score` | number | 적합도 0~100 (정수 반올림. DB에는 소수 둘째 자리까지 저장) |
 | `alleys[].summary` | string | 가장 강한 지표 한 줄. 강한 지표가 없으면 `지표가 고르게 서울 평균 수준이에요` |
-| `alleys[].reason` | string \| null | LLM 추천 이유. 4단계 전까지 `null` (프론트는 데이터 요약 화면으로 표시) |
+| `alleys[].reason` | string \| null | AI 추천 이유 2문장. 생성에 실패하면 `null` (프론트는 데이터 요약 화면으로 표시) |
+| `alleys[].caution` | string \| null | AI가 쓴 창업 전 확인할 점 1문장. 생성에 실패하면 `null` |
 | `alleys[].highlights` | string[] | 백분위 70 이상 지표의 근거 문장, 높은 순 최대 3개. 성장률은 0% 초과 100% 이하일 때만 (그 이상은 상권 영역 변경 등 데이터 변동으로 보고 제외) |
 | `alleys[].metrics.weekendFootTraffic` | number | 주말 하루 평균 유동인구 |
 | `alleys[].metrics.competitorCount` | number | 같은 업종 점포 수 (`ETC`는 전체 점포 수) |
@@ -238,6 +244,32 @@
 | 상태 코드 | 조건 | 응답 |
 |---|---|---|
 | 404 | 없는 `id` 또는 숫자가 아닌 `id` | `{ "message": "추천 결과를 찾을 수 없어요" }` |
+
+---
+
+## POST /api/recommendations/{id}/reasons
+
+AI 설명이 비어 있는 추천(생성 실패, LLM 키 없음 등)의 설명을 다시 만들고 추천 결과를 돌려준다. 이미 설명이 있으면 다시 만들지 않고 그대로 돌려준다. 프론트 결과 화면의 "AI 설명 다시 불러오기" 버튼이 호출한다.
+
+### 응답 200
+
+`GET /api/recommendations/{id}`와 같은 형태.
+
+### 에러
+
+| 상태 코드 | 조건 | 응답 |
+|---|---|---|
+| 404 | 없는 `id` | `{ "message": "추천 결과를 찾을 수 없어요" }` |
+| 503 | LLM 키가 없거나 생성에 실패함 | `{ "message": "AI 설명을 지금 만들 수 없어요. 잠시 후 다시 시도해 주세요" }` |
+
+### AI 설명 생성
+
+- 모델: Claude Opus 5.5 (`claude-opus-5-5`), `effort: low`, Anthropic 공식 Java SDK. 설정은 `application.yml`의 `llm.*`, 키는 `.env`의 `LLM_API_KEY`
+- **LLM은 점수를 계산하지 않는다.** 서버가 `score_detail`과 조건을 한국어 사실 문장으로 바꿔 넘기고(`ReasonFactsWriter`), LLM은 그 문장에 있는 숫자·역 이름·금액만 인용해 설명을 쓴다. 시스템 프롬프트: `backend/src/main/resources/prompts/reason-system.md`
+- 응답은 구조화된 출력(JSON 스키마)으로 받아 골목마다 `reason`·`caution`을 `recommendation_item.reason_text`·`caution_text`에 저장하고 `reason_source`를 `LLM`으로 바꾼다
+- 모델이 요청을 거절하면 서버 측 fallback이 다른 모델로 다시 시도한다
+- 시간 제한 45초, 재시도 1회. 실패해도 추천 생성은 성공으로 처리한다
+- DB 트랜잭션은 "읽기 → LLM 호출(트랜잭션 없음) → 저장"으로 나눠서, 호출 동안 커넥션을 잡지 않는다
 
 ### 점수 계산 규칙
 

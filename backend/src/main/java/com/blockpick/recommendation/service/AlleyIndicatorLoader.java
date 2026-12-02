@@ -35,10 +35,8 @@ import lombok.RequiredArgsConstructor;
 public class AlleyIndicatorLoader {
 
     private static final int STABILITY_QUARTERS = 4;
-    // 폐업률 보정에 더하는 가상 점포 수 (분기 점포 수 합 기준)
     private static final double STABILITY_PRIOR_WEIGHT = 20.0;
     private static final double PER_TEN_THOUSAND = 10_000.0;
-    // 20·30대 비율이 중심, 개인 매장 비율은 골목 간 차이가 작아(평균 92%) 보조로만 씀
     private static final double YOUNG_RATIO_SHARE = 0.8;
     private static final double INDEPENDENT_STORE_SHARE = 0.2;
 
@@ -47,7 +45,6 @@ public class AlleyIndicatorLoader {
     private final AlleyTransitRepository alleyTransitRepository;
     private final RentTableLoader rentTableLoader;
 
-    /** 한 번의 추천 계산에서 모든 골목이 같이 쓰는 조회 결과 */
     private record Sources(
             OperationType operationType,
             Map<String, Integer> lastYearTotals,
@@ -105,7 +102,6 @@ public class AlleyIndicatorLoader {
         if (youth != null) {
             values.put(Indicator.YOUTH, youth);
         }
-        // 서울 평균으로 대신한 골목은 서로 같은 값이라 순위에 넣지 않고 중간값으로 둠
         if (rent != null && rent.basis() == RentBasis.REGION) {
             values.put(Indicator.RENT, rent.rentPerM2());
         }

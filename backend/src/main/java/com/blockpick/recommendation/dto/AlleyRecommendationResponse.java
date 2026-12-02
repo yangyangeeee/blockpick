@@ -17,8 +17,10 @@ public record AlleyRecommendationResponse(
         int score,
         @Schema(description = "가장 강한 지표 한 줄 요약", example = "유동인구가 서울 상위 8%예요")
         String summary,
-        @Schema(description = "LLM 추천 이유. 설명 생성 전에는 null")
+        @Schema(description = "LLM 추천 이유. 설명 생성에 실패하면 null")
         String reason,
+        @Schema(description = "LLM이 쓴 창업 전 확인할 점. 설명 생성에 실패하면 null")
+        String caution,
         @Schema(description = "데이터 근거 문장 최대 3개")
         List<String> highlights,
         AlleyMetricsResponse metrics,
