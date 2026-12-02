@@ -12,7 +12,6 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-// 카카오 로컬 API. REST 키는 서버에만 두고 프론트는 이 서버를 거쳐 조회함
 @Component
 @EnableConfigurationProperties(KakaoProperties.class)
 public class KakaoLocalClient {

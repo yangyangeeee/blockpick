@@ -17,7 +17,6 @@ import com.anthropic.models.messages.StopReason;
 import com.blockpick.explanation.client.LlmProperties;
 import com.blockpick.explanation.domain.InquiryFacts;
 
-// 부동산 문의 문자 초안. 짧은 글이라 구조화 출력 없이 텍스트로 받음
 @Service
 public class InquiryDraftGenerator {
 

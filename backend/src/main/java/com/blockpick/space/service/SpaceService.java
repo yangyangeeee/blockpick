@@ -92,7 +92,6 @@ public class SpaceService {
         }
     }
 
-    // 예산별 월세 기준 ÷ ㎡당 임대료. 관리비·보증금 이자는 빼고 단순 계산
     static BudgetEstimateResponse estimate(Budget budget, Double rentPerSqmManWon) {
         if (budget == null || budget.monthlyRentCap() == null || rentPerSqmManWon == null || rentPerSqmManWon <= 0) {
             return null;

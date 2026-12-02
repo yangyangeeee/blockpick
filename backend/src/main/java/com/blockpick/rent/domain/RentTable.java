@@ -48,7 +48,6 @@ public final class RentTable {
                 : null;
     }
 
-    // 공간 화면용. 골목이 속한 R-ONE 상권(없으면 서울 전체)의 1층 공실률·임대료
     public Optional<RegionRentStats> regionStats(String dongCode) {
         List<Integer> regions = bestRegions(dongCode, statsByRegion::containsKey);
         RentBasis basis = RentBasis.REGION;
@@ -64,7 +63,6 @@ public final class RentTable {
                 toNullable(average(regions, DistrictRentStat::getRentPerM2))));
     }
 
-    // 한 행정동이 여러 상권에 걸치면 매핑 신뢰도(상>중>하)가 가장 높은 상권들만 씀
     private List<Integer> bestRegions(String dongCode, Predicate<Integer> usable) {
         List<RoneRegionDong> candidates = mappingsByDong.getOrDefault(dongCode, List.of()).stream()
                 .filter(mapping -> usable.test(mapping.getRoneRegionCode()))

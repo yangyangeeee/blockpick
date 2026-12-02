@@ -24,7 +24,6 @@ public class InquiryDraftService {
 
     static final String SOURCE_AI = "ai";
     static final String SOURCE_TEMPLATE = "template";
-    // 같은 조건은 버전 5개까지만 새로 만들고 그 뒤로는 돌려씀 (비로그인도 쓸 수 있어 호출 수를 묶어 둠)
     static final int MAX_VERSIONS = 5;
     private static final int CACHE_SIZE = 500;
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
@@ -84,7 +83,6 @@ public class InquiryDraftService {
         return estimate.pyeong() + "평(" + estimate.areaSqm() + "㎡) 내외, 월세 " + estimate.monthlyBudget() + "만 원 이하";
     }
 
-    // 다음 달부터 두 달 사이 입주. 예: 12월이면 "1~2월 입주"
     static String moveIn(LocalDate today) {
         int first = today.getMonthValue() % MONTHS_PER_YEAR + 1;
         int second = first % MONTHS_PER_YEAR + 1;
