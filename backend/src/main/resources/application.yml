@@ -12,11 +12,19 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      # 테이블은 db/sql이 만들고 JPA는 매핑만 검사
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
         format_sql: true
+
+blockpick:
+  cors:
+    allowed-origins: http://localhost:5173
+
+rone:
+  api-key: ${RONE_API_KEY:}
 
 logging:
   level:
