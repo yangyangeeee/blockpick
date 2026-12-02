@@ -1,15 +1,17 @@
-# BlockPick DB 초기 세팅
+# BlockPick DB
 
-컨테이너 설정은 루트 `docker-compose.yml` 하나로 관리함. 이 폴더는 초기화 SQL과 CSV만 둠.
+## 처음 띄우기
+1. 레포 맨 위에 `.env`를 만듦 (`.env.example` 참고, 커밋 금지)
+2. 레포 맨 위에서 `docker compose up -d`
+   - 컨테이너가 처음 뜰 때 `db/sql/`의 파일을 이름 순서대로 실행함 (스키마 생성 → CSV 적재)
+3. 확인: `docker exec -it blockpick-mysql mysql -uroot -p --default-character-set=utf8mb4 blockpick -e "SELECT COUNT(*) FROM alley"` → 1090
 
-## 순서
-1. 루트의 `.env.example`을 복사해 `.env`를 만들고 비밀번호를 채움 (`.env`는 커밋 금지)
-2. 정제된 CSV 6개를 `db/data/` 폴더에 넣음
-3. 루트에서 `docker compose up -d`
-   - 볼륨이 비어 있을 때 `db/sql/` 안의 파일을 이름 순서대로 자동 실행함 (스키마 생성 → CSV 적재)
-4. 확인 (루트에서, PowerShell은 `<` 대신 `Get-Content db/sql/03_check.sql | docker exec -i …`)
-   `docker exec -i blockpick-mysql mysql -uroot -p --default-character-set=utf8mb4 blockpick < db/sql/03_check.sql`
+## 스키마를 바꿨을 때
+자동 실행은 볼륨이 비어 있을 때 한 번만 돌아감. 다시 만들려면 레포 맨 위에서
+`docker compose down -v` 후 `docker compose up -d` (공공데이터는 2초 안에 다시 적재됨, 서비스 데이터는 지워짐)
 
-## 다시 넣고 싶을 때
-자동 실행은 볼륨이 비어 있을 때 한 번만 돌아감. 처음부터 다시 하려면
-루트에서 `docker compose down -v` 후 `docker compose up -d`.
+## 구조
+- `sql/01_schema.sql`: 테이블 16개 (기준 문서: `docs/erd.md`)
+- `sql/02_load_data.sql`: `data/`의 CSV 10개 적재
+- `sql/03_check.sql`: 행 수 확인
+- `data/`: `data/preprocess.py`가 만든 정제 CSV

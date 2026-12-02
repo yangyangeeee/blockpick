@@ -1,4 +1,4 @@
--- BlockPick 스키마 v1.1 (docs/erd.md 기준)
+-- BlockPick 스키마 v1.3 (docs/erd.md 기준)
 -- v1 → v1.1 변경
 --   1) rone_region 추가: R-ONE 상권 코드표. 서울 전체(500002)도 한 줄로 넣어 "서울 평균" 대체값을 같은 방식으로 조회
 --   2) rone_region_dong: region_name 제거(rone_region으로 정규화), rone_region FK 추가
@@ -6,6 +6,10 @@
 --   4) recommendation_item: 점수 근거(score_detail), 주의할 점(caution_text), 설명 출처(reason_source) 추가
 --   5) users: nickname, preferred_category_code, updated_at 추가
 --   6) alley_trend 추가: 홈 "뜨는 골목" 순위를 분기마다 미리 계산해 저장 (5단계에서 채움)
+-- v1.1 → v1.2 변경
+--   7) alley_facility 추가: 집객시설-상권. 접근성 지표(버스정거장·지하철역)와 상세 화면 표시용
+-- v1.2 → v1.3 변경
+--   8) subway_station, alley_transit 추가: 역사마스터 좌표로 골목별 가장 가까운 역과 거리를 미리 계산
 SET NAMES utf8mb4;
 
 -- =========================================================
@@ -87,6 +91,55 @@ CREATE TABLE alley_change (
     INDEX idx_change_quarter (quarter),
     CONSTRAINT fk_change_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
 ) COMMENT '상권변화지표 (분기)';
+
+-- 시설 수는 분기마다 거의 바뀌지 않아 최신 분기 한 장만 저장함 (골목당 1행)
+CREATE TABLE alley_facility (
+    alley_code        CHAR(7) NOT NULL,
+    quarter           CHAR(5) NOT NULL COMMENT '원본 기준 분기',
+    facility_total    INT NOT NULL COMMENT '집객시설 전체',
+    government        INT NOT NULL,
+    bank              INT NOT NULL,
+    general_hospital  INT NOT NULL,
+    hospital          INT NOT NULL,
+    pharmacy          INT NOT NULL,
+    kindergarten      INT NOT NULL,
+    elementary_school INT NOT NULL,
+    middle_school     INT NOT NULL,
+    high_school       INT NOT NULL,
+    university        INT NOT NULL,
+    department_store  INT NOT NULL,
+    supermarket       INT NOT NULL,
+    theater           INT NOT NULL,
+    lodging           INT NOT NULL,
+    subway_station    INT NOT NULL COMMENT '영역 안 지하철역. 골목 4.7%만 1개 이상',
+    bus_stop          INT NOT NULL COMMENT '영역 안 버스정거장. 골목 82%가 1개 이상',
+    PRIMARY KEY (alley_code),
+    CONSTRAINT fk_facility_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
+) COMMENT '집객시설 (시설이 없는 골목 38곳은 0으로 채움)';
+
+-- 역사마스터 정보. 환승역은 호선마다 한 줄씩 있음
+CREATE TABLE subway_station (
+    id   INT          NOT NULL COMMENT '역사_ID',
+    name VARCHAR(30)  NOT NULL,
+    line VARCHAR(20)  NOT NULL,
+    lat  DECIMAL(9,6) NOT NULL,
+    lng  DECIMAL(9,6) NOT NULL,
+    PRIMARY KEY (id),
+    INDEX idx_station_name (name)
+) COMMENT '수도권 지하철역 784행 (서울 경계 근처 골목을 위해 경기·인천 포함)';
+
+-- 거리는 요청마다 계산할 필요가 없어 적재 단계에서 한 번 계산함 (역 중심 좌표 기준, 출구 기준 아님)
+CREATE TABLE alley_transit (
+    alley_code            CHAR(7)     NOT NULL,
+    nearest_station_id    INT         NOT NULL,
+    nearest_station_name  VARCHAR(30) NOT NULL,
+    nearest_station_lines VARCHAR(60) NOT NULL COMMENT '같은 역의 호선 목록, 쉼표 구분',
+    nearest_distance_m    INT         NOT NULL COMMENT '직선거리(m)',
+    stations_within_500m  INT         NOT NULL COMMENT '500m 안 역 수 (환승역은 1개로 셈)',
+    PRIMARY KEY (alley_code),
+    CONSTRAINT fk_transit_alley FOREIGN KEY (alley_code) REFERENCES alley (code),
+    CONSTRAINT fk_transit_station FOREIGN KEY (nearest_station_id) REFERENCES subway_station (id)
+) COMMENT '골목별 가장 가까운 지하철역';
 
 -- =========================================================
 -- 2. 공공데이터: 한국부동산원 R-ONE
