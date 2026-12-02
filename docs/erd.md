@@ -131,13 +131,26 @@ erDiagram
         varchar email UK
         varchar password_hash
         varchar nickname
-        varchar preferred_category_code FK "마이 > 프로필의 관심 업종"
+        varchar preferred_category_code "관심 업종 CAFE·FOOD 등"
+        varchar startup_stage "IDEA·PREPARING·OPERATING"
+        boolean marketing_agreed
+        boolean location_agreed
+        datetime terms_agreed_at "필수 약관 동의 시각"
         datetime created_at
         datetime updated_at
     }
     saved_alley {
         bigint user_id PK, FK
         char alley_code PK, FK
+        tinyint score "저장할 때 보던 점수"
+        varchar score_basis "CONDITIONS·TREND"
+        datetime created_at
+    }
+    password_reset_token {
+        char token_hash PK "링크 토큰의 SHA-256"
+        bigint user_id FK
+        datetime expires_at "발급 후 30분"
+        datetime used_at "한 번만 사용"
         datetime created_at
     }
     recommendation {
@@ -166,6 +179,15 @@ erDiagram
         smallint trend_rank "서울 전체 순위"
         decimal score
         json score_detail
+    }
+    alley_photo {
+        char alley_code PK, FK
+        varchar image_url "TourAPI 원본, 없으면 NULL"
+        varchar thumbnail_url
+        varchar source_title "출처 표기용 장소명"
+        varchar license_type "공공누리 유형"
+        smallint distance_m
+        datetime fetched_at
     }
     alley ||--o{ alley_population : "분기별 유동인구"
     alley ||--o{ alley_store_stat : "분기·업종별 점포"
