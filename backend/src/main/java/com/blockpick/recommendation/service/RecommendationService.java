@@ -3,8 +3,8 @@ package com.blockpick.recommendation.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -12,23 +12,18 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.blockpick.alley.domain.Alley;
 import com.blockpick.alley.domain.Quarter;
 import com.blockpick.alley.repository.AlleyPopulationRepository;
 import com.blockpick.global.concurrent.StripedLock;
+import com.blockpick.global.crypto.Sha256;
 import com.blockpick.global.exception.NotFoundException;
 import com.blockpick.global.exception.ServiceUnavailableException;
-import com.blockpick.photo.domain.AlleyPhoto;
-import com.blockpick.photo.service.PhotoService;
 import com.blockpick.recommendation.domain.AlleyIndicators;
 import com.blockpick.recommendation.domain.AlleyScorer;
 import com.blockpick.recommendation.domain.Recommendation;
-import com.blockpick.recommendation.domain.RecommendationItem;
 import com.blockpick.recommendation.domain.ScoreDetail;
 import com.blockpick.recommendation.domain.ScoreWeights;
 import com.blockpick.recommendation.domain.ScoredAlley;
-import com.blockpick.recommendation.dto.AlleyMetricsResponse;
-import com.blockpick.recommendation.dto.AlleyRecommendationResponse;
 import com.blockpick.recommendation.dto.CreateRecommendationResponse;
 import com.blockpick.recommendation.dto.RecommendationRequest;
 import com.blockpick.recommendation.dto.RecommendationResponse;
@@ -47,69 +42,123 @@ public class RecommendationService {
     static final String NOT_FOUND_MESSAGE = "추천 결과를 찾을 수 없어요";
     static final String REASON_UNAVAILABLE_MESSAGE = "AI 설명을 지금 만들 수 없어요. 잠시 후 다시 시도해 주세요";
     private static final int SCORE_SCALE = 2;
-    private static final String ADDRESS_SEPARATOR = " ";
+    private static final String GUEST_OWNER = "guest";
 
     private final RecommendationRepository recommendationRepository;
     private final AlleyPopulationRepository alleyPopulationRepository;
     private final AlleyIndicatorLoader alleyIndicatorLoader;
     private final JsonMapper jsonMapper;
     private final RecommendationReasonService recommendationReasonService;
+    private final RecommendationResponseMapper responseMapper;
     private final PlatformTransactionManager transactionManager;
-    private final PhotoService photoService;
-    private final StripedLock creationLocks = new StripedLock();
+    private final StripedLock ownerLocks = new StripedLock();
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public CreateRecommendationResponse create(RecommendationRequest request) {
+    public CreateRecommendationResponse create(RecommendationRequest request, Long userId) {
         RecommendationRequest conditions = request.normalized();
         Quarter base = latestQuarter();
         String conditionsJson = jsonMapper.writeValueAsString(conditions);
-        String conditionHash = ConditionHasher.sha256(SCORING_VERSION + ":" + conditionsJson);
-        Long id = creationLocks.withLock(conditionHash + base.code(), () -> new TransactionTemplate(transactionManager)
-                .execute(status -> findOrSave(conditions, conditionsJson, conditionHash, base)));
+        String conditionHash = Sha256.hex(SCORING_VERSION + ":" + conditionsJson);
+        Long id = ownerLocks.withLock(lockKey(conditionHash, base.code(), userId), () -> inTransaction(
+                () -> findOrCreate(conditions, conditionsJson, conditionHash, base, userId)));
         recommendationReasonService.fillMissingReasons(id);
         return new CreateRecommendationResponse(String.valueOf(id));
     }
 
+    public RecommendationResponse get(String id, Long viewerId) {
+        return responseMapper.toResponse(findVisible(id, viewerId));
+    }
+
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public RecommendationResponse regenerateReasons(String id) {
-        Long recommendationId = parseId(id).orElseThrow(() -> new NotFoundException(NOT_FOUND_MESSAGE));
-        if (!recommendationReasonService.fillMissingReasons(recommendationId)) {
+    public RecommendationResponse regenerateReasons(String id, Long viewerId) {
+        Recommendation recommendation = inTransaction(() -> findVisible(id, viewerId));
+        if (!recommendationReasonService.fillMissingReasons(recommendation.getId())) {
             throw new ServiceUnavailableException(REASON_UNAVAILABLE_MESSAGE);
         }
-        return get(id);
+        return inTransaction(() -> get(id, viewerId));
     }
 
-    private Long findOrSave(RecommendationRequest conditions, String conditionsJson, String conditionHash,
-            Quarter base) {
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public int claimGuestRecommendations(Long userId, List<String> ids) {
+        int claimed = 0;
+        for (String id : ids) {
+            Optional<Recommendation> guest = parseId(id).flatMap(recommendationRepository::findById)
+                    .filter(Recommendation::isGuest);
+            if (guest.isPresent()) {
+                Recommendation source = guest.get();
+                ownerLocks.withLock(lockKey(source.getConditionHash(), source.getBaseQuarter(), userId),
+                        () -> inTransaction(() -> claimOne(source.getId(), userId)));
+                claimed++;
+            }
+        }
+        return claimed;
+    }
+
+    private Long findOrCreate(RecommendationRequest conditions, String conditionsJson, String conditionHash,
+            Quarter base, Long userId) {
+        Optional<Recommendation> owned = findOwned(conditionHash, base.code(), userId);
+        if (owned.isPresent()) {
+            owned.get().touch();
+            return owned.get().getId();
+        }
+        Recommendation created = recommendationRepository
+                .findFirstByConditionHashAndBaseQuarterOrderByIdDesc(conditionHash, base.code())
+                .flatMap(cached -> recommendationRepository.findWithItemsById(cached.getId()))
+                .map(cached -> cached.copyFor(userId))
+                .orElseGet(() -> calculate(conditions, conditionsJson, conditionHash, base, userId));
+        return recommendationRepository.save(created).getId();
+    }
+
+    private Long claimOne(Long sourceId, Long userId) {
+        Recommendation source = recommendationRepository.findWithItemsById(sourceId).orElseThrow();
+        Optional<Recommendation> owned = findOwned(source.getConditionHash(), source.getBaseQuarter(), userId);
+        if (owned.isPresent()) {
+            owned.get().touch();
+            return owned.get().getId();
+        }
+        return recommendationRepository.save(source.copyFor(userId)).getId();
+    }
+
+    private Optional<Recommendation> findOwned(String conditionHash, String baseQuarter, Long userId) {
+        if (userId == null) {
+            return recommendationRepository
+                    .findFirstByConditionHashAndBaseQuarterAndUserIdIsNullOrderByIdDesc(conditionHash, baseQuarter);
+        }
         return recommendationRepository
-                .findFirstByConditionHashAndBaseQuarterAndUserIdIsNullOrderByIdDesc(conditionHash, base.code())
-                .orElseGet(() -> saveNew(conditions, conditionsJson, conditionHash, base))
-                .getId();
+                .findFirstByConditionHashAndBaseQuarterAndUserIdOrderByIdDesc(conditionHash, baseQuarter, userId);
     }
 
-    public RecommendationResponse get(String id) {
-        Recommendation recommendation = parseId(id)
-                .flatMap(recommendationRepository::findWithItemsById)
-                .orElseThrow(() -> new NotFoundException(NOT_FOUND_MESSAGE));
-        return toResponse(recommendation);
-    }
-
-    private Recommendation saveNew(RecommendationRequest conditions, String conditionsJson,
-            String conditionHash, Quarter base) {
+    private Recommendation calculate(RecommendationRequest conditions, String conditionsJson,
+            String conditionHash, Quarter base, Long userId) {
         List<AlleyIndicators> indicators = alleyIndicatorLoader.load(base, conditions.category(),
                 conditions.operationType());
         ScoreWeights weights = ScoreWeights.of(conditions.priorities(), conditions.operationType());
         List<ScoredAlley> ranked = AlleyScorer.rank(indicators, conditions.area().districtCode(),
                 weights, conditions.budget(), RESULT_LIMIT);
 
-        Recommendation recommendation = Recommendation.create(conditionsJson, conditionHash, base.code());
+        Recommendation recommendation = Recommendation.create(conditionsJson, conditionHash, base.code(), userId);
         for (ScoredAlley scored : ranked) {
             ScoreDetail detail = ScoreDetail.of(scored, conditions.unsupportedPriorities(),
                     conditions.operationType().isWeekendFocused());
             recommendation.addItem(scored.source().alley(), toStoredScore(scored.score()),
                     jsonMapper.writeValueAsString(detail));
         }
-        return recommendationRepository.save(recommendation);
+        return recommendation;
+    }
+
+    private Recommendation findVisible(String id, Long viewerId) {
+        return parseId(id)
+                .flatMap(recommendationRepository::findWithItemsById)
+                .filter(recommendation -> recommendation.isVisibleTo(viewerId))
+                .orElseThrow(() -> new NotFoundException(NOT_FOUND_MESSAGE));
+    }
+
+    private <T> T inTransaction(Supplier<T> work) {
+        return new TransactionTemplate(transactionManager).execute(status -> work.get());
+    }
+
+    private String lockKey(String conditionHash, String baseQuarter, Long userId) {
+        return conditionHash + baseQuarter + (userId == null ? GUEST_OWNER : userId);
     }
 
     private Quarter latestQuarter() {
@@ -128,36 +177,5 @@ public class RecommendationService {
         } catch (NumberFormatException exception) {
             return Optional.empty();
         }
-    }
-
-    private RecommendationResponse toResponse(Recommendation recommendation) {
-        RecommendationRequest conditions = jsonMapper.readValue(recommendation.getConditions(),
-                RecommendationRequest.class);
-        Map<String, AlleyPhoto> photos = photoService.findAll(recommendation.getItems().stream()
-                .map(item -> item.getAlley().getCode())
-                .toList());
-        List<AlleyRecommendationResponse> alleys = recommendation.getItems().stream()
-                .map(item -> toAlleyResponse(item, photos.get(item.getAlley().getCode())))
-                .toList();
-        return new RecommendationResponse(String.valueOf(recommendation.getId()), recommendation.getCreatedAt(),
-                Quarter.parse(recommendation.getBaseQuarter()).label(), conditions, alleys);
-    }
-
-    private AlleyRecommendationResponse toAlleyResponse(RecommendationItem item, AlleyPhoto photo) {
-        ScoreDetail detail = jsonMapper.readValue(item.getScoreDetail(), ScoreDetail.class);
-        Alley alley = item.getAlley();
-        return new AlleyRecommendationResponse(
-                alley.getCode(),
-                item.getItemRank(),
-                alley.getDisplayName(),
-                alley.getGuName() + ADDRESS_SEPARATOR + alley.getDongName(),
-                item.getScore().setScale(0, RoundingMode.HALF_UP).intValue(),
-                HighlightWriter.summary(detail),
-                item.getReasonText(),
-                item.getCautionText(),
-                HighlightWriter.highlights(detail),
-                new AlleyMetricsResponse(detail.weekendFootTraffic(), detail.competitorCount(), detail.monthlyRent()),
-                photo == null ? null : photo.getImageUrl(),
-                photo == null ? null : photo.credit());
     }
 }

@@ -19,9 +19,26 @@ spring:
       hibernate:
         format_sql: true
 
+server:
+  servlet:
+    session:
+      # 로그인 유지 기간. 서버 메모리에 저장해서 서버를 다시 켜면 로그아웃됨
+      timeout: 7d
+      cookie:
+        http-only: true
+        same-site: lax
+
+springdoc:
+  swagger-ui:
+    # Swagger에서 POST·PUT·DELETE를 보낼 때 XSRF-TOKEN 쿠키 값을 헤더에 실어 보냄
+    csrf:
+      enabled: true
+
 blockpick:
   cors:
     allowed-origins: http://localhost:5173
+  # 비밀번호 재설정 링크에 쓰는 프론트 주소
+  frontend-url: http://localhost:5173
 
 rone:
   api-key: ${RONE_API_KEY:}

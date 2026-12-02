@@ -1,10 +1,12 @@
 package com.blockpick.trend.service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -166,6 +168,29 @@ public class TrendService {
                         new AlleyTrendId(quarter, categoryCodeOf(category), alleyCode)))
                 .map(AlleyTrend::roundedScore)
                 .orElse(null);
+    }
+
+    public Map<String, Integer> scoreChanges(Collection<String> alleyCodes) {
+        Optional<Quarter> latest = alleyTrendRepository.findLatestQuarter().map(Quarter::parse);
+        if (alleyCodes.isEmpty() || latest.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, Integer> current = roundedScores(latest.get(), alleyCodes);
+        Map<String, Integer> previous = roundedScores(latest.get().minusQuarters(1), alleyCodes);
+        Map<String, Integer> changes = new HashMap<>();
+        current.forEach((code, score) -> {
+            if (previous.containsKey(code)) {
+                changes.put(code, score - previous.get(code));
+            }
+        });
+        return changes;
+    }
+
+    private Map<String, Integer> roundedScores(Quarter quarter, Collection<String> alleyCodes) {
+        return alleyTrendRepository
+                .findByIdQuarterAndIdCategoryCodeAndIdAlleyCodeIn(quarter.code(), ALL_CATEGORIES.name(), alleyCodes)
+                .stream()
+                .collect(Collectors.toMap(trend -> trend.getId().getAlleyCode(), AlleyTrend::roundedScore));
     }
 
     private Quarter latestQuarter() {

@@ -1,18 +1,18 @@
-package com.blockpick.recommendation.service;
+package com.blockpick.global.crypto;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
-final class ConditionHasher {
+public final class Sha256 {
 
     private static final String ALGORITHM = "SHA-256";
 
-    private ConditionHasher() {
+    private Sha256() {
     }
 
-    static String sha256(String text) {
+    public static String hex(String text) {
         try {
             byte[] digest = MessageDigest.getInstance(ALGORITHM).digest(text.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);

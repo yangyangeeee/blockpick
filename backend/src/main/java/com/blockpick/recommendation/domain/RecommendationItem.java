@@ -66,6 +66,14 @@ public class RecommendationItem {
         this.reasonSource = ReasonSource.TEMPLATE;
     }
 
+    RecommendationItem copyFor(Recommendation owner) {
+        RecommendationItem copy = new RecommendationItem(owner, getItemRank(), alley, score, scoreDetail);
+        copy.reasonText = reasonText;
+        copy.cautionText = cautionText;
+        copy.reasonSource = reasonSource;
+        return copy;
+    }
+
     public int getItemRank() {
         return id.getItemRank();
     }

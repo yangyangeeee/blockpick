@@ -9,6 +9,14 @@
 - Swagger UI: 서버 실행 후 `http://localhost:8080/swagger-ui.html` (OpenAPI JSON은 `/v3/api-docs`)
   - 요청·응답 형태는 Swagger가 코드에서 자동 생성하고, 이 문서는 규칙과 설계 의도를 함께 기록
 
+### 로그인과 CSRF
+
+- 로그인 상태는 **세션 + HttpOnly 쿠키**(`JSESSIONID`, SameSite=Lax, 7일)로 유지한다. JS는 세션 쿠키를 읽을 수 없다
+- 세션 쿠키를 쓰므로 CSRF(다른 사이트가 내 쿠키로 요청을 보내는 공격)를 막는다. 서버가 모든 응답에 `XSRF-TOKEN` 쿠키를 내려 주고, **GET이 아닌 요청은 그 값을 `X-XSRF-TOKEN` 헤더에 넣어 보내야 한다.** 없거나 틀리면 403
+  - 프론트는 `api/client.ts`가 자동으로 붙이고, Swagger UI도 자동으로 붙인다 (`springdoc.swagger-ui.csrf.enabled`)
+- `/api/me/**`는 로그인해야 쓸 수 있다. 그 밖의 API는 로그인 없이 쓸 수 있고, 로그인했으면 추천이 내 기록으로 저장된다
+- 세션은 서버 메모리에 있어서 서버를 다시 켜면 로그아웃된다. 서버를 여러 대로 늘리면 세션 저장소(DB·Redis)로 옮긴다
+
 ### 에러 응답
 
 모든 에러는 같은 형식으로 응답한다.
@@ -20,7 +28,11 @@
 | 상태 코드 | 의미 |
 |---|---|
 | 400 Bad Request | 파라미터 형식이 올바르지 않음 (예: 없는 enum 값) |
+| 401 Unauthorized | 로그인이 필요하거나 이메일·비밀번호가 틀림 |
+| 403 Forbidden | CSRF 토큰이 없거나 틀림 (`요청을 확인할 수 없어요. 새로고침한 뒤 다시 시도해 주세요`) |
 | 404 Not Found | 요청한 리소스가 없음 |
+| 409 Conflict | 이미 있는 값과 겹침 (가입한 이메일) |
+| 410 Gone | 만료됐거나 이미 쓴 링크 (비밀번호 재설정) |
 | 503 Service Unavailable | 지금 처리할 수 없음 (AI 설명 생성 실패, 순위 계산 전 등) |
 
 ---
@@ -38,6 +50,24 @@
 | POST | `/api/recommendations` | 조건으로 추천 생성 (상위 3곳 저장 + AI 설명 생성) |
 | GET | `/api/recommendations/{id}` | 추천 결과 조회 |
 | POST | `/api/recommendations/{id}/reasons` | 비어 있는 AI 설명 다시 만들기 |
+| GET | `/api/auth/session` | 현재 로그인 상태 |
+| GET | `/api/auth/email-availability` | 이메일 중복 확인 |
+| POST | `/api/auth/signup` | 회원가입 (가입 후 바로 로그인) |
+| POST | `/api/auth/login` | 로그인 |
+| POST | `/api/auth/logout` | 로그아웃 |
+| POST | `/api/auth/password-reset` | 비밀번호 재설정 링크 요청 |
+| GET | `/api/auth/password-reset/{token}` | 재설정 링크 확인 |
+| POST | `/api/auth/password-reset/{token}` | 새 비밀번호 설정 |
+| GET·PUT | `/api/me/profile` | 프로필 조회·수정 🔒 |
+| PUT | `/api/me/password` | 비밀번호 변경 🔒 |
+| GET·PUT | `/api/me/settings` | 알림·개인정보 설정 🔒 |
+| DELETE | `/api/me` | 회원 탈퇴 🔒 |
+| GET | `/api/me/saved-alleys` | 저장한 골목 목록 🔒 |
+| PUT·DELETE | `/api/me/saved-alleys/{alleyCode}` | 골목 저장·저장 취소 🔒 |
+| GET·DELETE | `/api/me/recommendations` | 내 추천 기록 조회·전체 삭제 🔒 |
+| POST | `/api/me/recommendations/claim` | 로그인 전 추천 가져오기 🔒 |
+
+🔒 로그인 필요 (없으면 401)
 
 ---
 
@@ -314,7 +344,10 @@
 ## POST /api/recommendations
 
 설문 조건으로 골목 점수를 계산해 상위 3곳을 저장하고 추천 ID를 반환한다.
-같은 조건·같은 데이터 분기·같은 점수 버전으로 이미 만든 추천이 있으면 다시 계산하지 않고 그 ID를 돌려준다 (`condition_hash` = SHA-256(점수 버전 + 정렬한 조건 JSON)).
+같은 조건·같은 데이터 분기·같은 점수 버전(`condition_hash` = SHA-256(점수 버전 + 정렬한 조건 JSON))이면 다시 계산하지 않는다.
+
+- **로그인했으면** 내 기록으로 저장한다. 내가 같은 조건으로 받은 기록이 있으면 그 ID를 돌려주고 시각만 갱신해 기록 맨 위로 올린다. 없으면 다른 사람이 같은 조건으로 받은 결과(점수·AI 설명)를 내 기록으로 **복사**한다
+- **로그인하지 않았으면** 비로그인 추천끼리 같은 조건이면 같은 ID를 돌려준다. 프론트는 받은 ID를 브라우저에 기억했다가 로그인하면 `POST /api/me/recommendations/claim`으로 옮긴다
 
 저장한 뒤 같은 요청 안에서 AI 설명(추천 이유·주의할 점)을 만든다. 그래서 처음 보는 조건은 응답까지 약 10초 걸린다 (점수 계산 1~2초 + Claude 호출). 설명 생성에 실패해도 추천은 정상으로 저장되고 201을 응답하며, 설명은 `null`로 남는다 (아래 "AI 설명" 참고).
 같은 조건이 동시에 들어오면(연속 클릭 등) 앞 요청이 저장을 끝낼 때까지 기다렸다가 같은 ID를 돌려준다.
@@ -424,7 +457,7 @@
 
 | 상태 코드 | 조건 | 응답 |
 |---|---|---|
-| 404 | 없는 `id` 또는 숫자가 아닌 `id` | `{ "message": "추천 결과를 찾을 수 없어요" }` |
+| 404 | 없는 `id`, 숫자가 아닌 `id`, 또는 다른 회원의 기록 (있는지도 알리지 않음) | `{ "message": "추천 결과를 찾을 수 없어요" }` |
 
 ---
 
@@ -486,3 +519,131 @@ AI 설명이 비어 있는 추천(생성 실패, LLM 키 없음 등)의 설명�
    - 임대료가 상권 단위 추정이라 후보에서 빼지 않고 감점만 한다
 5. **후보와 순위**: `area.districtCode`가 같은 골목만 후보. 점수 높은 순, 같으면 골목 코드 순으로 3곳.
 6. **점수 버전**: 현재 `v4` (`RecommendationService.SCORING_VERSION`). 계산 방식을 바꾸면 버전을 올려서 예전 방식의 결과가 재사용되지 않게 한다.
+
+---
+
+## 인증 API (`/api/auth`)
+
+### GET /api/auth/session
+
+앱을 열 때 로그인 상태를 되살리는 용도. 로그인하지 않았어도 200이고 `user`가 `null`이다 (브라우저 콘솔에 401이 찍히지 않게).
+
+```json
+{ "user": { "id": "1", "email": "user@example.com", "nickname": "골목탐험가" } }
+```
+
+### GET /api/auth/email-availability?email=
+
+`{ "available": true }`. 이메일은 앞뒤 공백을 빼고 소문자로 비교한다.
+
+### POST /api/auth/signup → 201
+
+```json
+{
+  "email": "user@example.com",
+  "password": "password123",
+  "nickname": "골목탐험가",
+  "agreements": { "service": true, "privacy": true, "age": true, "location": false, "marketing": true }
+}
+```
+
+| 필드 | 규칙 |
+|---|---|
+| `email` | 이메일 형식, 최대 255자. 소문자로 저장 |
+| `password` | 8~64자. BCrypt로 해시해 저장 |
+| `nickname` | 2~10자 |
+| `agreements` | `service`·`privacy`·`age`는 필수(모두 true). `location`·`marketing`은 설정의 초기값이 됨 |
+
+응답은 로그인한 회원(`{ id, email, nickname }`). 가입과 동시에 세션 쿠키가 발급된다.
+에러: 400(형식 오류·필수 약관 미동의), 409(`이미 가입한 이메일이에요`)
+
+### POST /api/auth/login
+
+`{ "email", "password" }` → 200 회원 정보 + 세션 쿠키. 틀리면 401 `이메일 또는 비밀번호가 맞지 않아요` (이메일이 없는지 비밀번호가 틀렸는지 구분하지 않음).
+로그인할 때 세션 ID를 새로 바꿔서 세션 고정 공격을 막는다.
+
+### POST /api/auth/logout → 204
+
+세션을 끝낸다. 로그인하지 않았어도 204.
+
+### 비밀번호 재설정
+
+| 단계 | API | 응답 |
+|---|---|---|
+| 1. 링크 요청 | `POST /api/auth/password-reset` `{ "email" }` | 항상 202 (가입 여부를 알려 주지 않음) |
+| 2. 링크 확인 | `GET /api/auth/password-reset/{token}` | 200 `{ "email" }` / 410 |
+| 3. 새 비밀번호 | `POST /api/auth/password-reset/{token}` `{ "password" }` | 204 / 410 |
+
+- 링크: `{blockpick.frontend-url}/reset-password?token=…`. **지금은 메일 대신 서버 로그에 출력한다** (`[비밀번호 재설정] 이메일 → 링크`). `ResetLinkSender` 구현만 바꾸면 메일로 보낼 수 있다
+- 토큰은 32바이트 난수. DB(`password_reset_token`)에는 SHA-256 해시만 저장해서 DB가 유출돼도 링크를 만들 수 없다
+- 30분 동안 한 번만 쓸 수 있다. 새로 요청하면 예전 링크는 무효
+
+---
+
+## 마이 API (`/api/me`) 🔒
+
+| API | 요청 | 응답 |
+|---|---|---|
+| `GET /api/me/profile` | | `{ stage, category, recommendationCount, inquiryCount }` |
+| `PUT /api/me/profile` | `{ nickname, category, stage }` | 바뀐 회원 정보 `{ id, email, nickname }` |
+| `PUT /api/me/password` | `{ currentPassword, newPassword }` | 204. 현재 비밀번호가 틀리면 400 `현재 비밀번호가 맞지 않아요` |
+| `GET /api/me/settings` | | `{ marketing, location }` |
+| `PUT /api/me/settings` | `{ marketing, location }` | 같은 값 |
+| `DELETE /api/me` | | 204. 세션도 끝냄 |
+
+- `stage`: `IDEA` `PREPARING`(가입 시 기본) `OPERATING`
+- `category`: 업종 6개 값 또는 `null`
+- `inquiryCount`: 공간 문의(7단계) 전까지 0
+- 탈퇴하면 저장한 골목·재설정 토큰은 함께 지우고, 추천 기록은 `user_id`를 비워 익명으로 남긴다 (같은 조건 재사용에 계속 쓰임)
+- 세션은 살아 있는데 회원이 지워졌으면(다른 기기에서 탈퇴 등) 401 `로그인 정보가 만료됐어요. 다시 로그인해 주세요`
+
+---
+
+## 저장한 골목 API (`/api/me/saved-alleys`) 🔒
+
+### GET /api/me/saved-alleys
+
+최근 저장 순.
+
+```json
+[
+  {
+    "alleyId": "3110548",
+    "name": "성산1동 · 마포구청역 4번",
+    "address": "마포구 성산1동",
+    "score": 77,
+    "scoreBasis": "TREND",
+    "photoUrl": null,
+    "savedAt": "2026-12-02T19:20:11",
+    "scoreChange": 4
+  }
+]
+```
+
+| 필드 | 설명 |
+|---|---|
+| `score` | 저장할 때 보던 점수 |
+| `scoreBasis` | `CONDITIONS`(추천 결과에서 저장, 내 조건 점수) 또는 `TREND`(골목 상세에서 저장, 분기 순위 점수) |
+| `photoUrl` | 목록용 작은 사진 |
+| `scoreChange` | 전 업종 분기 순위 점수의 직전 분기 대비 변화. 계산할 수 없으면 0. 화면은 `score + scoreChange`로 지금 점수를 보여 줌 |
+
+### PUT /api/me/saved-alleys/{alleyCode}
+
+`{ "score": 87, "scoreBasis": "CONDITIONS" }` → 200 저장한 골목 하나. 이미 저장했으면 점수만 갱신해서 여러 번 보내도 결과가 같다. 없는 골목이면 404.
+
+### DELETE /api/me/saved-alleys/{alleyCode} → 204
+
+저장하지 않은 골목이어도 204.
+
+---
+
+## 추천 기록 API (`/api/me/recommendations`) 🔒
+
+| API | 설명 |
+|---|---|
+| `GET /api/me/recommendations?limit=50` | 최근 순 추천 결과 배열 (`GET /api/recommendations/{id}`와 같은 형태). `limit` 1~50 |
+| `DELETE /api/me/recommendations` | 내 기록 전체 삭제 → 204 |
+| `POST /api/me/recommendations/claim` | `{ "ids": ["9", "12"] }` → `{ "claimedCount": 2 }` |
+
+`claim`: 비로그인 추천만 내 기록으로 복사한다. 같은 조건 기록이 이미 있으면 시각만 갱신한다. 회원 기록이거나 없는 ID는 건너뛴다. 최대 50개.
+

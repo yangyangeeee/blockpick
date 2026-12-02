@@ -51,20 +51,39 @@ public class Recommendation {
     @Column(nullable = false, length = 5)
     private String baseQuarter;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "recommendation", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id.itemRank")
     private List<RecommendationItem> items = new ArrayList<>();
 
-    public static Recommendation create(String conditions, String conditionHash, String baseQuarter) {
+    public static Recommendation create(String conditions, String conditionHash, String baseQuarter, Long userId) {
         Recommendation recommendation = new Recommendation();
+        recommendation.userId = userId;
         recommendation.conditions = conditions;
         recommendation.conditionHash = conditionHash;
         recommendation.baseQuarter = baseQuarter;
         recommendation.createdAt = LocalDateTime.now();
         return recommendation;
+    }
+
+    public Recommendation copyFor(Long ownerId) {
+        Recommendation copy = create(conditions, conditionHash, baseQuarter, ownerId);
+        items.forEach(item -> copy.items.add(item.copyFor(copy)));
+        return copy;
+    }
+
+    public boolean isVisibleTo(Long viewerId) {
+        return userId == null || userId.equals(viewerId);
+    }
+
+    public boolean isGuest() {
+        return userId == null;
+    }
+
+    public void touch() {
+        this.createdAt = LocalDateTime.now();
     }
 
     public void addItem(Alley alley, BigDecimal score, String scoreDetail) {

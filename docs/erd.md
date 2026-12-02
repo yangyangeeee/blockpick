@@ -1,11 +1,11 @@
-# BlockPick ERD v1.5
+# BlockPick ERD v1.6
 
 > 기준 파일: `db/sql/01_schema.sql` · 기준일: 2026-12-02 · 원본: 서울시 상권분석서비스 6종 + 서울시 역사마스터 정보 + 한국부동산원 R-ONE
 > 이 문서와 SQL이 다르면 SQL이 맞음. 스키마를 바꾸면 이 문서도 같이 고칠 것.
 
 ## 핵심 요약
 
-- 테이블 17개. 중심은 `alley`(골목상권 1,090곳)이고, 분기 데이터와 추천·저장이 모두 골목 코드로 연결됨
+- 테이블 18개. 중심은 `alley`(골목상권 1,090곳)이고, 분기 데이터와 추천·저장이 모두 골목 코드로 연결됨
 - 공공데이터 11개(서울시 상권분석 6개 + 역사마스터 2개 + R-ONE 3개), 외부 API 수집 1개(TourAPI 사진), 서비스 데이터 5개
 - 분기는 모두 `CHAR(5)`, 예: `20262` = 2026년 2분기
 - R-ONE 상권은 행정동(`dong_code`)으로만 이어지는 **논리 관계**라 외래키가 없음
@@ -26,8 +26,8 @@
 | rone_region | 69 | CSV (서울 상권 68곳 + 서울 전체) | ✅ 적재 |
 | rone_region_dong | 121 | CSV (수동 매핑) | ✅ 적재 |
 | district_rent_stat | 69 | R-ONE API (서버 시작 시 비어 있으면 수집, 매월 1일 갱신) | ✅ 적재 |
-| users · saved_alley | 0 | 회원가입·저장 API | ⬜ 6단계 |
-| recommendation · recommendation_item | 0 | 추천 API | ⬜ 3~4단계 |
+| users · saved_alley · password_reset_token | 0 | 회원가입·저장·재설정 API | ✅ 6단계 |
+| recommendation · recommendation_item | 추천할 때마다 | 추천 API (로그인하면 user_id 채움) | ✅ |
 | alley_photo | 0 (거리 사진 규칙으로 다시 수집) | TourAPI 배치 (서버 시작 시 빈 골목만, 매일 05:00. 하루 1,000건 한도) | 🔄 수집 중 |
 | alley_trend | 13,062 | 분기 배치로 순위 계산 (서버 시작 시 비어 있으면, 매월 1일 04:30) | ✅ 적재 |
 
@@ -177,8 +177,8 @@ erDiagram
     rone_region ||--o{ rone_region_dong : "포함 행정동"
     rone_region ||--o{ district_rent_stat : "분기별 시세"
     alley }o..o{ rone_region_dong : "dong_code로 논리 연결"
-    category |o--o{ users : "관심 업종"
     users ||--o{ saved_alley : "저장"
+    users ||--o{ password_reset_token : "재설정 링크"
     alley ||--o{ saved_alley : "저장됨"
     users |o--o{ recommendation : "내 추천"
     recommendation ||--|{ recommendation_item : "상위 3곳"
@@ -201,8 +201,8 @@ erDiagram
 | rone_region | rone_region_dong | 1 : N | rone_region_code | 제한 |
 | rone_region | district_rent_stat | 1 : N | rone_region_code | 제한 |
 | alley | rone_region_dong | N : M (논리) | dong_code | 외래키 없음 |
-| category | users | 1 : N (선택) | preferred_category_code | 제한 |
 | users | saved_alley | 1 : N | user_id | 함께 삭제 |
+| users | password_reset_token | 1 : N | user_id | 함께 삭제 |
 | alley | saved_alley | 1 : N | alley_code | 제한 |
 | users | recommendation | 1 : N (선택) | user_id | NULL로 변경 |
 | recommendation | recommendation_item | 1 : 1~3 | recommendation_id | 함께 삭제 |
@@ -408,7 +408,11 @@ erDiagram
 | email | varchar(255) | N | UK |  |
 | password_hash | varchar(255) | N |  |  |
 | nickname | varchar(30) | Y |  |  |
-| preferred_category_code | varchar(10) | Y | FK | 마이 > 프로필의 관심 업종 |
+| preferred_category_code | varchar(10) | Y |  | 마이 > 프로필의 관심 업종 (CAFE·FOOD 등 앱 업종) |
+| startup_stage | varchar(20) | N |  | IDEA·PREPARING·OPERATING |
+| marketing_agreed | tinyint(1) | N |  | 이벤트·혜택 알림 동의 |
+| location_agreed | tinyint(1) | N |  | 위치 정보 이용 동의 |
+| terms_agreed_at | datetime | N |  | 필수 약관 동의 시각 |
 | created_at | datetime | N |  |  |
 | updated_at | datetime | N |  |  |
 
@@ -418,6 +422,18 @@ erDiagram
 |---|---|---|---|---|
 | user_id | bigint(20) | N | PK,FK |  |
 | alley_code | char(7) | N | PK,FK |  |
+| score | tinyint(4) | Y |  | 저장할 때 보던 점수 |
+| score_basis | varchar(10) | N |  | CONDITIONS·TREND |
+| created_at | datetime | N |  |  |
+
+#### `password_reset_token`
+
+| 컬럼 | 타입 | NULL | 키 | 설명 |
+|---|---|---|---|---|
+| token_hash | char(64) | N | PK | 링크 토큰의 SHA-256 (원문은 저장하지 않음) |
+| user_id | bigint(20) | N | FK |  |
+| expires_at | datetime | N |  | 발급 후 30분 |
+| used_at | datetime | Y |  | 사용하면 기록 |
 | created_at | datetime | N |  |  |
 
 #### `recommendation`
@@ -480,6 +496,7 @@ erDiagram
 | 버전 | 날짜 | 내용 |
 |---|---|---|
 | v1 | 2026-12-02 | 최초 작성 (테이블 12개) |
+| v1.6 | 2026-12-02 | `users`: 관심 업종을 앱 업종으로 바꾸고 category FK 제거, `startup_stage`·`marketing_agreed`·`location_agreed`·`terms_agreed_at` 추가 / `saved_alley`: `score`·`score_basis` 추가 / `password_reset_token` 추가 |
 | v1.5 | 2026-12-02 | `alley_photo` 추가 (TourAPI 골목 사진) |
 | v1.4 | 2026-12-02 | `alley_trend`에 `category_code`(PK)·`score_detail` 추가 |
 | v1.3 | 2026-12-02 | `subway_station`, `alley_transit` 추가 (역사마스터, 가장 가까운 역·거리) |

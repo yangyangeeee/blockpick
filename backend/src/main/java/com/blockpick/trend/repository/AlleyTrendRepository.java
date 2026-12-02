@@ -1,5 +1,6 @@
 package com.blockpick.trend.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +18,9 @@ public interface AlleyTrendRepository extends JpaRepository<AlleyTrend, AlleyTre
     Optional<String> findLatestQuarter();
 
     boolean existsByIdQuarter(String quarter);
+
+    List<AlleyTrend> findByIdQuarterAndIdCategoryCodeAndIdAlleyCodeIn(String quarter, String categoryCode,
+            Collection<String> alleyCodes);
 
     @Query("""
             select t from AlleyTrend t join fetch t.alley a

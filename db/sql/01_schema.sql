@@ -1,4 +1,4 @@
--- BlockPick 스키마 v1.5 (docs/erd.md 기준)
+-- BlockPick 스키마 v1.6 (docs/erd.md 기준)
 -- v1 → v1.1 변경
 --   1) rone_region 추가: R-ONE 상권 코드표. 서울 전체(500002)도 한 줄로 넣어 "서울 평균" 대체값을 같은 방식으로 조회
 --   2) rone_region_dong: region_name 제거(rone_region으로 정규화), rone_region FK 추가
@@ -14,6 +14,10 @@
 --   9) alley_trend: 업종별 순위(category_code)와 점수 근거(score_detail) 추가
 -- v1.4 → v1.5 변경
 --  10) alley_photo 추가: 한국관광공사 TourAPI로 골목 근처 사진을 찾아 저장
+-- v1.5 → v1.6 변경
+--  11) users: 관심 업종을 앱 업종(CAFE 등)으로 바꾸고 category FK 제거, 창업 단계·알림·위치 동의·약관 동의 시각 추가
+--  12) saved_alley: 저장할 때 보던 점수와 점수 기준 추가
+--  13) password_reset_token 추가: 비밀번호 재설정 링크 토큰(해시로 저장)
 SET NAMES utf8mb4;
 
 -- =========================================================
@@ -187,22 +191,39 @@ CREATE TABLE users (
     email                   VARCHAR(255) NOT NULL,
     password_hash           VARCHAR(255) NOT NULL,
     nickname                VARCHAR(30)  NULL,
-    preferred_category_code VARCHAR(10)  NULL COMMENT '마이 > 프로필의 관심 업종',
+    preferred_category_code VARCHAR(10)  NULL     COMMENT '마이 > 프로필의 관심 업종 (CAFE·FOOD 등 앱 업종)',
+    startup_stage           VARCHAR(20)  NOT NULL DEFAULT 'PREPARING' COMMENT 'IDEA·PREPARING·OPERATING',
+    marketing_agreed        BOOLEAN      NOT NULL DEFAULT FALSE COMMENT '이벤트·혜택 알림 동의',
+    location_agreed         BOOLEAN      NOT NULL DEFAULT FALSE COMMENT '위치 정보 이용 동의',
+    terms_agreed_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '필수 약관(서비스·개인정보·만 14세) 동의 시각',
     created_at              DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at              DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_users_email (email),
-    CONSTRAINT fk_users_category FOREIGN KEY (preferred_category_code) REFERENCES category (code)
+    UNIQUE KEY uk_users_email (email)
 );
 
 CREATE TABLE saved_alley (
-    user_id    BIGINT   NOT NULL,
-    alley_code CHAR(7)  NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    user_id     BIGINT      NOT NULL,
+    alley_code  CHAR(7)     NOT NULL,
+    score       TINYINT     NULL     COMMENT '저장할 때 보던 점수',
+    score_basis VARCHAR(10) NOT NULL DEFAULT 'TREND' COMMENT 'CONDITIONS(추천 조건 점수)·TREND(분기 순위 점수)',
+    created_at  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, alley_code),
     INDEX idx_saved_alley (alley_code),
     CONSTRAINT fk_saved_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_saved_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
+);
+
+-- 비밀번호 재설정 링크. 원문 토큰은 메일(개발 중엔 서버 로그)로만 보내고 DB에는 해시만 저장함
+CREATE TABLE password_reset_token (
+    token_hash CHAR(64) NOT NULL COMMENT '링크 토큰의 SHA-256',
+    user_id    BIGINT   NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used_at    DATETIME NULL     COMMENT '사용하면 기록해 다시 못 쓰게 함',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (token_hash),
+    INDEX idx_reset_user (user_id),
+    CONSTRAINT fk_reset_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
 CREATE TABLE recommendation (
