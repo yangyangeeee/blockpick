@@ -30,6 +30,8 @@
 |---|---|---|
 | GET | `/api/health` | 서버 상태 확인 |
 | GET | `/api/alleys/{code}` | 골목 상세 (기본 정보, 요일·시간대 유동인구, 업종 경쟁 점포 수) |
+| POST | `/api/recommendations` | 조건으로 추천 생성 (상위 3곳 저장) |
+| GET | `/api/recommendations/{id}` | 추천 결과 조회 |
 
 ---
 
@@ -126,3 +128,136 @@
 |---|---|---|
 | 400 | `category`가 위 6개 값이 아님 | `{ "message": "요청 값이 올바르지 않아요" }` |
 | 404 | 없는 `code` | `{ "message": "골목을 찾을 수 없어요" }` |
+
+---
+
+## POST /api/recommendations
+
+설문 조건으로 골목 점수를 계산해 상위 3곳을 저장하고 추천 ID를 반환한다.
+같은 조건·같은 데이터 분기로 이미 만든 추천이 있으면 다시 계산하지 않고 그 ID를 돌려준다 (`condition_hash`).
+
+### 요청 본문
+
+프론트 `SurveyAnswers`와 같은 형태. 알 수 없는 필드(예: `area.keywords`)는 무시한다.
+
+```json
+{
+  "category": "CAFE",
+  "budget": "FROM_10M_TO_30M",
+  "area": {
+    "id": "11440",
+    "kind": "DISTRICT",
+    "name": "마포구",
+    "districtCode": "11440",
+    "districtName": "마포구",
+    "alleyCount": 32
+  },
+  "operationType": "PERMANENT",
+  "priorities": ["FOOT_TRAFFIC", "COMPETITION"]
+}
+```
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| `category` | string | O | `CAFE` `FOOD` `FASHION` `BEAUTY` `CRAFT` `ETC` |
+| `budget` | string | O | `UNDER_10M` `FROM_10M_TO_30M` `FROM_30M_TO_50M` `OVER_50M` `UNDECIDED`. 임대료 데이터 연결 전까지 점수에 반영하지 않음 |
+| `area` | object | O | 지역. 지금은 `districtCode`(자치구 5자리)로만 후보를 거름 |
+| `operationType` | string | O | `POPUP` `TEMPORARY` `PERMANENT` |
+| `priorities` | string[] | O | 최대 2개. `FOOT_TRAFFIC` `RENT` `COMPETITION` `VIBE` `ACCESSIBILITY` |
+
+### 응답 201
+
+```json
+{ "id": "1" }
+```
+
+### 에러
+
+| 상태 코드 | 조건 | 응답 |
+|---|---|---|
+| 400 | 필수 값이 없음, enum 값이 틀림, `priorities` 3개 이상, `districtCode` 형식 오류 | `{ "message": "요청 값이 올바르지 않아요" }` |
+
+---
+
+## GET /api/recommendations/{id}
+
+저장된 추천 결과를 조회한다. 점수는 다시 계산하지 않고 저장된 근거(`score_detail`)로 응답을 만든다.
+
+### 요청
+
+| 위치 | 이름 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| path | `id` | string | O | 추천 ID (숫자) |
+
+### 응답 200
+
+```json
+{
+  "id": "1",
+  "createdAt": "2026-12-02T15:15:04",
+  "basePeriod": "2026 Q2",
+  "conditions": { "category": "CAFE", "budget": "FROM_10M_TO_30M", "area": { "...": "..." }, "operationType": "PERMANENT", "priorities": ["FOOT_TRAFFIC", "COMPETITION"] },
+  "alleys": [
+    {
+      "alleyId": "3110548",
+      "rank": 1,
+      "name": "성산1동 · 마포구청역 4번",
+      "address": "마포구 성산1동",
+      "score": 75,
+      "summary": "문 닫는 가게가 적은 편이에요",
+      "reason": null,
+      "highlights": [
+        "폐업률이 낮은 편 (서울 상위 19%)",
+        "유동인구 서울 상위 22%",
+        "유동인구 1년 새 6% 증가"
+      ],
+      "metrics": { "weekendFootTraffic": 13892, "competitorCount": 10, "monthlyRent": null },
+      "photoUrl": null
+    }
+  ]
+}
+```
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `id` | string | 추천 ID |
+| `createdAt` | string | 생성 시각 (ISO-8601, 서울 시간) |
+| `basePeriod` | string | 점수를 계산한 데이터 분기 |
+| `conditions` | object | 요청한 조건 (`priorities`는 정렬된 순서) |
+| `alleys` | array | 점수 높은 순 최대 3곳. 고른 구에 골목이 3곳보다 적으면 그만큼만 |
+| `alleys[].score` | number | 적합도 0~100 (정수 반올림. DB에는 소수 둘째 자리까지 저장) |
+| `alleys[].summary` | string | 가장 강한 지표 한 줄. 강한 지표가 없으면 `지표가 고르게 서울 평균 수준이에요` |
+| `alleys[].reason` | string \| null | LLM 추천 이유. 4단계 전까지 `null` (프론트는 데이터 요약 화면으로 표시) |
+| `alleys[].highlights` | string[] | 백분위 70 이상 지표의 근거 문장, 높은 순 최대 3개 |
+| `alleys[].metrics.weekendFootTraffic` | number | 주말 하루 평균 유동인구 |
+| `alleys[].metrics.competitorCount` | number | 같은 업종 점포 수 (`ETC`는 전체 점포 수) |
+| `alleys[].metrics.monthlyRent` | number \| null | 월 임대료. R-ONE 연결 전까지 `null` |
+
+### 에러
+
+| 상태 코드 | 조건 | 응답 |
+|---|---|---|
+| 404 | 없는 `id` 또는 숫자가 아닌 `id` | `{ "message": "추천 결과를 찾을 수 없어요" }` |
+
+### 점수 계산 규칙
+
+점수는 서버가 계산하고 LLM은 관여하지 않는다. 기준 분기는 유동인구 데이터의 최신 분기.
+
+1. **지표 원값** (서울 전체 골목 1,090곳 각각)
+
+   | 지표 | 계산 | 좋은 방향 | 기본 가중치 |
+   |---|---|---|---|
+   | 유동인구 | 분기 총 유동인구 ÷ 분기 일수 (팝업은 주말 하루 평균) | 클수록 | 30 |
+   | 경쟁도 | 같은 업종 점포 수 ÷ 하루 평균 유동인구(1만 명 단위) | 작을수록 | 25 |
+   | 안정성 | 최근 4분기 같은 업종 폐업 수 합 ÷ 점포 수 합 | 작을수록 | 25 |
+   | 성장성 | 총 유동인구 ÷ 1년 전 같은 분기 총 유동인구 − 1 | 클수록 | 20 |
+
+   `ETC`는 대응 업종이 없어 전체 업종 점포로 경쟁도·안정성을 계산한다.
+
+2. **백분위**: 지표마다 서울 전체에서 몇 등인지 0~100으로 바꾼다. 같은 값은 평균 순위. 원값을 계산할 수 없으면(점포 0곳이라 폐업률 없음, 1년 전 데이터 없음 등) 50으로 둔다.
+3. **가중치 조정**
+   - 고른 중요 요소는 2배 (`FOOT_TRAFFIC` → 유동인구, `COMPETITION` → 경쟁도)
+   - `RENT` `VIBE` `ACCESSIBILITY`는 데이터가 없어 점수에 영향이 없고 `score_detail.excludedPriorities`에 기록
+   - 운영 형태: `POPUP`은 안정성 ×0.5, `PERMANENT`는 안정성 ×1.5
+4. **점수** = Σ(백분위 × 가중치) ÷ Σ가중치
+5. **후보와 순위**: `area.districtCode`가 같은 골목만 후보. 점수 높은 순, 같으면 골목 코드 순으로 3곳.

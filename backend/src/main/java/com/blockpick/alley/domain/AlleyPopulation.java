@@ -149,6 +149,16 @@ public class AlleyPopulation {
         return Math.round((float) countOn(day) / days);
     }
 
+    public double dailyAverage() {
+        return (double) total / Quarter.parse(getQuarter()).totalDays();
+    }
+
+    public int weekendDailyAverage() {
+        Quarter quarter = Quarter.parse(getQuarter());
+        int weekendDays = quarter.countDays(DayOfWeek.SATURDAY) + quarter.countDays(DayOfWeek.SUNDAY);
+        return Math.round((float) (sat + sun) / weekendDays);
+    }
+
     public TimeSlot peakTimeSlot() {
         return Arrays.stream(TimeSlot.values())
                 .max(Comparator.comparingDouble(slot -> slot.hourlyAverageIn(this)))

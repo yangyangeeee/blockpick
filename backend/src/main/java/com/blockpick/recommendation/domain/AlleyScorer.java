@@ -1,0 +1,51 @@
+package com.blockpick.recommendation.domain;
+
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+public final class AlleyScorer {
+
+    static final double NEUTRAL_PERCENTILE = 50.0;
+
+    private AlleyScorer() {
+    }
+
+    public static List<ScoredAlley> rank(List<AlleyIndicators> allAlleys, String districtCode,
+            ScoreWeights weights, int limit) {
+        Map<Indicator, Map<String, Double>> percentiles = percentilesByIndicator(allAlleys);
+        return allAlleys.stream()
+                .filter(alley -> alley.alley().getGuCode().equals(districtCode))
+                .map(alley -> score(alley, percentiles, weights))
+                .sorted(Comparator.comparingDouble(ScoredAlley::score).reversed()
+                        .thenComparing(scored -> scored.source().alleyCode()))
+                .limit(limit)
+                .toList();
+    }
+
+    private static Map<Indicator, Map<String, Double>> percentilesByIndicator(List<AlleyIndicators> allAlleys) {
+        Map<Indicator, Map<String, Double>> result = new EnumMap<>(Indicator.class);
+        for (Indicator indicator : Indicator.values()) {
+            Map<String, Double> values = allAlleys.stream()
+                    .filter(alley -> alley.values().containsKey(indicator))
+                    .collect(Collectors.toMap(AlleyIndicators::alleyCode, alley -> alley.values().get(indicator)));
+            result.put(indicator, PercentileRanker.rank(values, indicator.isHigherIsBetter()));
+        }
+        return result;
+    }
+
+    private static ScoredAlley score(AlleyIndicators alley, Map<Indicator, Map<String, Double>> percentiles,
+            ScoreWeights weights) {
+        Map<Indicator, IndicatorScore> breakdown = new EnumMap<>(Indicator.class);
+        double weightedSum = 0;
+        for (Indicator indicator : Indicator.values()) {
+            double percentile = percentiles.get(indicator).getOrDefault(alley.alleyCode(), NEUTRAL_PERCENTILE);
+            double weight = weights.of(indicator);
+            breakdown.put(indicator, new IndicatorScore(alley.values().get(indicator), percentile, weight));
+            weightedSum += percentile * weight;
+        }
+        return new ScoredAlley(alley, weightedSum / weights.total(), breakdown);
+    }
+}

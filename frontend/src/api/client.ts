@@ -21,11 +21,33 @@ export function isNetworkError(error: unknown): boolean {
   return error instanceof NetworkError || error instanceof TypeError;
 }
 
-export async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_BASE_PATH}${path}`);
+export async function getJson<T>(
+  path: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const response = await fetch(`${API_BASE_PATH}${path}`, { signal });
 
   if (!response.ok) {
     throw new ApiError(response.status, `GET ${path} failed`);
+  }
+
+  return response.json() as Promise<T>;
+}
+
+export async function postJson<T>(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
+  const response = await fetch(`${API_BASE_PATH}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, `POST ${path} failed`);
   }
 
   return response.json() as Promise<T>;

@@ -13,7 +13,6 @@ const MOCK_HOME_DELAY_MS = 700;
 const MOCK_DETAIL_DELAY_MS = 400;
 
 const NOT_FOUND_STATUS = 404;
-// 목록 API가 실제로 바뀌기 전까지 목 목록에서 들어오는 ID
 const MOCK_ALLEY_ID_PREFIX = "mock-";
 
 async function getMockAlleyDetail(

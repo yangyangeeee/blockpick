@@ -12,7 +12,6 @@ import {
 } from "./alleyMock";
 import { readMockSession } from "./authMock";
 
-// 백엔드 추천 API 연결 후 삭제
 export const MOCK_RESPONSE_DELAY_MS = 4000;
 
 const STORAGE_KEY = "blockpick:mock-recommendations";

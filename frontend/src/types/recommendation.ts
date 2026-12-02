@@ -3,7 +3,7 @@ import type { SurveyAnswers } from "./survey";
 export interface AlleyMetrics {
   weekendFootTraffic: number;
   competitorCount: number;
-  monthlyRent: number;
+  monthlyRent: number | null;
 }
 
 export interface AlleyRecommendation {
@@ -27,6 +27,7 @@ export interface ConditionSuggestion {
 export interface Recommendation {
   id: string;
   createdAt: string;
+  basePeriod?: string;
   conditions: SurveyAnswers;
   alleys: AlleyRecommendation[];
   suggestions?: ConditionSuggestion[];

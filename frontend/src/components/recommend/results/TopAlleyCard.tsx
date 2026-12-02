@@ -36,13 +36,13 @@ function TopAlleyCard({
     });
   };
 
+  const { weekendFootTraffic, competitorCount, monthlyRent } = alley.metrics;
   const metrics = [
-    {
-      label: "주말 유동인구",
-      value: formatCount(alley.metrics.weekendFootTraffic),
-    },
-    { label: competitorLabel, value: `${alley.metrics.competitorCount}곳` },
-    { label: "월 임대료", value: formatManWon(alley.metrics.monthlyRent) },
+    { label: "주말 유동인구", value: formatCount(weekendFootTraffic) },
+    { label: competitorLabel, value: `${competitorCount}곳` },
+    ...(monthlyRent !== null
+      ? [{ label: "월 임대료", value: formatManWon(monthlyRent) }]
+      : []),
   ];
 
   return (

@@ -31,6 +31,16 @@ class QuarterTest {
     }
 
     @Test
+    @DisplayName("분기 빼기는 연도를 넘어감, 1년 전 같은 분기")
+    void minusQuarters() {
+        Quarter quarter = Quarter.parse("20262");
+
+        assertThat(quarter.minusQuarters(2).code()).isEqualTo("20254");
+        assertThat(quarter.sameQuarterLastYear().code()).isEqualTo("20252");
+        assertThat(quarter.totalDays()).isEqualTo(91);
+    }
+
+    @Test
     @DisplayName("5자리가 아니면 예외")
     void invalidCode() {
         assertThatThrownBy(() -> Quarter.parse("2026"))

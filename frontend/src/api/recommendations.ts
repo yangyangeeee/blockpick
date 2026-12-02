@@ -3,21 +3,24 @@ import type {
   Recommendation,
 } from "../types/recommendation";
 import type { SurveyAnswers } from "../types/survey";
-import { ApiError, assertOnline } from "./client";
+import { ApiError, assertOnline, getJson, postJson } from "./client";
 import { readMockSession } from "./mock/authMock";
 import {
   claimMockGuestRecommendations,
   fillMockReasons,
   listMockRecommendations,
   loadMockRecommendation,
-  MOCK_RESPONSE_DELAY_MS,
-  saveMockRecommendation,
   waitWithAbort,
 } from "./mock/recommendationMock";
 
 const NOT_FOUND_STATUS = 404;
 const UNAUTHORIZED_STATUS = 401;
 const MOCK_LOAD_DELAY_MS = 400;
+const SERVER_ID_PATTERN = /^\d+$/;
+
+function isServerRecommendationId(id: string): boolean {
+  return SERVER_ID_PATTERN.test(id);
+}
 
 export async function createRecommendation(
   answers: SurveyAnswers,
@@ -27,13 +30,18 @@ export async function createRecommendation(
     throw new Error("지역을 고르지 않은 상태로는 추천을 요청할 수 없어요");
   }
   assertOnline();
-  await waitWithAbort(MOCK_RESPONSE_DELAY_MS, signal);
-  assertOnline();
-  const { id } = saveMockRecommendation(answers, answers.area);
-  return { id };
+  return postJson<CreateRecommendationResponse>(
+    "/recommendations",
+    answers,
+    signal,
+  );
 }
 
 export async function getRecommendation(id: string): Promise<Recommendation> {
+  if (isServerRecommendationId(id)) {
+    assertOnline();
+    return getJson<Recommendation>(`/recommendations/${id}`);
+  }
   await waitWithAbort(MOCK_LOAD_DELAY_MS);
   const recommendation = loadMockRecommendation(id);
   if (!recommendation) {
@@ -61,6 +69,9 @@ export async function claimGuestRecommendations(): Promise<number> {
 
 export async function regenerateReasons(id: string): Promise<Recommendation> {
   assertOnline();
+  if (isServerRecommendationId(id)) {
+    throw new ApiError(NOT_FOUND_STATUS, "Reason API not ready");
+  }
   const recommendation = fillMockReasons(id);
   if (!recommendation) {
     throw new ApiError(NOT_FOUND_STATUS, `Recommendation ${id} not found`);

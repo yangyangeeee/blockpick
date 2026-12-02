@@ -1,6 +1,5 @@
 import type { Area, RecommendedArea, SearchableArea } from "../types/area";
 
-// 백엔드 지역 API가 생기면 교체
 const SEOUL_DISTRICTS: [code: string, name: string, alleyCount: number][] = [
   ["11110", "종로구", 28],
   ["11140", "중구", 24],

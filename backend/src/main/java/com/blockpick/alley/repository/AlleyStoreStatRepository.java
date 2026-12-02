@@ -1,6 +1,7 @@
 package com.blockpick.alley.repository;
 
 import java.util.Collection;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -22,4 +23,23 @@ public interface AlleyStoreStatRepository extends JpaRepository<AlleyStoreStat, 
             """)
     long sumLatestStoreCount(@Param("alleyCode") String alleyCode,
             @Param("categoryCodes") Collection<String> categoryCodes);
+
+    @Query("""
+            select new com.blockpick.alley.repository.AlleyStoreSum(
+                s.id.alleyCode, sum(s.storeCount), sum(s.closeCount))
+            from AlleyStoreStat s
+            where s.id.quarter in :quarters and s.id.categoryCode in :categoryCodes
+            group by s.id.alleyCode
+            """)
+    List<AlleyStoreSum> sumByAlley(@Param("quarters") Collection<String> quarters,
+            @Param("categoryCodes") Collection<String> categoryCodes);
+
+    @Query("""
+            select new com.blockpick.alley.repository.AlleyStoreSum(
+                s.id.alleyCode, sum(s.storeCount), sum(s.closeCount))
+            from AlleyStoreStat s
+            where s.id.quarter in :quarters
+            group by s.id.alleyCode
+            """)
+    List<AlleyStoreSum> sumAllCategoriesByAlley(@Param("quarters") Collection<String> quarters);
 }

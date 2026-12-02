@@ -1,0 +1,56 @@
+package com.blockpick.recommendation.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.blockpick.global.exception.ErrorResponse;
+import com.blockpick.recommendation.dto.CreateRecommendationResponse;
+import com.blockpick.recommendation.dto.RecommendationRequest;
+import com.blockpick.recommendation.dto.RecommendationResponse;
+import com.blockpick.recommendation.service.RecommendationService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@Tag(name = "추천", description = "조건에 맞는 골목 추천")
+@RestController
+@RequestMapping("/api/recommendations")
+@RequiredArgsConstructor
+public class RecommendationController {
+
+    private final RecommendationService recommendationService;
+
+    @Operation(summary = "추천 생성", description = "조건으로 골목 점수를 계산해 상위 3곳을 저장하고 ID를 반환. 같은 조건이면 기존 결과 재사용")
+    @ApiResponse(responseCode = "201", description = "생성 (또는 기존 결과 재사용)")
+    @ApiResponse(responseCode = "400", description = "조건 값이 비었거나 올바르지 않음",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorResponse.class)))
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CreateRecommendationResponse create(@Valid @RequestBody RecommendationRequest request) {
+        return recommendationService.create(request);
+    }
+
+    @Operation(summary = "추천 조회", description = "저장된 추천 결과와 골목별 점수·근거")
+    @ApiResponse(responseCode = "200", description = "조회 성공")
+    @ApiResponse(responseCode = "404", description = "없는 추천 ID",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorResponse.class)))
+    @GetMapping("/{id}")
+    public RecommendationResponse get(@Parameter(description = "추천 ID", example = "1") @PathVariable String id) {
+        return recommendationService.get(id);
+    }
+}
