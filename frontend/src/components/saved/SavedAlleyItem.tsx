@@ -36,23 +36,25 @@ function SavedAlleyItem({ alley, scoreChange, onUnsave }: SavedAlleyItemProps) {
         <span className={styles.text}>
           <span className={styles.name}>{alley.name}</span>
           <span className={styles.meta}>{meta}</span>
-          <span className={styles.scoreRow}>
-            <span className={`font-display ${styles.score}`}>
-              {alley.score + scoreChange}
-              <span className="sr-only">점</span>
-            </span>
-            {change && (
-              <span
-                className={`font-display ${styles.change} ${scoreChange > 0 ? styles.up : ""}`}
-              >
-                <span aria-hidden="true">{change.text}</span>
-                <span className="sr-only">, {change.label}</span>
+          {alley.score !== null && (
+            <span className={styles.scoreRow}>
+              <span className={`font-display ${styles.score}`}>
+                {alley.score + scoreChange}
+                <span className="sr-only">점</span>
               </span>
-            )}
-            <span className={`${styles.basis} ${styles[basis]}`}>
-              {SCORE_BASIS_LABELS[basis]}
+              {change && (
+                <span
+                  className={`font-display ${styles.change} ${scoreChange > 0 ? styles.up : ""}`}
+                >
+                  <span aria-hidden="true">{change.text}</span>
+                  <span className="sr-only">, {change.label}</span>
+                </span>
+              )}
+              <span className={`${styles.basis} ${styles[basis]}`}>
+                {SCORE_BASIS_LABELS[basis]}
+              </span>
             </span>
-          </span>
+          )}
         </span>
       </Link>
       <button

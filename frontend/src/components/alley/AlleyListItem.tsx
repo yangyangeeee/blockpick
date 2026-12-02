@@ -7,7 +7,7 @@ interface AlleyListItemProps {
   rank?: number;
   name: string;
   subtitle: string;
-  score: number;
+  score: number | null;
   photoUrl: string | null;
   to: string;
 }
@@ -33,10 +33,12 @@ function AlleyListItem({
           <span className={styles.name}>{name}</span>
           <span className={styles.summary}>{subtitle}</span>
         </span>
-        <span className={`font-display ${styles.score}`}>
-          {score}
-          <span className="sr-only">점</span>
-        </span>
+        {score !== null && (
+          <span className={`font-display ${styles.score}`}>
+            {score}
+            <span className="sr-only">점</span>
+          </span>
+        )}
       </Link>
     </li>
   );

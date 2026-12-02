@@ -4,10 +4,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.blockpick.alley.domain.Alley;
+import com.blockpick.alley.domain.AlleyPopulation;
+import com.blockpick.alley.domain.BusinessCategory;
 import com.blockpick.alley.dto.AlleyDetailResponse;
-import com.blockpick.alley.dto.PopulationSummary;
 import com.blockpick.alley.repository.AlleyPopulationRepository;
 import com.blockpick.alley.repository.AlleyRepository;
+import com.blockpick.alley.repository.AlleyStoreStatRepository;
 import com.blockpick.global.exception.NotFoundException;
 
 import lombok.RequiredArgsConstructor;
@@ -21,16 +23,24 @@ public class AlleyService {
 
     private final AlleyRepository alleyRepository;
     private final AlleyPopulationRepository alleyPopulationRepository;
+    private final AlleyStoreStatRepository alleyStoreStatRepository;
 
-    public AlleyDetailResponse getAlley(String code) {
+    public AlleyDetailResponse getAlleyDetail(String code, BusinessCategory category) {
         Alley alley = alleyRepository.findById(code)
                 .orElseThrow(() -> new NotFoundException(ALLEY_NOT_FOUND_MESSAGE));
-        return AlleyDetailResponse.of(alley, findLatestPopulation(code));
+        return AlleyDetailResponse.of(alley, findLatestPopulation(code), countCompetitors(code, category));
     }
 
-    private PopulationSummary findLatestPopulation(String alleyCode) {
+    private AlleyPopulation findLatestPopulation(String alleyCode) {
         return alleyPopulationRepository.findFirstByIdAlleyCodeOrderByIdQuarterDesc(alleyCode)
-                .map(PopulationSummary::from)
                 .orElse(null);
+    }
+
+    private Integer countCompetitors(String alleyCode, BusinessCategory category) {
+        if (category == null || !category.hasStoreCategories()) {
+            return null;
+        }
+        long count = alleyStoreStatRepository.sumLatestStoreCount(alleyCode, category.getStoreCategoryCodes());
+        return Math.toIntExact(count);
     }
 }

@@ -13,6 +13,7 @@ import FootTrafficChart from "../../components/alley/FootTrafficChart";
 import AlleyPhoto from "../../components/alley/AlleyPhoto";
 import TopBarBack from "../../components/layout/TopBarBack";
 import useAlleyReport from "../../hooks/useAlleyReport";
+import type { AlleyDetail } from "../../types/alley";
 import type { AlleyReport } from "../../hooks/useAlleyReport";
 import useSavedAlleys from "../../hooks/useSavedAlleys";
 import type { SaveTarget } from "../../hooks/useSavedAlleys";
@@ -37,8 +38,8 @@ function toSaveTarget({ detail, pick }: AlleyReport): SaveTarget {
   };
 }
 
-function buildMetrics({ detail, category }: AlleyReport): AlleyMetric[] {
-  const { dailyFootTraffic, peakHours } = detail;
+function buildFootTrafficMetrics({ dailyFootTraffic }: AlleyDetail) {
+  if (dailyFootTraffic.length === 0) return [];
   return [
     {
       label: "주말 유동인구",
@@ -48,16 +49,31 @@ function buildMetrics({ detail, category }: AlleyReport): AlleyMetric[] {
       label: "주중 유동인구",
       ...formatPeopleParts(getWeekdayAverage(dailyFootTraffic)),
     },
-    {
-      label: "피크 시간",
-      value: `${peakHours.start}–${peakHours.end}`,
-      unit: "시",
-    },
-    {
-      label: getCompetitorLabel(category),
-      value: String(detail.competitorCount),
-      unit: "곳",
-    },
+  ];
+}
+
+function buildMetrics({ detail, category }: AlleyReport): AlleyMetric[] {
+  const { peakHours, competitorCount } = detail;
+  return [
+    ...buildFootTrafficMetrics(detail),
+    ...(peakHours
+      ? [
+          {
+            label: "피크 시간",
+            value: `${peakHours.start}–${peakHours.end}`,
+            unit: "시",
+          },
+        ]
+      : []),
+    ...(competitorCount !== null
+      ? [
+          {
+            label: getCompetitorLabel(category),
+            value: String(competitorCount),
+            unit: "곳",
+          },
+        ]
+      : []),
   ];
 }
 
@@ -74,6 +90,9 @@ function AlleyReportView({
 }: AlleyReportViewProps) {
   const navigate = useNavigate();
   const { detail, pick } = report;
+  const score = pick?.score ?? detail.weeklyScore;
+  const description = pick?.reason ?? detail.description;
+  const metrics = buildMetrics(report);
 
   return (
     <>
@@ -90,48 +109,53 @@ function AlleyReportView({
           </p>
           <div className={styles.heading}>
             <h1 className={styles.name}>{detail.name}</h1>
-            <Score value={pick?.score ?? detail.weeklyScore} />
+            {score !== null && <Score value={score} />}
           </div>
-          <p className={styles.description}>
-            {pick?.reason ?? detail.description}
-          </p>
+          {description && <p className={styles.description}>{description}</p>}
         </header>
 
-        <section className={styles.metrics} aria-label="핵심 지표">
-          <AlleyMetricGrid metrics={buildMetrics(report)} />
-        </section>
+        {metrics.length > 0 && (
+          <section className={styles.metrics} aria-label="핵심 지표">
+            <AlleyMetricGrid metrics={metrics} />
+          </section>
+        )}
 
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>요일별 유동인구</h2>
-            <p className={`font-display ${styles.period}`}>
-              {detail.footTrafficPeriod}
-            </p>
-          </div>
-          <FootTrafficChart daily={detail.dailyFootTraffic} />
-        </section>
+        {detail.dailyFootTraffic.length > 0 && (
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>요일별 유동인구</h2>
+              <p className={`font-display ${styles.period}`}>
+                {detail.footTrafficPeriod}
+              </p>
+            </div>
+            <FootTrafficChart daily={detail.dailyFootTraffic} />
+          </section>
+        )}
 
         <section className={styles.section}>
           <div className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle}>위치</h2>
             <p className={styles.radius}>
               <span className="sr-only">{detail.address} </span>
-              반경 {detail.analysisRadiusMeters}m
+              {detail.areaM2 !== null &&
+                `면적 ${detail.areaM2.toLocaleString("ko-KR")}㎡`}
             </p>
           </div>
           <AlleyLocationMap />
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>동네 키워드</h2>
-          <ul className={styles.keywords}>
-            {detail.keywords.map((keyword) => (
-              <li key={keyword}>
-                <Tag>{keyword}</Tag>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {detail.keywords && detail.keywords.length > 0 && (
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>동네 키워드</h2>
+            <ul className={styles.keywords}>
+              {detail.keywords.map((keyword) => (
+                <li key={keyword}>
+                  <Tag>{keyword}</Tag>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {saved ? (
           <Button

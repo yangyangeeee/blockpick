@@ -21,7 +21,9 @@ function sortSavedAlleys(
 ): SavedAlley[] {
   if (sort === "recent") return alleys;
   const currentScore = (alley: SavedAlley) =>
-    alley.score + (changes[alley.alleyId] ?? 0);
+    alley.score === null
+      ? -Infinity
+      : alley.score + (changes[alley.alleyId] ?? 0);
   return [...alleys].sort((a, b) => currentScore(b) - currentScore(a));
 }
 

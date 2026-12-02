@@ -1,6 +1,6 @@
 import type { AlleyDetail, WeeklyAlleys, WeeklyRanking } from "../types/alley";
 import type { Category } from "../types/survey";
-import { ApiError, assertOnline } from "./client";
+import { ApiError, assertOnline, getJson } from "./client";
 import {
   listMockRankingDistricts,
   loadMockAlleyDetail,
@@ -13,8 +13,10 @@ const MOCK_HOME_DELAY_MS = 700;
 const MOCK_DETAIL_DELAY_MS = 400;
 
 const NOT_FOUND_STATUS = 404;
+// 목록 API가 실제로 바뀌기 전까지 목 목록에서 들어오는 ID
+const MOCK_ALLEY_ID_PREFIX = "mock-";
 
-export async function getAlleyDetail(
+async function getMockAlleyDetail(
   alleyId: string,
   category: Category | null,
 ): Promise<AlleyDetail> {
@@ -24,6 +26,18 @@ export async function getAlleyDetail(
     throw new ApiError(NOT_FOUND_STATUS, `Alley ${alleyId} not found`);
   }
   return detail;
+}
+
+export async function getAlleyDetail(
+  alleyId: string,
+  category: Category | null,
+): Promise<AlleyDetail> {
+  if (alleyId.startsWith(MOCK_ALLEY_ID_PREFIX)) {
+    return getMockAlleyDetail(alleyId, category);
+  }
+  assertOnline();
+  const query = category ? `?${new URLSearchParams({ category })}` : "";
+  return getJson<AlleyDetail>(`/alleys/${encodeURIComponent(alleyId)}${query}`);
 }
 
 export async function getWeeklyAlleys(): Promise<WeeklyAlleys> {

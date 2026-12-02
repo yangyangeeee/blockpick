@@ -1,5 +1,6 @@
 package com.blockpick.alley.domain;
 
+import java.time.DayOfWeek;
 import java.util.Arrays;
 import java.util.Comparator;
 
@@ -131,12 +132,21 @@ public class AlleyPopulation {
         return id.getQuarter();
     }
 
-    public int weekdayTotal() {
-        return mon + tue + wed + thu + fri;
+    public int countOn(DayOfWeek day) {
+        return switch (day) {
+            case MONDAY -> mon;
+            case TUESDAY -> tue;
+            case WEDNESDAY -> wed;
+            case THURSDAY -> thu;
+            case FRIDAY -> fri;
+            case SATURDAY -> sat;
+            case SUNDAY -> sun;
+        };
     }
 
-    public int weekendTotal() {
-        return sat + sun;
+    public int dailyAverageOn(DayOfWeek day) {
+        int days = Quarter.parse(getQuarter()).countDays(day);
+        return Math.round((float) countOn(day) / days);
     }
 
     public TimeSlot peakTimeSlot() {

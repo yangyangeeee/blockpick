@@ -25,24 +25,24 @@ public class Alley {
     @Column(length = 7)
     private String code;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = 50)
     private String name;
 
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false, length = 80)
     private String displayName;
 
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(nullable = false, length = 5)
     private String guCode;
 
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 10)
     private String guName;
 
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(nullable = false, length = 8)
     private String dongCode;
 
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false, length = 20)
     private String dongName;
 
     @Column(nullable = false)

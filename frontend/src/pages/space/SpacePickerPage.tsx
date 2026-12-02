@@ -16,7 +16,7 @@ interface PickRow {
   alleyId: string;
   name: string;
   meta: string;
-  score: number;
+  score: number | null;
 }
 
 function isToday(isoDate: string): boolean {
@@ -52,7 +52,7 @@ function PickList({ title, rows }: { title: string; rows: PickRow[] }) {
                 <span className={styles.name}>{row.name}</span>
                 <span className={styles.meta}>{row.meta}</span>
               </span>
-              <Score value={row.score} />
+              {row.score !== null && <Score value={row.score} />}
             </Link>
           </li>
         ))}

@@ -18,15 +18,15 @@ export interface AlleyDetail {
   name: string;
   address: string;
   districtNameEn: string;
-  description: string;
-  weeklyScore: number;
+  description: string | null;
+  weeklyScore: number | null;
   photoUrl: string | null;
   dailyFootTraffic: DailyFootTraffic[];
-  footTrafficPeriod: string;
-  peakHours: HourRange;
-  competitorCount: number;
-  analysisRadiusMeters: number;
-  keywords: string[];
+  footTrafficPeriod: string | null;
+  peakHours: HourRange | null;
+  competitorCount: number | null;
+  areaM2: number | null;
+  keywords: string[] | null;
 }
 
 export interface WeeklyAlley {
@@ -50,7 +50,7 @@ export interface SavedAlley {
   alleyId: string;
   name: string;
   address?: string;
-  score: number;
+  score: number | null;
   scoreBasis?: ScoreBasis;
   photoUrl: string | null;
   savedAt: string;

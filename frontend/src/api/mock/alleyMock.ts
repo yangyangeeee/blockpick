@@ -15,7 +15,6 @@ import { getWeekendAverage } from "../../utils/alley";
 
 const MAPO_DISTRICT_CODE = "11440";
 const FOOT_TRAFFIC_PERIOD = "2026 Q3";
-const ANALYSIS_RADIUS_METERS = 300;
 
 const COMPETITOR_RATIO: Record<Category, number> = {
   CAFE: 1,
@@ -393,7 +392,7 @@ export function loadMockAlleyDetail(
     footTrafficPeriod: FOOT_TRAFFIC_PERIOD,
     peakHours: alley.peakHours,
     competitorCount: getCompetitorCount(alley, category),
-    analysisRadiusMeters: ANALYSIS_RADIUS_METERS,
+    areaM2: null,
     keywords: alley.keywords,
   };
 }

@@ -1,29 +1,38 @@
--- BlockPick 스키마 v1 (ERD v1 기준)
+-- BlockPick 스키마 v1.1 (docs/erd.md 기준)
+-- v1 → v1.1 변경
+--   1) rone_region 추가: R-ONE 상권 코드표. 서울 전체(500002)도 한 줄로 넣어 "서울 평균" 대체값을 같은 방식으로 조회
+--   2) rone_region_dong: region_name 제거(rone_region으로 정규화), rone_region FK 추가
+--   3) recommendation: 비로그인 추천 이어 붙이기(claim_token), 같은 조건 재사용(condition_hash), 데이터 기준 분기(base_quarter) 추가
+--   4) recommendation_item: 점수 근거(score_detail), 주의할 점(caution_text), 설명 출처(reason_source) 추가
+--   5) users: nickname, preferred_category_code, updated_at 추가
+--   6) alley_trend 추가: 홈 "뜨는 골목" 순위를 분기마다 미리 계산해 저장 (5단계에서 채움)
 SET NAMES utf8mb4;
 
--- ===== 공공데이터 =====
+-- =========================================================
+-- 1. 공공데이터: 서울시 상권분석서비스 (CSV 적재)
+-- =========================================================
 CREATE TABLE alley (
-    code            CHAR(7)       NOT NULL,
-    name            VARCHAR(100)  NOT NULL,
-    display_name    VARCHAR(150)  NOT NULL,
+    code            CHAR(7)       NOT NULL COMMENT '상권 코드',
+    name            VARCHAR(50)   NOT NULL COMMENT '상권명(랜드마크형)',
+    display_name    VARCHAR(80)   NOT NULL COMMENT '화면 표시명: 행정동 · 상권명',
     gu_code         CHAR(5)       NOT NULL,
-    gu_name         VARCHAR(20)   NOT NULL,
-    dong_code       CHAR(8)       NOT NULL,
-    dong_name       VARCHAR(30)   NOT NULL,
-    x_tm            INT           NOT NULL,
+    gu_name         VARCHAR(10)   NOT NULL,
+    dong_code       CHAR(8)       NOT NULL COMMENT '행정동 코드',
+    dong_name       VARCHAR(20)   NOT NULL,
+    x_tm            INT           NOT NULL COMMENT '원본 좌표 EPSG:5181',
     y_tm            INT           NOT NULL,
-    lat             DECIMAL(9,6)  NOT NULL,
+    lat             DECIMAL(9,6)  NOT NULL COMMENT 'WGS84',
     lng             DECIMAL(9,6)  NOT NULL,
     area_m2         INT           NOT NULL,
-    has_rone_region BOOLEAN       NOT NULL DEFAULT FALSE,
+    has_rone_region BOOLEAN       NOT NULL DEFAULT FALSE COMMENT 'R-ONE 상권에 연결되는지',
     PRIMARY KEY (code),
     INDEX idx_alley_dong (dong_code),
     INDEX idx_alley_gu (gu_code)
-);
+) COMMENT '골목상권 1,090곳';
 
 CREATE TABLE alley_population (
     alley_code  CHAR(7) NOT NULL,
-    quarter     CHAR(5) NOT NULL,
+    quarter     CHAR(5) NOT NULL COMMENT '예: 20262 = 2026년 2분기',
     total       INT NOT NULL,
     male        INT NOT NULL,
     female      INT NOT NULL,
@@ -42,14 +51,16 @@ CREATE TABLE alley_population (
     mon INT NOT NULL, tue INT NOT NULL, wed INT NOT NULL, thu INT NOT NULL,
     fri INT NOT NULL, sat INT NOT NULL, sun INT NOT NULL,
     PRIMARY KEY (alley_code, quarter),
+    -- 점수 계산 때 "특정 분기의 전체 골목"을 읽으므로 분기 단독 인덱스가 필요함
+    INDEX idx_population_quarter (quarter),
     CONSTRAINT fk_population_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
-);
+) COMMENT '길단위 유동인구 (분기)';
 
 CREATE TABLE category (
-    code VARCHAR(10) NOT NULL,
-    name VARCHAR(50) NOT NULL,
+    code VARCHAR(10) NOT NULL COMMENT '예: CS100010',
+    name VARCHAR(30) NOT NULL COMMENT '예: 커피-음료',
     PRIMARY KEY (code)
-);
+) COMMENT '서비스 업종 100개';
 
 CREATE TABLE alley_store_stat (
     alley_code      CHAR(7)     NOT NULL,
@@ -63,49 +74,68 @@ CREATE TABLE alley_store_stat (
     INDEX idx_store_category_quarter (category_code, quarter),
     CONSTRAINT fk_store_alley FOREIGN KEY (alley_code) REFERENCES alley (code),
     CONSTRAINT fk_store_category FOREIGN KEY (category_code) REFERENCES category (code)
-);
+) COMMENT '골목 x 분기 x 업종 점포 수. 폐업률은 원본 이상치(최대 450%) 때문에 저장하지 않고 서버에서 계산';
 
 CREATE TABLE alley_change (
     alley_code        CHAR(7)     NOT NULL,
     quarter           CHAR(5)     NOT NULL,
-    change_code       CHAR(2)     NOT NULL,
+    change_code       CHAR(2)     NOT NULL COMMENT 'HH 정체 / HL 상권축소 / LH 상권확장 / LL 다이나믹',
     change_name       VARCHAR(10) NOT NULL,
-    avg_open_months   INT NOT NULL,
-    avg_closed_months INT NOT NULL,
+    avg_open_months   INT NOT NULL COMMENT '운영 중 점포 평균 영업 개월',
+    avg_closed_months INT NOT NULL COMMENT '폐업 점포 평균 영업 개월',
     PRIMARY KEY (alley_code, quarter),
+    INDEX idx_change_quarter (quarter),
     CONSTRAINT fk_change_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
-);
+) COMMENT '상권변화지표 (분기)';
 
--- 한 행정동이 여러 R-ONE 상권에 걸칠 수 있어 (상권, 행정동) 쌍을 키로 둠
+-- =========================================================
+-- 2. 공공데이터: 한국부동산원 R-ONE
+-- =========================================================
+CREATE TABLE rone_region (
+    code       INT         NOT NULL COMMENT 'R-ONE ITM_ID. 500002 = 서울 전체',
+    name       VARCHAR(20) NOT NULL,
+    group_name VARCHAR(20) NULL     COMMENT '도심/강남/영등포신촌/기타. 서울 전체는 NULL',
+    PRIMARY KEY (code)
+) COMMENT 'R-ONE 서울 상권 68곳 + 서울 전체';
+
+-- 한 행정동이 여러 상권에 걸칠 수 있어 (상권, 행정동) 쌍을 키로 둠.
+-- dong_code는 골목상권이 없는 행정동(예: 명동)도 있어 alley를 참조하지 않음
 CREATE TABLE rone_region_dong (
     rone_region_code INT         NOT NULL,
-    region_name      VARCHAR(30) NOT NULL,
     dong_code        CHAR(8)     NOT NULL,
-    dong_name        VARCHAR(30) NOT NULL,
-    confidence       CHAR(1)     NOT NULL,
+    dong_name        VARCHAR(20) NOT NULL,
+    confidence       CHAR(1)     NOT NULL COMMENT '수동 매핑 신뢰도 상/중/하',
     PRIMARY KEY (rone_region_code, dong_code),
-    INDEX idx_rone_dong (dong_code)
-);
+    INDEX idx_rone_dong (dong_code),
+    CONSTRAINT fk_rone_dong_region FOREIGN KEY (rone_region_code) REFERENCES rone_region (code)
+) COMMENT 'R-ONE 상권 → 행정동 수동 매핑 121행';
 
--- R-ONE API 배치로 채움 (CSV 적재 대상 아님)
 CREATE TABLE district_rent_stat (
     rone_region_code   INT          NOT NULL,
     quarter            CHAR(5)      NOT NULL,
-    vacancy_rate_1f    DECIMAL(5,2) NULL,
-    vacancy_rate_small DECIMAL(5,2) NULL,
-    rent_per_m2        DECIMAL(8,2) NULL,
-    PRIMARY KEY (rone_region_code, quarter)
-);
+    vacancy_rate_1f    DECIMAL(5,2) NULL COMMENT '일반 상가 1층 공실률(%)',
+    vacancy_rate_small DECIMAL(5,2) NULL COMMENT '소규모 상가 공실률(%)',
+    rent_per_m2        DECIMAL(8,2) NULL COMMENT '소규모 상가 ㎡당 임대료. 단위는 R-ONE 응답의 UI_NM 확인 후 확정',
+    fetched_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (rone_region_code, quarter),
+    CONSTRAINT fk_rent_region FOREIGN KEY (rone_region_code) REFERENCES rone_region (code)
+) COMMENT 'R-ONE API 분기 배치로 채움 (7단계)';
 
--- ===== 서비스 데이터 =====
--- user는 DB마다 예약어 충돌이 있어 users로 둠
+-- =========================================================
+-- 3. 서비스 데이터
+-- =========================================================
+-- user는 DB마다 예약어와 겹칠 수 있어 users로 둠
 CREATE TABLE users (
-    id            BIGINT       NOT NULL AUTO_INCREMENT,
-    email         VARCHAR(255) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id                      BIGINT       NOT NULL AUTO_INCREMENT,
+    email                   VARCHAR(255) NOT NULL,
+    password_hash           VARCHAR(255) NOT NULL,
+    nickname                VARCHAR(30)  NULL,
+    preferred_category_code VARCHAR(10)  NULL COMMENT '마이 > 프로필의 관심 업종',
+    created_at              DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at              DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_users_email (email)
+    UNIQUE KEY uk_users_email (email),
+    CONSTRAINT fk_users_category FOREIGN KEY (preferred_category_code) REFERENCES category (code)
 );
 
 CREATE TABLE saved_alley (
@@ -113,26 +143,48 @@ CREATE TABLE saved_alley (
     alley_code CHAR(7)  NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, alley_code),
+    INDEX idx_saved_alley (alley_code),
     CONSTRAINT fk_saved_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_saved_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
 );
 
 CREATE TABLE recommendation (
-    id         BIGINT   NOT NULL AUTO_INCREMENT,
-    user_id    BIGINT   NULL,
-    conditions JSON     NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id             BIGINT   NOT NULL AUTO_INCREMENT,
+    user_id        BIGINT   NULL     COMMENT '비로그인 추천은 NULL',
+    claim_token    CHAR(36) NULL     COMMENT '비로그인 추천을 로그인 후 내 기록으로 가져올 때 쓰는 일회용 토큰(UUID)',
+    conditions     JSON     NOT NULL COMMENT '업종·예산·지역·운영 형태·중요 요소',
+    condition_hash CHAR(64) NOT NULL COMMENT '정렬한 조건 JSON의 SHA-256. 같은 조건 재요청 시 재사용',
+    base_quarter   CHAR(5)  NOT NULL COMMENT '점수를 계산한 데이터 분기',
+    created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    INDEX idx_recommendation_user (user_id, created_at),
+    INDEX idx_recommendation_cache (condition_hash, base_quarter),
+    UNIQUE KEY uk_recommendation_claim (claim_token),
     CONSTRAINT fk_recommendation_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
 );
 
 CREATE TABLE recommendation_item (
     recommendation_id BIGINT       NOT NULL,
-    `rank`            TINYINT      NOT NULL,
+    item_rank         TINYINT      NOT NULL COMMENT '1~3. rank는 MySQL 8 예약어라 피함',
     alley_code        CHAR(7)      NOT NULL,
-    score             DECIMAL(5,2) NOT NULL,
-    reason_text       TEXT         NULL,
-    PRIMARY KEY (recommendation_id, `rank`),
+    score             DECIMAL(5,2) NOT NULL COMMENT '0~100',
+    score_detail      JSON         NOT NULL COMMENT '지표별 백분위·가중치. 점수 재현과 화면 근거 표시에 사용',
+    reason_text       TEXT         NULL     COMMENT '장점 설명',
+    caution_text      TEXT         NULL     COMMENT '주의할 점',
+    reason_source     VARCHAR(10)  NOT NULL DEFAULT 'TEMPLATE' COMMENT 'LLM / TEMPLATE',
+    PRIMARY KEY (recommendation_id, item_rank),
+    INDEX idx_item_alley (alley_code),
     CONSTRAINT fk_item_recommendation FOREIGN KEY (recommendation_id) REFERENCES recommendation (id) ON DELETE CASCADE,
     CONSTRAINT fk_item_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
 );
+
+-- 홈 "이번 주 뜨는 골목". 원천 데이터가 분기 단위라 분기마다 한 번 계산해 저장함
+CREATE TABLE alley_trend (
+    quarter    CHAR(5)      NOT NULL,
+    alley_code CHAR(7)      NOT NULL,
+    trend_rank SMALLINT     NOT NULL,
+    score      DECIMAL(5,2) NOT NULL,
+    PRIMARY KEY (quarter, alley_code),
+    UNIQUE KEY uk_trend_rank (quarter, trend_rank),
+    CONSTRAINT fk_trend_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
+) COMMENT '5단계에서 채움';

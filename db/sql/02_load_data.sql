@@ -1,4 +1,4 @@
--- 정제된 CSV(/data)를 적재. 부모 테이블(alley, category)부터 넣어야 외래키 오류가 나지 않음
+-- 정제된 CSV(/data)를 적재. 부모 테이블(alley, category, rone_region)부터 넣어야 외래키 오류가 나지 않음
 SET NAMES utf8mb4;
 
 LOAD DATA INFILE '/data/alley.csv' INTO TABLE alley
@@ -22,6 +22,11 @@ IGNORE 1 LINES;
 LOAD DATA INFILE '/data/alley_change.csv' INTO TABLE alley_change
 CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
 IGNORE 1 LINES;
+
+LOAD DATA INFILE '/data/rone_region.csv' INTO TABLE rone_region
+CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
+IGNORE 1 LINES (code, name, @group_name)
+SET group_name = NULLIF(@group_name, '');
 
 LOAD DATA INFILE '/data/rone_region_dong.csv' INTO TABLE rone_region_dong
 CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
