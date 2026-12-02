@@ -58,6 +58,7 @@ export interface SavedAlley {
   scoreBasis?: ScoreBasis;
   photoUrl: string | null;
   savedAt: string;
+  scoreChange?: number;
 }
 
 export interface RankedAlley {

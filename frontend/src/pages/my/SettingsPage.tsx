@@ -22,7 +22,6 @@ import useSavedAlleys from "../../hooks/useSavedAlleys";
 import useToast from "../../hooks/useToast";
 import { ROUTE_PATHS } from "../../routes/paths";
 import { clearLastConditions } from "../../storage/lastConditions";
-import { removeSavedAlleys } from "../../storage/savedAlleys";
 import type { TermKey } from "../../types/auth";
 import type { SettingKey } from "../../types/user";
 import styles from "./SettingsPage.module.css";
@@ -70,7 +69,6 @@ function SettingsPage() {
   const handleWithdraw = async () => {
     if (!user) return;
     await deleteMyAccount();
-    removeSavedAlleys(user.id);
     clearLastConditions(user.id);
     await logOut(goHomeAfterLogout);
   };

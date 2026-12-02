@@ -1,4 +1,4 @@
-import { startTransition, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import * as authApi from "../api/auth";
 import type { AuthUser, SignUpInput } from "../types/auth";
@@ -9,7 +9,25 @@ interface AuthProviderProps {
 }
 
 function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<AuthUser | null>(authApi.getStoredSession);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let ignore = false;
+
+    authApi
+      .fetchSession()
+      .catch(() => null)
+      .then((sessionUser) => {
+        if (ignore) return;
+        setUser(sessionUser);
+        setReady(true);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const logIn = async (email: string, password: string) => {
     const loggedIn = await authApi.logIn(email, password);
@@ -24,7 +42,7 @@ function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const logOut = async (onLoggedOut?: () => void) => {
-    await authApi.logOut();
+    await authApi.logOut().catch(() => {});
     startTransition(() => {
       onLoggedOut?.();
       setUser(null);
@@ -33,7 +51,14 @@ function AuthProvider({ children }: AuthProviderProps) {
 
   return (
     <AuthContext.Provider
-      value={{ user, logIn, signUp, logOut, replaceUser: setUser }}
+      value={{
+        user,
+        ready,
+        logIn,
+        signUp,
+        logOut,
+        replaceUser: setUser,
+      }}
     >
       {children}
     </AuthContext.Provider>

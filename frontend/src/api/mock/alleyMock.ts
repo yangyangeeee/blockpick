@@ -1,11 +1,8 @@
 import { DAYS_OF_WEEK } from "../../constants/alley";
 import { SEARCHABLE_AREAS } from "../../constants/areas";
-import { CATEGORY_OPTIONS } from "../../constants/survey";
 import type { AlleyDetail, HourRange } from "../../types/alley";
 import type { Area } from "../../types/area";
-import type { AlleyRecommendation } from "../../types/recommendation";
-import type { Budget, Category, SurveyAnswers } from "../../types/survey";
-import { getWeekendAverage } from "../../utils/alley";
+import type { Category } from "../../types/survey";
 
 const MAPO_DISTRICT_CODE = "11440";
 const FOOT_TRAFFIC_PERIOD = "2026 Q3";
@@ -257,11 +254,6 @@ function buildGenericAlley(area: Area, index: number): MockAlley {
   };
 }
 
-export function findMockAlleysByArea(area: Area): MockAlley[] {
-  if (area.districtCode === MAPO_DISTRICT_CODE) return MAPO_ALLEYS;
-  return MAPO_ALLEYS.map((_, index) => buildGenericAlley(area, index));
-}
-
 function findMockAlley(alleyId: string): MockAlley | null {
   const namedAlley = ALL_NAMED_ALLEYS.find(
     (alley) => alley.alleyId === alleyId,
@@ -287,77 +279,8 @@ export function toDailyFootTraffic(alley: MockAlley) {
   }));
 }
 
-const RENT_LIMIT_BY_BUDGET: Partial<Record<Budget, number>> = {
-  UNDER_10M: 200,
-  FROM_10M_TO_30M: 350,
-  FROM_30M_TO_50M: 500,
-};
-
-const PERCENT = 100;
-const LOW_COMPETITION_MAX = 8;
-const MID_COMPETITION_MAX = 15;
-
-function describeCompetition(count: number): string {
-  if (count <= LOW_COMPETITION_MAX) return "적음";
-  if (count <= MID_COMPETITION_MAX) return "중간";
-  return "많음";
-}
-
-function getWeekendTopPercent(alley: MockAlley): number {
-  const weekend = (a: MockAlley) => getWeekendAverage(toDailyFootTraffic(a));
-  const ranked = [...ALL_NAMED_ALLEYS].sort((a, b) => weekend(b) - weekend(a));
-  const index = ranked.findIndex((a) => a.name === alley.name);
-  const rank = index === -1 ? ranked.length : index + 1;
-  return Math.ceil((rank / ranked.length) * PERCENT);
-}
-
-function buildHighlights(alley: MockAlley, answers: SurveyAnswers): string[] {
-  const competitorCount = getCompetitorCount(alley, answers.category);
-  const categoryLabel =
-    CATEGORY_OPTIONS.find((o) => o.value === answers.category)?.shortLabel ??
-    "같은 업종";
-  const highlights = [
-    `주말 유동인구 상위 ${getWeekendTopPercent(alley)}%`,
-    `${categoryLabel} 경쟁 점포 ${competitorCount}곳 (${describeCompetition(competitorCount)})`,
-  ];
-  const rentLimit = answers.budget && RENT_LIMIT_BY_BUDGET[answers.budget];
-  if (rentLimit) {
-    highlights.push(
-      alley.monthlyRent <= rentLimit
-        ? "월 임대료 예산 범위 안"
-        : "월 임대료가 예산보다 높음",
-    );
-  }
-  return highlights;
-}
-
 export function findMockReason(alleyId: string): string | null {
   return findMockAlley(alleyId)?.reason ?? null;
-}
-
-export function toMockRecommendation(
-  alley: MockAlley,
-  rank: number,
-  answers: SurveyAnswers,
-  withReason: boolean,
-): AlleyRecommendation {
-  const { category } = answers;
-  return {
-    alleyId: alley.alleyId,
-    rank,
-    name: alley.name,
-    address: alley.address,
-    score: alley.score,
-    summary: alley.summary,
-    reason: withReason ? alley.reason : null,
-    highlights: buildHighlights(alley, answers),
-    metrics: {
-      weekendFootTraffic: getWeekendAverage(toDailyFootTraffic(alley)),
-      competitorCount: getCompetitorCount(alley, category),
-      monthlyRent: alley.monthlyRent,
-    },
-    photoUrl: null,
-  };
 }
 
 export function loadMockAlleyDetail(

@@ -1,63 +1,37 @@
 import type { AuthUser } from "../types/auth";
 import type { MyProfile, ProfileUpdate, UserSettings } from "../types/user";
-import { ApiError } from "./client";
-import {
-  changeMockPassword,
-  clearMockRecommendationHistory,
-  deleteMockUser,
-  loadMockProfile,
-  loadMockSettings,
-  requireMockAccount,
-  saveMockProfile,
-  saveMockSettings,
-} from "./mock/userMock";
+import { deleteRequest, getJson, putJson } from "./client";
 
-const UNAUTHORIZED_STATUS = 401;
-
-function requireAccount() {
-  const account = requireMockAccount();
-  if (!account) throw new ApiError(UNAUTHORIZED_STATUS, "Login required");
-  return account;
+export function getMyProfile(): Promise<MyProfile> {
+  return getJson<MyProfile>("/me/profile");
 }
 
-export async function getMyProfile(): Promise<MyProfile> {
-  return loadMockProfile(requireAccount());
+export function updateMyProfile(update: ProfileUpdate): Promise<AuthUser> {
+  return putJson<AuthUser>("/me/profile", {
+    ...update,
+    nickname: update.nickname.trim(),
+  });
 }
 
-export async function updateMyProfile(
-  update: ProfileUpdate,
-): Promise<AuthUser> {
-  const user = saveMockProfile(requireAccount(), update);
-  if (!user) throw new ApiError(UNAUTHORIZED_STATUS, "Login required");
-  return user;
-}
-
-export async function changePassword(
+export function changePassword(
   currentPassword: string,
   newPassword: string,
 ): Promise<void> {
-  const changed = changeMockPassword(
-    requireAccount(),
-    currentPassword,
-    newPassword,
-  );
-  if (!changed) {
-    throw new ApiError(UNAUTHORIZED_STATUS, "Current password mismatch");
-  }
+  return putJson<void>("/me/password", { currentPassword, newPassword });
 }
 
-export async function getMySettings(): Promise<UserSettings> {
-  return loadMockSettings(requireAccount());
+export function getMySettings(): Promise<UserSettings> {
+  return getJson<UserSettings>("/me/settings");
 }
 
 export async function updateMySettings(settings: UserSettings): Promise<void> {
-  saveMockSettings(requireAccount(), settings);
+  await putJson<UserSettings>("/me/settings", settings);
 }
 
-export async function deleteRecommendationHistory(): Promise<void> {
-  clearMockRecommendationHistory(requireAccount());
+export function deleteRecommendationHistory(): Promise<void> {
+  return deleteRequest("/me/recommendations");
 }
 
-export async function deleteMyAccount(): Promise<void> {
-  deleteMockUser(requireAccount());
+export function deleteMyAccount(): Promise<void> {
+  return deleteRequest("/me");
 }

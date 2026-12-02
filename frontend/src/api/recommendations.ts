@@ -1,22 +1,26 @@
+import {
+  clearGuestRecommendations,
+  readGuestRecommendationIds,
+} from "../storage/guestRecommendations";
 import type {
   CreateRecommendationResponse,
   Recommendation,
 } from "../types/recommendation";
 import type { SurveyAnswers } from "../types/survey";
 import { ApiError, assertOnline, getJson, postJson } from "./client";
-import { readMockSession } from "./mock/authMock";
 import {
-  claimMockGuestRecommendations,
   fillMockReasons,
-  listMockRecommendations,
   loadMockRecommendation,
   waitWithAbort,
 } from "./mock/recommendationMock";
 
 const NOT_FOUND_STATUS = 404;
-const UNAUTHORIZED_STATUS = 401;
 const MOCK_LOAD_DELAY_MS = 400;
 const SERVER_ID_PATTERN = /^\d+$/;
+
+interface ClaimResponse {
+  claimedCount: number;
+}
 
 function isServerRecommendationId(id: string): boolean {
   return SERVER_ID_PATTERN.test(id);
@@ -50,21 +54,33 @@ export async function getRecommendation(id: string): Promise<Recommendation> {
   return recommendation;
 }
 
-export async function getRecommendationHistory(): Promise<Recommendation[]> {
-  const session = readMockSession();
-  if (!session) throw new ApiError(UNAUTHORIZED_STATUS, "Login required");
-  return listMockRecommendations(session.id);
+export function getRecommendationHistory(): Promise<Recommendation[]> {
+  return getJson<Recommendation[]>("/me/recommendations");
 }
 
-export async function getLatestRecommendation(): Promise<Recommendation | null> {
-  const ownerId = readMockSession()?.id ?? null;
-  return listMockRecommendations(ownerId)[0] ?? null;
+export async function getLatestRecommendation(
+  loggedIn: boolean,
+): Promise<Recommendation | null> {
+  if (loggedIn) {
+    const [latest] = await getJson<Recommendation[]>(
+      "/me/recommendations?limit=1",
+    );
+    return latest ?? null;
+  }
+  const [latestGuestId] = readGuestRecommendationIds();
+  if (!latestGuestId) return null;
+  return getRecommendation(latestGuestId).catch(() => null);
 }
 
 export async function claimGuestRecommendations(): Promise<number> {
-  const session = readMockSession();
-  if (!session) throw new ApiError(UNAUTHORIZED_STATUS, "Login required");
-  return claimMockGuestRecommendations(session.id);
+  const ids = readGuestRecommendationIds();
+  if (ids.length === 0) return 0;
+  const { claimedCount } = await postJson<ClaimResponse>(
+    "/me/recommendations/claim",
+    { ids },
+  );
+  clearGuestRecommendations();
+  return claimedCount;
 }
 
 export async function regenerateReasons(id: string): Promise<Recommendation> {

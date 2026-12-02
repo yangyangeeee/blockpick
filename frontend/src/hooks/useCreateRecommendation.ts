@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { isNetworkError } from "../api/client";
 import { createRecommendation } from "../api/recommendations";
+import { rememberGuestRecommendation } from "../storage/guestRecommendations";
 import { writeLastConditions } from "../storage/lastConditions";
 import type { SurveyAnswers } from "../types/survey";
 import useAuth from "./useAuth";
@@ -22,6 +23,7 @@ function useCreateRecommendation(answers: SurveyAnswers) {
     createRecommendation(answers, controller.signal)
       .then(({ id }) => {
         writeLastConditions(userId, answers);
+        if (!userId) rememberGuestRecommendation(id);
         setState({ status: "success", recommendationId: id });
       })
       .catch((error: unknown) => {

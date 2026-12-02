@@ -1,10 +1,11 @@
 import { useNavigate } from "react-router";
 import { claimGuestRecommendations } from "../api/recommendations";
+import { saveAlley } from "../api/saved";
 import { ROUTE_PATHS } from "../routes/paths";
 import { claimGuestConditions } from "../storage/lastConditions";
 import { takePendingSave } from "../storage/pendingSave";
 import type { PendingSave } from "../storage/pendingSave";
-import { readSavedAlleys, writeSavedAlleys } from "../storage/savedAlleys";
+import useSavedAlleys from "./useSavedAlleys";
 import useSavedToast from "./useSavedToast";
 import useToast from "./useToast";
 
@@ -12,29 +13,33 @@ interface HandoffOptions {
   announceSave?: boolean;
 }
 
-function applyPendingSave(userId: string): PendingSave | null {
+async function applyPendingSave(): Promise<PendingSave | null> {
   const pending = takePendingSave();
   if (!pending) return null;
-  const saved = readSavedAlleys(userId);
-  if (!saved.some((alley) => alley.alleyId === pending.alleyId)) {
-    const entry = { ...pending, savedAt: new Date().toISOString() };
-    writeSavedAlleys(userId, [entry, ...saved]);
+  try {
+    await saveAlley(pending.alleyId, pending.score, pending.scoreBasis);
+    return pending;
+  } catch {
+    return null;
   }
-  return pending;
 }
 
 function useAuthHandoff() {
   const navigate = useNavigate();
   const showToast = useToast();
   const showSavedToast = useSavedToast();
+  const { refresh } = useSavedAlleys();
 
   return async (
     userId: string,
     { announceSave = true }: HandoffOptions = {},
   ): Promise<PendingSave | null> => {
     claimGuestConditions(userId);
-    const movedCount = await claimGuestRecommendations();
-    const pending = applyPendingSave(userId);
+    const [movedCount, pending] = await Promise.all([
+      claimGuestRecommendations().catch(() => 0),
+      applyPendingSave(),
+    ]);
+    if (pending) refresh();
 
     if (pending && announceSave) {
       showSavedToast(true);

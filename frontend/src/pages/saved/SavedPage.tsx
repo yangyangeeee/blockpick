@@ -9,7 +9,6 @@ import { SAVED_SORT_OPTIONS } from "../../constants/saved";
 import type { SavedSort } from "../../constants/saved";
 import useAuth from "../../hooks/useAuth";
 import useSavedAlleys from "../../hooks/useSavedAlleys";
-import useSavedScoreChanges from "../../hooks/useSavedScoreChanges";
 import { ROUTE_PATHS, toLoginPath } from "../../routes/paths";
 import type { SavedAlley } from "../../types/alley";
 import styles from "./SavedPage.module.css";
@@ -31,7 +30,9 @@ function SavedPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { savedAlleys, toggleSaved } = useSavedAlleys();
-  const changes = useSavedScoreChanges(savedAlleys.map((a) => a.alleyId));
+  const changes = Object.fromEntries(
+    savedAlleys.map((alley) => [alley.alleyId, alley.scoreChange ?? 0]),
+  );
   const [sort, setSort] = useState<SavedSort>("recent");
 
   const renderBody = () => {

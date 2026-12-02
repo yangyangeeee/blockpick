@@ -1,74 +1,59 @@
 import type { AuthUser, SignUpInput } from "../types/auth";
-import { toResetPasswordPath } from "../routes/paths";
-import { ApiError } from "./client";
-import {
-  createMockAccount,
-  isMockEmailTaken,
-  findMockResetEmail,
-  issueMockResetToken,
-  readMockSession,
-  resetMockPassword,
-  verifyMockAccount,
-  writeMockSession,
-} from "./mock/authMock";
+import { getJson, postJson } from "./client";
 
-const UNAUTHORIZED_STATUS = 401;
-const CONFLICT_STATUS = 409;
-const GONE_STATUS = 410;
+interface SessionResponse {
+  user: AuthUser | null;
+}
 
-export function getStoredSession(): AuthUser | null {
-  return readMockSession();
+interface EmailAvailability {
+  available: boolean;
+}
+
+interface ResetTokenResponse {
+  email: string;
+}
+
+export async function fetchSession(): Promise<AuthUser | null> {
+  const { user } = await getJson<SessionResponse>("/auth/session");
+  return user;
 }
 
 export async function checkEmailAvailable(email: string): Promise<boolean> {
-  return !isMockEmailTaken(email);
+  const params = new URLSearchParams({ email: email.trim() });
+  const { available } = await getJson<EmailAvailability>(
+    `/auth/email-availability?${params}`,
+  );
+  return available;
 }
 
-export async function signUp(input: SignUpInput): Promise<AuthUser> {
-  if (isMockEmailTaken(input.email)) {
-    throw new ApiError(CONFLICT_STATUS, "Email already registered");
-  }
-  const user = createMockAccount(input);
-  writeMockSession(user);
-  return user;
+export function signUp(input: SignUpInput): Promise<AuthUser> {
+  return postJson<AuthUser>("/auth/signup", {
+    ...input,
+    email: input.email.trim(),
+  });
 }
 
-export async function logIn(
-  email: string,
-  password: string,
-): Promise<AuthUser> {
-  const user = verifyMockAccount(email, password);
-  if (!user) {
-    throw new ApiError(UNAUTHORIZED_STATUS, "Invalid email or password");
-  }
-  writeMockSession(user);
-  return user;
+export function logIn(email: string, password: string): Promise<AuthUser> {
+  return postJson<AuthUser>("/auth/login", { email: email.trim(), password });
 }
 
-export async function logOut(): Promise<void> {
-  writeMockSession(null);
+export function logOut(): Promise<void> {
+  return postJson<void>("/auth/logout");
 }
 
-export async function requestPasswordReset(email: string): Promise<void> {
-  const token = issueMockResetToken(email);
-  if (token) {
-    console.info(
-      `[mock] 재설정 링크: ${location.origin}${toResetPasswordPath(token)}`,
-    );
-  }
+export function requestPasswordReset(email: string): Promise<void> {
+  return postJson<void>("/auth/password-reset", { email: email.trim() });
 }
 
 export async function verifyResetToken(token: string): Promise<string> {
-  const email = findMockResetEmail(token);
-  if (!email) throw new ApiError(GONE_STATUS, "Reset link expired");
+  const { email } = await getJson<ResetTokenResponse>(
+    `/auth/password-reset/${encodeURIComponent(token)}`,
+  );
   return email;
 }
 
-export async function resetPassword(
-  token: string,
-  password: string,
-): Promise<void> {
-  if (!resetMockPassword(token, password)) {
-    throw new ApiError(GONE_STATUS, "Reset link expired");
-  }
+export function resetPassword(token: string, password: string): Promise<void> {
+  return postJson<void>(`/auth/password-reset/${encodeURIComponent(token)}`, {
+    password,
+  });
 }

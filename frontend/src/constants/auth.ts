@@ -7,7 +7,7 @@ export const SIGNUP_TERMS_STEP = "terms";
 export const SIGNUP_TOTAL_STEPS = 2;
 
 const PLACEHOLDER_TERM_BODY =
-  "정식 약관은 서비스 출시 전에 공개할 예정이에요. 지금은 포트폴리오용 시연 버전이라 입력한 정보는 이 브라우저에만 저장돼요.";
+  "정식 약관은 서비스 출시 전에 공개할 예정이에요. 지금은 포트폴리오용 시연 버전이에요. 입력한 정보는 서버에 저장되고, 비밀번호는 암호화해서 보관해요.";
 
 export const TERMS = [
   {
