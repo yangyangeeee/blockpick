@@ -7,15 +7,14 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum Indicator {
-    FOOT_TRAFFIC(30, 60, true),
-    COMPETITION(25, 50, false),
-    STABILITY(25, 50, false),
-    GROWTH(20, 40, true),
-    YOUTH(0, 30, true),
-    RENT(0, 30, false),
-    ACCESSIBILITY(0, 30, false);
+    FOOT_TRAFFIC(30, true),
+    COMPETITION(25, false),
+    STABILITY(25, false),
+    GROWTH(20, true),
+    YOUTH(0, true),
+    RENT(0, false),
+    ACCESSIBILITY(0, false);
 
     private final int baseWeight;
-    private final int prioritizedWeight;
     private final boolean higherIsBetter;
 }

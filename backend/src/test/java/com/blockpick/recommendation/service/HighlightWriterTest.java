@@ -51,6 +51,14 @@ class HighlightWriterTest {
         assertThat(HighlightWriter.summary(detail)).isEqualTo("동묘앞역 372m 거리예요");
     }
 
+    @Test
+    @DisplayName("1년 변화율이 100%를 넘으면 데이터 변동으로 보고 문장에서 뺌")
+    void unreadableGrowth() {
+        ScoreDetail detail = detail(false, Map.of(Indicator.GROWTH, new IndicatorScore(1.32, 99.0, 20)));
+
+        assertThat(HighlightWriter.highlights(detail)).isEmpty();
+    }
+
     private ScoreDetail detail(boolean weekendFocused, Map<Indicator, IndicatorScore> scores) {
         return new ScoreDetail(new EnumMap<>(scores), List.of(), weekendFocused, 0, 0, null, null, "동묘앞", 372, 0);
     }

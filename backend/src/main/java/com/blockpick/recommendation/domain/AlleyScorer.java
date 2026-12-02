@@ -46,7 +46,7 @@ public final class AlleyScorer {
             breakdown.put(indicator, new IndicatorScore(alley.values().get(indicator), percentile, weight));
             weightedSum += percentile * weight;
         }
-        double penalty = BudgetPenalty.of(budget, alley.facts().monthlyRent());
+        double penalty = BudgetPenalty.of(budget, alley.facts().monthlyRent(), alley.facts().rentBasis());
         double score = Math.max(0, weightedSum / weights.total() - penalty);
         return new ScoredAlley(alley, score, penalty, breakdown);
     }

@@ -39,7 +39,7 @@ export const QUESTION_COPIES: Record<number, QuestionCopy> = {
     eyebrow: "Q5 · PRIORITY",
     title: "골목을 고를 때\n가장 중요한 건 뭔가요?",
     description:
-      "최대 2개까지 고를 수 있어요. 고른 항목의 점수 비중이 2배로 올라가요",
+      "최대 2개까지 고를 수 있어요. 고른 항목은 점수에 더 크게 반영돼요",
   },
 };
 

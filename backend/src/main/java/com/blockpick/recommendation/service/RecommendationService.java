@@ -36,7 +36,7 @@ public class RecommendationService {
 
     static final int RESULT_LIMIT = 3;
     // 점수 계산 방식을 바꾸면 올려서, 같은 조건이라도 예전 방식의 결과를 재사용하지 않게 함
-    static final String SCORING_VERSION = "v3";
+    static final String SCORING_VERSION = "v4";
     static final String NOT_FOUND_MESSAGE = "추천 결과를 찾을 수 없어요";
     private static final int SCORE_SCALE = 2;
     private static final String ADDRESS_SEPARATOR = " ";

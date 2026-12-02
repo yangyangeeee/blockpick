@@ -15,6 +15,7 @@ public final class HighlightWriter {
     static final String DEFAULT_SUMMARY = "지표가 고르게 서울 평균 수준이에요";
     private static final int MAX_HIGHLIGHTS = 3;
     private static final double FULL_PERCENT = 100.0;
+    private static final int MAX_READABLE_GROWTH_PERCENT = 100;
 
     private HighlightWriter() {
     }
@@ -36,7 +37,7 @@ public final class HighlightWriter {
     private static List<Map.Entry<Indicator, IndicatorScore>> strongIndicators(ScoreDetail detail) {
         return detail.indicators().entrySet().stream()
                 .filter(entry -> entry.getValue().percentile() >= HIGHLIGHT_PERCENTILE)
-                .filter(entry -> entry.getKey() != Indicator.GROWTH || growthPercent(entry.getValue()) > 0)
+                .filter(entry -> entry.getKey() != Indicator.GROWTH || isReadableGrowth(entry.getValue()))
                 .sorted(Comparator.comparingDouble(
                         (Map.Entry<Indicator, IndicatorScore> entry) -> entry.getValue().percentile()).reversed())
                 .toList();
@@ -81,6 +82,12 @@ public final class HighlightWriter {
 
     private static int topPercent(IndicatorScore score) {
         return Math.max(1, (int) Math.ceil(FULL_PERCENT - score.percentile()));
+    }
+
+    // 상권 영역 변경 등으로 1년에 수백 %씩 바뀐 값은 근거 문장으로 쓰지 않음
+    private static boolean isReadableGrowth(IndicatorScore score) {
+        int percent = growthPercent(score);
+        return percent > 0 && percent <= MAX_READABLE_GROWTH_PERCENT;
     }
 
     private static int growthPercent(IndicatorScore score) {

@@ -22,6 +22,7 @@ import com.blockpick.recommendation.domain.AlleyFacts;
 import com.blockpick.recommendation.domain.AlleyIndicators;
 import com.blockpick.recommendation.domain.Indicator;
 import com.blockpick.recommendation.domain.OperationType;
+import com.blockpick.recommendation.domain.ShrunkRate;
 import com.blockpick.rent.domain.RentBasis;
 import com.blockpick.rent.domain.RentEstimate;
 import com.blockpick.rent.domain.RentTable;
@@ -34,6 +35,8 @@ import lombok.RequiredArgsConstructor;
 public class AlleyIndicatorLoader {
 
     private static final int STABILITY_QUARTERS = 4;
+    // 폐업률 보정에 더하는 가상 점포 수 (분기 점포 수 합 기준)
+    private static final double STABILITY_PRIOR_WEIGHT = 20.0;
     private static final double PER_TEN_THOUSAND = 10_000.0;
     // 20·30대 비율이 중심, 개인 매장 비율은 골목 간 차이가 작아(평균 92%) 보조로만 씀
     private static final double YOUNG_RATIO_SHARE = 0.8;
@@ -52,20 +55,23 @@ public class AlleyIndicatorLoader {
             Map<String, AlleyStoreSum> recentStores,
             Map<String, AlleyStoreSum> allStores,
             Map<String, AlleyTransit> transits,
-            RentTable rentTable) {
+            RentTable rentTable,
+            double seoulCloseRate) {
     }
 
     public List<AlleyIndicators> load(Quarter base, BusinessCategory category, OperationType operationType) {
+        List<AlleyStoreSum> recentStores = sumStores(recentQuarters(base), category);
         Sources sources = new Sources(
                 operationType,
                 alleyPopulationRepository.findTotalsInQuarter(base.sameQuarterLastYear().code()).stream()
                         .collect(Collectors.toMap(AlleyTotal::alleyCode, AlleyTotal::total)),
                 byAlley(sumStores(List.of(base.code()), category)),
-                byAlley(sumStores(recentQuarters(base), category)),
+                byAlley(recentStores),
                 byAlley(alleyStoreStatRepository.sumAllCategoriesByAlley(List.of(base.code()))),
                 alleyTransitRepository.findAll().stream()
                         .collect(Collectors.toMap(AlleyTransit::getAlleyCode, Function.identity())),
-                rentTableLoader.loadLatest());
+                rentTableLoader.loadLatest(),
+                closeRateOf(recentStores));
 
         return alleyPopulationRepository.findAllInQuarterWithAlley(base.code()).stream()
                 .map(population -> toIndicators(population, sources))
@@ -88,7 +94,8 @@ public class AlleyIndicatorLoader {
         }
         AlleyStoreSum recent = sources.recentStores().get(code);
         if (recent != null && recent.storeCount() > 0) {
-            values.put(Indicator.STABILITY, (double) recent.closeCount() / recent.storeCount());
+            values.put(Indicator.STABILITY, ShrunkRate.of(recent.closeCount(), recent.storeCount(),
+                    sources.seoulCloseRate(), STABILITY_PRIOR_WEIGHT));
         }
         Integer lastYearTotal = sources.lastYearTotals().get(code);
         if (lastYearTotal != null && lastYearTotal > 0) {
@@ -114,6 +121,12 @@ public class AlleyIndicatorLoader {
                 transit == null ? null : transit.getNearestStationName(),
                 transit == null ? null : transit.getNearestDistanceM());
         return new AlleyIndicators(population.getAlley(), values, facts);
+    }
+
+    private double closeRateOf(List<AlleyStoreSum> stores) {
+        long storeCount = stores.stream().mapToLong(AlleyStoreSum::storeCount).sum();
+        long closeCount = stores.stream().mapToLong(AlleyStoreSum::closeCount).sum();
+        return storeCount == 0 ? 0 : (double) closeCount / storeCount;
     }
 
     private Double youthOf(AlleyPopulation population, AlleyStoreSum stores) {
