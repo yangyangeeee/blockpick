@@ -66,6 +66,12 @@ tour:
   # 매일 05시. 개발 계정 하루 한도(1,000건) 때문에 남은 골목만 이어서 받음
   import-cron: "0 0 5 * * *"
 
+kakao:
+  # 카카오 로컬 API(주변 부동산). 프론트용 JavaScript 키와 다른 REST API 키
+  rest-api-key: ${KAKAO_REST_API_KEY:}
+  base-url: https://dapi.kakao.com
+  search-radius-m: 500
+
 llm:
   api-key: ${LLM_API_KEY:}
   model: claude-opus-5-5

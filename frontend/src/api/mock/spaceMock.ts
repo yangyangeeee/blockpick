@@ -96,10 +96,10 @@ function buildRentStats(districtNameEn: string, districtName: string) {
 
 function estimateArea(
   budget: Budget | null,
-  rentPerSqm: number,
+  rentPerSqm: number | null,
 ): BudgetEstimate | null {
   const monthlyBudget = budget ? MONTHLY_RENT_BUDGET[budget] : undefined;
-  if (!monthlyBudget) return null;
+  if (!monthlyBudget || !rentPerSqm) return null;
   const areaSqm = Math.round(monthlyBudget / rentPerSqm);
   return {
     monthlyBudget,

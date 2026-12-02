@@ -23,6 +23,7 @@ const SOURCE_LABELS: Record<InquiryDraft["source"], string> = {
 interface InquirySheetProps {
   open: boolean;
   onClose: () => void;
+  alleyId: string;
   alleyName: string;
   answers: SurveyAnswers;
   estimate: BudgetEstimate | null;
@@ -32,6 +33,7 @@ interface InquirySheetProps {
 function InquirySheet({
   open,
   onClose,
+  alleyId,
   alleyName,
   answers,
   estimate,
@@ -52,7 +54,7 @@ function InquirySheet({
     if (!open || generatedAttempt === attempt) return;
     let ignore = false;
 
-    createInquiryDraft(alleyName, answers, estimate, attempt)
+    createInquiryDraft(alleyId, alleyName, answers, estimate, attempt)
       .then((draft) => {
         if (ignore) return;
         setMessage(draft.message);
@@ -74,6 +76,7 @@ function InquirySheet({
     open,
     attempt,
     generatedAttempt,
+    alleyId,
     alleyName,
     answers,
     estimate,

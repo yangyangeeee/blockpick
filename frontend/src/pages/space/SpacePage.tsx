@@ -39,6 +39,7 @@ function SpacePage() {
   const { state, retry } = useSpaceOverview(
     alleyId,
     conditions?.budget ?? null,
+    conditions?.category ?? null,
   );
   const agents = useNearbyAgents(alleyId);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -109,6 +110,7 @@ function SpacePage() {
                 <InquirySheet
                   open={isSheetOpen}
                   onClose={() => setIsSheetOpen(false)}
+                  alleyId={alleyId}
                   alleyName={state.overview.alleyName}
                   answers={conditions}
                   estimate={state.overview.budgetEstimate}

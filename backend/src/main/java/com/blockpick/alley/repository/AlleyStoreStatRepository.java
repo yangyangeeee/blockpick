@@ -25,6 +25,28 @@ public interface AlleyStoreStatRepository extends JpaRepository<AlleyStoreStat, 
             @Param("categoryCodes") Collection<String> categoryCodes);
 
     @Query("""
+            select coalesce(sum(s.closeCount), 0)
+            from AlleyStoreStat s
+            where s.id.alleyCode = :alleyCode
+              and s.id.categoryCode in :categoryCodes
+              and s.id.quarter = (
+                  select max(latest.id.quarter) from AlleyStoreStat latest
+                  where latest.id.alleyCode = :alleyCode)
+            """)
+    long sumLatestCloseCount(@Param("alleyCode") String alleyCode,
+            @Param("categoryCodes") Collection<String> categoryCodes);
+
+    @Query("""
+            select coalesce(sum(s.closeCount), 0)
+            from AlleyStoreStat s
+            where s.id.alleyCode = :alleyCode
+              and s.id.quarter = (
+                  select max(latest.id.quarter) from AlleyStoreStat latest
+                  where latest.id.alleyCode = :alleyCode)
+            """)
+    long sumLatestCloseCountAllCategories(@Param("alleyCode") String alleyCode);
+
+    @Query("""
             select new com.blockpick.alley.repository.AlleyStoreSum(
                 s.id.alleyCode, sum(s.storeCount), sum(s.closeCount), sum(s.franchiseCount))
             from AlleyStoreStat s

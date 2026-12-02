@@ -31,6 +31,7 @@
 | 401 Unauthorized | 로그인이 필요하거나 이메일·비밀번호가 틀림 |
 | 403 Forbidden | CSRF 토큰이 없거나 틀림 (`요청을 확인할 수 없어요. 새로고침한 뒤 다시 시도해 주세요`) |
 | 404 Not Found | 요청한 리소스가 없음 |
+| 502 Bad Gateway | 외부 API(카카오) 호출 실패 |
 | 409 Conflict | 이미 있는 값과 겹침 (가입한 이메일) |
 | 410 Gone | 만료됐거나 이미 쓴 링크 (비밀번호 재설정) |
 | 503 Service Unavailable | 지금 처리할 수 없음 (AI 설명 생성 실패, 순위 계산 전 등) |
@@ -50,6 +51,9 @@
 | POST | `/api/recommendations` | 조건으로 추천 생성 (상위 3곳 저장 + AI 설명 생성) |
 | GET | `/api/recommendations/{id}` | 추천 결과 조회 |
 | POST | `/api/recommendations/{id}/reasons` | 비어 있는 AI 설명 다시 만들기 |
+| GET | `/api/alleys/{code}/space` | 공간 구하기: 상권 임대 시세, 예산으로 얻을 면적 |
+| GET | `/api/alleys/{code}/agents` | 공간 구하기: 주변 부동산 (카카오 로컬) |
+| POST | `/api/alleys/{code}/inquiry-draft` | 공간 구하기: 부동산 문의 메시지 초안 (Claude) |
 | GET | `/api/auth/session` | 현재 로그인 상태 |
 | GET | `/api/auth/email-availability` | 이메일 중복 확인 |
 | POST | `/api/auth/signup` | 회원가입 (가입 후 바로 로그인) |
@@ -646,4 +650,73 @@ AI 설명이 비어 있는 추천(생성 실패, LLM 키 없음 등)의 설명�
 | `POST /api/me/recommendations/claim` | `{ "ids": ["9", "12"] }` → `{ "claimedCount": 2 }` |
 
 `claim`: 비로그인 추천만 내 기록으로 복사한다. 같은 조건 기록이 이미 있으면 시각만 갱신한다. 회원 기록이거나 없는 ID는 건너뛴다. 최대 50개.
+
+---
+
+## 공간 구하기 API (`/api/alleys/{code}`)
+
+골목을 고른 뒤 실제 가게 자리를 알아보는 화면. 로그인 없이 쓸 수 있다.
+
+### GET /api/alleys/{code}/space?budget=&category=
+
+```json
+{
+  "alleyId": "3110578",
+  "alleyName": "염리동 · 대흥역 2번",
+  "districtNameEn": "Mapo-gu",
+  "radiusMeters": 500,
+  "rentStats": {
+    "regionName": "서울 평균",
+    "basis": "SEOUL_AVERAGE",
+    "quarter": "2026 Q3",
+    "vacancyRate": 4.9,
+    "vacancyRateChange": null,
+    "rentPerSqm": 5.3,
+    "rentChangeRate": null,
+    "recentClosures": 2,
+    "closurePeriodMonths": 3
+  },
+  "budgetEstimate": { "monthlyBudget": 150, "areaSqm": 28, "pyeong": 8 }
+}
+```
+
+| 필드 | 설명 |
+|---|---|
+| `rentStats.regionName` | 골목 행정동이 속한 R-ONE 상권 이름 (여러 개면 `·`로 연결). 매핑이 없으면 `서울 평균` |
+| `rentStats.basis` | `REGION` 또는 `SEOUL_AVERAGE`. 상권 고르는 규칙은 임대료 추정과 같음 (신뢰도 상>중>하, 같으면 평균) |
+| `rentStats.vacancyRate` | R-ONE 일반 상가 **1층** 공실률(%) |
+| `rentStats.rentPerSqm` | R-ONE 소규모 상가 ㎡당 월 임대료를 **만 원**으로 환산 (천원 ÷ 10, 소수 첫째 자리) |
+| `vacancyRateChange`, `rentChangeRate` | 직전 분기 대비 변화. R-ONE이 2026년 3분기부터 새 통계표라 비교할 분기가 없어 지금은 `null` (프론트는 출처를 대신 표시) |
+| `rentStats.recentClosures` | 골목의 최근 분기 폐업 점포 수 (`category`를 주면 그 업종만) |
+| `budgetEstimate` | 예산별 월세 기준(추천 예산 감점과 같은 80·150·250·400만 원) ÷ ㎡당 임대료. 3.3058㎡ = 1평. 관리비·보증금 이자는 빼고 단순 계산. `budget`이 없거나 `UNDECIDED`면 `null` |
+
+에러: 404(없는 골목), 503(R-ONE 시세를 아직 받지 못함)
+
+### GET /api/alleys/{code}/agents
+
+카카오 로컬 API의 카테고리 검색(`AG2` 중개업소)으로 골목 중심 반경 500m 안 중개사무소를 가까운 순으로 최대 15곳.
+
+```json
+[
+  { "id": "12345678", "name": "○○공인중개사사무소", "distanceMeters": 120,
+    "roadName": "서울 마포구 ○○로 1", "phone": "02-000-0000", "placeUrl": "http://place.map.kakao.com/12345678" }
+]
+```
+
+- REST API 키는 서버(`.env`의 `KAKAO_REST_API_KEY`)에만 두고 프론트는 이 API를 거친다. 지도·로드뷰용 JavaScript 키와 다른 키
+- `roadName`은 도로명 주소, 없으면 지번 주소. `phone`이 없으면 `null`
+- 에러: 404(없는 골목), 502(카카오 호출 실패), 503(키가 없음). 프론트는 실패하면 "카카오맵에서 찾아보기" 링크를 보여 줌
+
+### POST /api/alleys/{code}/inquiry-draft
+
+```json
+{ "category": "CAFE", "budget": "FROM_10M_TO_30M", "attempt": 0 }
+```
+
+→ `{ "message": "안녕하세요, …", "source": "ai" }`
+
+- Claude가 골목 이름·업종·예산 면적·입주 희망 시기(다음 달부터 두 달)만으로 2~3문장 문의 문자를 쓴다. 시스템 프롬프트: `backend/src/main/resources/prompts/inquiry-system.md`
+- `attempt`는 "다시 만들기" 횟수. 같은 조건은 버전 5개까지만 새로 만들고 서버 메모리에 기억해 돌려쓴다 (로그인 없이 쓸 수 있어 Claude 호출 수를 묶어 둠)
+- LLM 키가 없거나 생성에 실패하면 기본 문장으로 대신하고 `source`가 `template`
+- 에러: 400(`category` 없음), 404(없는 골목), 503(R-ONE 시세 없음)
 

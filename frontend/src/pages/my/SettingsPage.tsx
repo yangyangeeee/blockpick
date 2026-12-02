@@ -136,7 +136,7 @@ function SettingsPage() {
             onClick={() => setOpenTerm("privacy")}
           />
           <SettingsRow
-            label="앱 버전"
+            label="서비스 버전"
             trailing={
               <span className={`font-display ${styles.value}`}>
                 {APP_VERSION}

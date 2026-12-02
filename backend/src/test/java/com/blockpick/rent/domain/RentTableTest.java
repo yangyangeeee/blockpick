@@ -59,6 +59,26 @@ class RentTableTest {
         assertThat(new RentEstimate(45.1, RentBasis.REGION, QUARTER).monthlyRentManWon()).isEqualTo(149);
     }
 
+    @Test
+    @DisplayName("공간 화면 시세는 상권의 1층 공실률과 임대료, 매핑이 없으면 서울 전체")
+    void regionStats() {
+        RentTable table = RentTable.of(QUARTER,
+                List.of(new DistrictRentStat(520001, QUARTER, new BigDecimal("4.82"), null, new BigDecimal("36.67")),
+                        new DistrictRentStat(RoneRegion.SEOUL_CODE, QUARTER, new BigDecimal("4.90"), null,
+                                new BigDecimal("53.08"))),
+                List.of(mapping(520001, SEOGYO, "상")));
+
+        RegionRentStats region = table.regionStats(SEOGYO).orElseThrow();
+        RegionRentStats seoul = table.regionStats("99999999").orElseThrow();
+
+        assertThat(region.regionCodes()).containsExactly(520001);
+        assertThat(region.vacancyRate1f()).isEqualTo(4.82);
+        assertThat(region.basis()).isEqualTo(RentBasis.REGION);
+        assertThat(seoul.basis()).isEqualTo(RentBasis.SEOUL_AVERAGE);
+        assertThat(seoul.rentPerM2()).isEqualTo(53.08);
+        assertThat(RentTable.empty().regionStats(SEOGYO)).isEmpty();
+    }
+
     private DistrictRentStat stat(int region, String rent) {
         return new DistrictRentStat(region, QUARTER, null, null, rent == null ? null : new BigDecimal(rent));
     }

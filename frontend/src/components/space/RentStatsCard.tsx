@@ -7,20 +7,33 @@ interface RentStatsCardProps {
   stats: RentStats;
 }
 
+const EMPTY_VALUE = "—";
+
+// 비교할 직전 분기가 없으면 변화 대신 출처를 보여 줌
+function describeChange(
+  change: number | null,
+  unit: string,
+  basisNote: string,
+): string {
+  return change === null ? basisNote : formatSignedChange(change, unit);
+}
+
 function RentStatsCard({ stats }: RentStatsCardProps) {
+  const basisNote =
+    stats.basis === "SEOUL_AVERAGE" ? "서울 평균 · R-ONE" : "상권 평균 · R-ONE";
   const items = [
     {
       label: "1층 공실률",
-      value: stats.vacancyRate,
-      unit: "%",
-      note: formatSignedChange(stats.vacancyRateChange, "%p"),
-      good: stats.vacancyRateChange < 0,
+      value: stats.vacancyRate ?? EMPTY_VALUE,
+      unit: stats.vacancyRate === null ? "" : "%",
+      note: describeChange(stats.vacancyRateChange, "%p", basisNote),
+      good: stats.vacancyRateChange !== null && stats.vacancyRateChange < 0,
     },
     {
       label: "㎡당 월 임대료",
-      value: stats.rentPerSqm,
-      unit: "만원",
-      note: formatSignedChange(stats.rentChangeRate, "%"),
+      value: stats.rentPerSqm ?? EMPTY_VALUE,
+      unit: stats.rentPerSqm === null ? "" : "만원",
+      note: describeChange(stats.rentChangeRate, "%", basisNote),
       good: false,
     },
     {

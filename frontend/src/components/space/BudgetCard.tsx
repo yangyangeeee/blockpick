@@ -4,7 +4,7 @@ import styles from "./BudgetCard.module.css";
 
 interface BudgetCardProps {
   estimate: BudgetEstimate | null;
-  rentPerSqm: number;
+  rentPerSqm: number | null;
   onEnterConditions: () => void;
 }
 
