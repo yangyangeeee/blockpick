@@ -60,7 +60,6 @@ public class RecommendationService {
         Quarter base = latestQuarter();
         String conditionsJson = jsonMapper.writeValueAsString(conditions);
         String conditionHash = ConditionHasher.sha256(SCORING_VERSION + ":" + conditionsJson);
-        // 같은 조건이 동시에 들어와도(연속 클릭 등) 추천을 한 건만 만들도록 저장이 끝날 때까지 기다리게 함
         Long id = creationLocks.withLock(conditionHash + base.code(), () -> new TransactionTemplate(transactionManager)
                 .execute(status -> findOrSave(conditions, conditionsJson, conditionHash, base)));
         recommendationReasonService.fillMissingReasons(id);

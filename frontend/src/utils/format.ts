@@ -30,11 +30,6 @@ export function formatPeopleParts(count: number): CountParts {
   return { value: toShortDecimal(count / TEN_THOUSAND), unit: "만 명" };
 }
 
-export function formatMonthDay(isoDate: string): string {
-  const [, month, date] = isoDate.split("-").map(Number);
-  return `${month}.${date}`;
-}
-
 export function formatKoreanDate(isoDate: string): string {
   const date = new Date(isoDate);
   return `${date.getMonth() + 1}월 ${date.getDate()}일`;

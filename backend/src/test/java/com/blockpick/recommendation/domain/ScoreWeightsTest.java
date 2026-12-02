@@ -51,4 +51,14 @@ class ScoreWeightsTest {
         assertThat(ScoreWeights.of(List.of(), OperationType.POPUP).of(Indicator.STABILITY)).isEqualTo(12.5);
         assertThat(ScoreWeights.of(List.of(), OperationType.PERMANENT).of(Indicator.STABILITY)).isEqualTo(37.5);
     }
+
+    @Test
+    @DisplayName("뜨는 골목 순위는 성장률에 +30")
+    void trend() {
+        ScoreWeights weights = ScoreWeights.trend();
+
+        assertThat(weights.of(Indicator.GROWTH)).isEqualTo(50);
+        assertThat(weights.of(Indicator.FOOT_TRAFFIC)).isEqualTo(30);
+        assertThat(weights.total()).isEqualTo(130);
+    }
 }

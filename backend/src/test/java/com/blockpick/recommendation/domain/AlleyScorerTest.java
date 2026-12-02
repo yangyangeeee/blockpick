@@ -74,6 +74,19 @@ class AlleyScorerTest {
         assertThat(scored.budgetPenalty()).isEqualTo(20.0);
     }
 
+    @Test
+    @DisplayName("rankAll은 구 구분 없이 서울 전체를 점수순으로")
+    void rankAllAcrossSeoul() {
+        List<AlleyIndicators> all = List.of(
+                indicators("A", MAPO, 100, 1, 0.01, 0.1),
+                indicators("B", MAPO, 300, 3, 0.03, 0.3),
+                indicators("C", GANGNAM, 500, 0.5, 0.005, 0.5));
+
+        List<ScoredAlley> ranked = AlleyScorer.rankAll(all, BASE_WEIGHTS, Budget.UNDECIDED);
+
+        assertThat(ranked).extracting(scored -> scored.source().alleyCode()).containsExactly("C", "A", "B");
+    }
+
     private AlleyIndicators indicators(String code, String guCode, double footTraffic, double competition,
             double closeRate, double growth) {
         Map<Indicator, Double> values = new EnumMap<>(Indicator.class);

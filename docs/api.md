@@ -21,6 +21,7 @@
 |---|---|
 | 400 Bad Request | 파라미터 형식이 올바르지 않음 (예: 없는 enum 값) |
 | 404 Not Found | 요청한 리소스가 없음 |
+| 503 Service Unavailable | 지금 처리할 수 없음 (AI 설명 생성 실패, 순위 계산 전 등) |
 
 ---
 
@@ -29,7 +30,11 @@
 | 메서드 | URL | 설명 |
 |---|---|---|
 | GET | `/api/health` | 서버 상태 확인 |
-| GET | `/api/alleys/{code}` | 골목 상세 (기본 정보, 요일·시간대 유동인구, 업종 경쟁 점포 수) |
+| GET | `/api/alleys/{code}` | 골목 상세 (기본 정보, 요일·시간대 유동인구, 업종 경쟁 점포 수, 순위 점수) |
+| GET | `/api/alleys/trending` | 홈 "뜨는 골목" 상위 5곳 |
+| GET | `/api/alleys/ranking` | 업종·자치구별 골목 순위 (상위 50곳, 순위 변동) |
+| GET | `/api/alleys/popular` | 유동인구 많은 골목 상위 5곳 |
+| GET | `/api/alleys/search` | 골목 이름·행정동·자치구 검색 |
 | POST | `/api/recommendations` | 조건으로 추천 생성 (상위 3곳 저장 + AI 설명 생성) |
 | GET | `/api/recommendations/{id}` | 추천 결과 조회 |
 | POST | `/api/recommendations/{id}/reasons` | 비어 있는 AI 설명 다시 만들기 |
@@ -70,7 +75,7 @@
   "address": "마포구 연남동",
   "districtNameEn": "Mapo-gu",
   "description": null,
-  "weeklyScore": null,
+  "weeklyScore": 75,
   "photoUrl": null,
   "keywords": null,
   "lat": 37.563765,
@@ -98,7 +103,7 @@
 | `address` | string | `자치구 행정동` |
 | `districtNameEn` | string | 자치구 영문 이름. 모르는 코드면 `Seoul` |
 | `description` | string \| null | 골목 소개. LLM 단계 전까지 `null` |
-| `weeklyScore` | number \| null | 주간 점수 0~100. 순위 단계 전까지 `null` |
+| `weeklyScore` | number \| null | 최신 분기 순위 점수 0~100 (`category` 기준, 없으면 전 업종). 순위 계산 전이면 `null`. 이름은 화면 호환을 위해 유지 |
 | `photoUrl` | string \| null | 대표 사진. 없으면 `null` (프론트 기본 이미지) |
 | `keywords` | string[] \| null | 동네 키워드. LLM 단계 전까지 `null` |
 | `lat`, `lng` | number | 위도·경도 (WGS84, 소수점 6자리) |
@@ -129,6 +134,163 @@
 |---|---|---|
 | 400 | `category`가 위 6개 값이 아님 | `{ "message": "요청 값이 올바르지 않아요" }` |
 | 404 | 없는 `code` | `{ "message": "골목을 찾을 수 없어요" }` |
+
+---
+
+## GET /api/alleys/trending
+
+홈 화면 "뜨는 골목". 전 업종 기준 서울 상위 5곳.
+
+### 응답 200
+
+```json
+{
+  "basePeriod": "2026 Q2",
+  "alleys": [
+    {
+      "alleyId": "3110578",
+      "rank": 1,
+      "name": "염리동 · 대흥역 2번",
+      "address": "마포구 염리동",
+      "score": 92,
+      "summary": "유동인구가 서울 상위 2%예요",
+      "photoUrl": null
+    }
+  ]
+}
+```
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `basePeriod` | string | 순위를 계산한 데이터 분기 |
+| `alleys[].rank` | number | 서울 전체 순위 |
+| `alleys[].score` | number | 순위 점수 0~100 (아래 "순위 계산 규칙") |
+| `alleys[].summary` | string | 가장 강한 지표 한 줄 (추천 결과의 `summary`와 같은 규칙) |
+
+### 에러
+
+| 상태 코드 | 조건 | 응답 |
+|---|---|---|
+| 503 | 순위를 아직 계산하지 않음 (서버 첫 시작 직후) | `{ "message": "골목 순위를 준비하고 있어요. 잠시 후 다시 시도해 주세요" }` |
+
+---
+
+## GET /api/alleys/ranking
+
+순위 화면. 업종·자치구별 상위 50곳과 직전 분기 대비 순위 변동.
+
+### 요청
+
+| 위치 | 이름 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| query | `category` | string | X | 업종 6개 값. 없으면 전 업종 기준 (`ETC`와 같은 순위) |
+| query | `district` | string | X | 자치구 코드 5자리 (예: `11440`). 없으면 서울 전체 |
+
+### 응답 200
+
+```json
+{
+  "basePeriod": "2026 Q2",
+  "regionName": "마포구",
+  "totalCount": 51,
+  "alleys": [
+    {
+      "alleyId": "3110548",
+      "rank": 1,
+      "name": "아현동 · 마포구청역 4번",
+      "districtName": "마포구",
+      "score": 79,
+      "rankChange": 3,
+      "photoUrl": null
+    }
+  ]
+}
+```
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `regionName` | string | 자치구 이름. `district`가 없으면 `서울` |
+| `totalCount` | number | 지역 안 전체 골목 수 (`alleys`는 최대 50곳) |
+| `alleys[].rank` | number | 고른 지역 안에서의 순위 |
+| `alleys[].rankChange` | number \| `"NEW"` | 직전 분기 같은 지역·업종 순위 − 현재 순위. 오르면 양수, 내리면 음수, 직전 분기에 없던 골목은 `"NEW"` |
+
+### 에러
+
+| 상태 코드 | 조건 | 응답 |
+|---|---|---|
+| 400 | `category`가 6개 값이 아님 | `{ "message": "요청 값이 올바르지 않아요" }` |
+| 404 | 골목이 없는 `district` | `{ "message": "자치구를 찾을 수 없어요" }` |
+| 503 | 순위 계산 전 | `trending`과 같음 |
+
+---
+
+## GET /api/alleys/popular
+
+검색 시작 화면. 하루 평균 유동인구 상위 5곳과 직전 분기 대비 순위 변동. 검색 기록을 쌓기 전까지는 "많이 찾는" 대신 유동인구 순위를 쓴다.
+
+### 응답 200
+
+```json
+{
+  "basePeriod": "2026 Q2",
+  "alleys": [
+    { "rank": 1, "alleyId": "3110656", "name": "화곡1동 · 까치산역 3번", "districtName": "강서구", "change": 0 }
+  ]
+}
+```
+
+`change`는 `ranking`의 `rankChange`와 같은 규칙. 에러는 503(순위 계산 전)만 있음.
+
+---
+
+## GET /api/alleys/search
+
+골목 이름·행정동·자치구로 검색. 지역(자치구·행정동) 검색은 프론트가 자체 목록으로 처리하고, 이 API는 골목만 돌려준다.
+
+### 요청
+
+| 위치 | 이름 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| query | `q` | string | X | 검색어. 공백은 무시 (`연 남` = `연남`). 비어 있으면 빈 배열 |
+| query | `category` | string | X | 점수·태그를 계산할 업종. 없으면 전 업종 |
+| query | `sort` | string | X | `FIT`(기본, 순위 점수순) `FOOT_TRAFFIC`(유동인구 많은 순) `RENT`(예상 임대료 낮은 순, 값 없으면 뒤로) `COMPETITION`(같은 업종 점포 적은 순) |
+
+### 응답 200
+
+```json
+{
+  "basePeriod": "2026 Q2",
+  "alleys": [
+    {
+      "alleyId": "3110551",
+      "name": "연남동 · 마포FM",
+      "address": "마포구 연남동",
+      "score": 63,
+      "tags": ["폐업률이 낮은 편 (서울 상위 3%)", "20·30대·개인 매장 비중 서울 상위 12%"],
+      "photoUrl": null
+    }
+  ]
+}
+```
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `alleys` | array | 최대 20곳. 같은 정렬 값이면 순위 점수순 |
+| `alleys[].tags` | string[] | 강한 지표 근거 최대 2개 (추천 결과의 `highlights`와 같은 규칙). 없으면 `[]` |
+
+### 에러
+
+| 상태 코드 | 조건 | 응답 |
+|---|---|---|
+| 400 | `category`·`sort`가 허용 값이 아님 | `{ "message": "요청 값이 올바르지 않아요" }` |
+| 503 | 순위 계산 전 | `trending`과 같음 |
+
+### 순위 계산 규칙
+
+- 추천과 같은 점수 엔진(아래 "점수 계산 규칙")을 조건 없이 쓰고, **성장성에 +30**을 더해 "뜨는" 골목을 앞으로 올린다. 가중치: 유동인구 30, 경쟁도 25, 안정성 25, 성장성 50 (운영 형태는 `TEMPORARY`, 예산 감점 없음)
+- 업종 6개 각각 서울 1,090곳 전체 순위를 매겨 `alley_trend`에 저장한다. 순위 변동을 보여 주려고 최신 분기와 직전 분기를 함께 계산한다
+- 자치구 순위는 서울 순위를 그 구 골목만 남겨 다시 센 값
+- 계산 시점: 서버 시작 시 최신 분기 순위가 없으면 계산, 이후 매월 1일 04:30(R-ONE 수집 04:00 뒤) 다시 계산 (`application.yml`의 `trend.*`). 실패해도 서버는 뜨고 로그만 남긴다
 
 ---
 

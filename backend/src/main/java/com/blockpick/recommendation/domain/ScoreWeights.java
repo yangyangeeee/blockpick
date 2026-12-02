@@ -14,6 +14,14 @@ public record ScoreWeights(Map<Indicator, Double> values) {
         Set<Indicator> prioritized = priorities.stream()
                 .flatMap(priority -> priority.indicator().stream())
                 .collect(Collectors.toSet());
+        return withBonus(prioritized, operationType);
+    }
+
+    public static ScoreWeights trend() {
+        return withBonus(Set.of(Indicator.GROWTH), OperationType.TEMPORARY);
+    }
+
+    private static ScoreWeights withBonus(Set<Indicator> prioritized, OperationType operationType) {
         Map<Indicator, Double> values = new EnumMap<>(Indicator.class);
         for (Indicator indicator : Indicator.values()) {
             double weight = indicator.getBaseWeight() + (prioritized.contains(indicator) ? PRIORITY_BONUS : 0);

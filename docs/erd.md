@@ -1,4 +1,4 @@
-# BlockPick ERD v1.3
+# BlockPick ERD v1.4
 
 > 기준 파일: `db/sql/01_schema.sql` · 기준일: 2026-12-02 · 원본: 서울시 상권분석서비스 6종 + 서울시 역사마스터 정보 + 한국부동산원 R-ONE
 > 이 문서와 SQL이 다르면 SQL이 맞음. 스키마를 바꾸면 이 문서도 같이 고칠 것.
@@ -28,7 +28,7 @@
 | district_rent_stat | 69 | R-ONE API (서버 시작 시 비어 있으면 수집, 매월 1일 갱신) | ✅ 적재 |
 | users · saved_alley | 0 | 회원가입·저장 API | ⬜ 6단계 |
 | recommendation · recommendation_item | 0 | 추천 API | ⬜ 3~4단계 |
-| alley_trend | 0 | 분기 배치로 순위 계산 | ⬜ 5단계 |
+| alley_trend | 13,062 | 분기 배치로 순위 계산 (서버 시작 시 비어 있으면, 매월 1일 04:30) | ✅ 적재 |
 
 ## 다이어그램
 
@@ -160,9 +160,11 @@ erDiagram
     }
     alley_trend {
         char quarter PK
+        varchar category_code PK "ETC = 전체"
         char alley_code PK, FK
-        smallint trend_rank
+        smallint trend_rank "서울 전체 순위"
         decimal score
+        json score_detail
     }
     alley ||--o{ alley_population : "분기별 유동인구"
     alley ||--o{ alley_store_stat : "분기·업종별 점포"
@@ -235,6 +237,7 @@ erDiagram
 | 수도권 역을 모두 남김 | 서울 경계 근처 골목은 경기·인천 역이 더 가까울 수 있음 |
 | 같은 이름 역을 거리로 구분 | 5호선 양평과 경의중앙선 양평은 이름이 같지만 53km 떨어짐. 1km 안의 같은 이름만 한 역으로 봄 |
 | `alley_trend` 미리 계산 | 원천 데이터가 분기 단위라 요청마다 계산할 필요가 없음 |
+| `alley_trend`에 업종·`score_detail` 저장 | 업종마다 경쟁도·안정성이 달라 순위가 다름. 근거 JSON을 같이 두면 검색 정렬(유동인구·임대료·경쟁)과 요약 문구를 다시 계산하지 않아도 됨 |
 
 ## 테이블 명세
 
@@ -444,9 +447,11 @@ erDiagram
 | 컬럼 | 타입 | NULL | 키 | 설명 |
 |---|---|---|---|---|
 | quarter | char(5) | N | PK |  |
+| category_code | varchar(10) | N | PK | `CAFE` 등 6개. `ETC`는 전 업종 합계라 "전체" 순위로 사용 |
 | alley_code | char(7) | N | PK,FK |  |
-| trend_rank | smallint(6) | N |  |  |
-| score | decimal(5,2) | N |  |  |
+| trend_rank | smallint(6) | N | UK | 서울 전체 순위. (quarter, category_code, trend_rank) 유니크 |
+| score | decimal(5,2) | N |  | 0~100 |
+| score_detail | json | N |  | 지표별 백분위·가중치 (`recommendation_item.score_detail`과 같은 형식) |
 
 
 ## 아직 없는 것 (2차)
@@ -460,6 +465,7 @@ erDiagram
 | 버전 | 날짜 | 내용 |
 |---|---|---|
 | v1 | 2026-12-02 | 최초 작성 (테이블 12개) |
+| v1.4 | 2026-12-02 | `alley_trend`에 `category_code`(PK)·`score_detail` 추가 |
 | v1.3 | 2026-12-02 | `subway_station`, `alley_transit` 추가 (역사마스터, 가장 가까운 역·거리) |
 | v1.2 | 2026-12-02 | `alley_facility` 추가 (집객시설-상권, 접근성 지표용) |
 | v1.1 | 2026-12-02 | `rone_region`, `alley_trend` 추가 / 추천에 `claim_token`·`condition_hash`·`base_quarter`, 추천 항목에 `score_detail`·`caution_text`·`reason_source` 추가 / `users`에 `nickname`·`preferred_category_code`·`updated_at` 추가 / `rank` → `item_rank` |

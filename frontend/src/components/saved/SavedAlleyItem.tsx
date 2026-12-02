@@ -19,7 +19,7 @@ function describeChange(change: number) {
 
 const SCORE_BASIS_LABELS: Record<ScoreBasis, string> = {
   conditions: "내 조건",
-  weekly: "주간 점수",
+  weekly: "분기 점수",
 };
 
 function SavedAlleyItem({ alley, scoreChange, onUnsave }: SavedAlleyItemProps) {

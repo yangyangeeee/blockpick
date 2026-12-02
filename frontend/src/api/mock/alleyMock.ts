@@ -1,14 +1,8 @@
 import { DAYS_OF_WEEK } from "../../constants/alley";
 import { SEARCHABLE_AREAS } from "../../constants/areas";
 import { CATEGORY_OPTIONS } from "../../constants/survey";
-import type {
-  AlleyDetail,
-  HourRange,
-  WeeklyAlleys,
-  WeeklyRanking,
-} from "../../types/alley";
+import type { AlleyDetail, HourRange } from "../../types/alley";
 import type { Area } from "../../types/area";
-import type { RankChange } from "../../types/search";
 import type { AlleyRecommendation } from "../../types/recommendation";
 import type { Budget, Category, SurveyAnswers } from "../../types/survey";
 import { getWeekendAverage } from "../../utils/alley";
@@ -249,15 +243,7 @@ const OTHER_ALLEYS: MockAlley[] = [
   },
 ];
 
-export const ALL_NAMED_ALLEYS = [...MAPO_ALLEYS, ...OTHER_ALLEYS];
-
-const WEEKLY_ALLEY_IDS: string[] = [
-  "mock-seongsu-yeonmujang",
-  "mock-yeonnam-forest",
-  "mock-mangwon-poeun",
-  "mock-ikseon",
-  "mock-euljiro-3ga",
-];
+const ALL_NAMED_ALLEYS = [...MAPO_ALLEYS, ...OTHER_ALLEYS];
 
 const GENERIC_ALLEY_ID = /^mock-(.+)-(\d+)$/;
 
@@ -394,95 +380,5 @@ export function loadMockAlleyDetail(
     competitorCount: getCompetitorCount(alley, category),
     areaM2: null,
     keywords: alley.keywords,
-  };
-}
-
-export function getWeekStartDate(today: Date): string {
-  const monday = new Date(today);
-  const daysSinceMonday = (today.getDay() + 6) % 7;
-  monday.setDate(today.getDate() - daysSinceMonday);
-  const month = String(monday.getMonth() + 1).padStart(2, "0");
-  const date = String(monday.getDate()).padStart(2, "0");
-  return `${monday.getFullYear()}-${month}-${date}`;
-}
-
-export function loadMockWeeklyAlleys(): WeeklyAlleys {
-  const weeklyAlleys = ALL_NAMED_ALLEYS.filter((alley) =>
-    WEEKLY_ALLEY_IDS.includes(alley.alleyId),
-  ).sort((a, b) => b.weeklyScore - a.weeklyScore);
-  const alleys = weeklyAlleys.map((alley, index) => {
-    return {
-      alleyId: alley.alleyId,
-      rank: index + 1,
-      name: alley.name,
-      address: alley.address,
-      score: alley.weeklyScore,
-      summary: alley.summary,
-      photoUrl: null,
-    };
-  });
-  return { weekStartDate: getWeekStartDate(new Date()), alleys };
-}
-
-const SEOUL_NAME = "서울";
-const SEOUL_ALLEY_COUNT = 1012;
-const CATEGORY_SCORE_SPREAD = 9;
-
-const MOCK_RANK_CHANGES: Record<string, RankChange> = {
-  "mock-hongdae-walk": 1,
-  "mock-yeonnam-forest": 2,
-  "mock-mangwon-poeun": "NEW",
-  "mock-ikseon": -1,
-  "mock-euljiro-3ga": -1,
-};
-
-function findDistrictArea(districtCode: string) {
-  return SEARCHABLE_AREAS.find(
-    (area) => area.kind === "DISTRICT" && area.districtCode === districtCode,
-  );
-}
-
-function getCategoryScore(alley: MockAlley, category: Category | null) {
-  if (!category) return alley.weeklyScore;
-  const seed = [...`${alley.alleyId}${category}`].reduce(
-    (sum, char) => sum + char.charCodeAt(0),
-    0,
-  );
-  const offset = (seed % CATEGORY_SCORE_SPREAD) - (CATEGORY_SCORE_SPREAD >> 1);
-  return alley.weeklyScore + offset;
-}
-
-export function listMockRankingDistricts() {
-  const codes = new Set(ALL_NAMED_ALLEYS.map((alley) => alley.districtCode));
-  return [...codes]
-    .map((code) => findDistrictArea(code))
-    .filter((area) => area !== undefined)
-    .map((area) => ({ code: area.districtCode, name: area.name }));
-}
-
-export function loadMockWeeklyRanking(
-  category: Category | null,
-  districtCode: string | null,
-): WeeklyRanking {
-  const district = districtCode ? findDistrictArea(districtCode) : undefined;
-  const alleys = ALL_NAMED_ALLEYS.filter(
-    (alley) => !district || alley.districtCode === district.districtCode,
-  )
-    .map((alley) => ({ alley, score: getCategoryScore(alley, category) }))
-    .sort((a, b) => b.score - a.score)
-    .map(({ alley, score }, index) => ({
-      alleyId: alley.alleyId,
-      rank: index + 1,
-      name: alley.name,
-      districtName: findDistrictArea(alley.districtCode)?.name ?? "",
-      score,
-      rankChange: MOCK_RANK_CHANGES[alley.alleyId] ?? 0,
-      photoUrl: null,
-    }));
-  return {
-    weekStartDate: getWeekStartDate(new Date()),
-    regionName: district?.name ?? SEOUL_NAME,
-    totalCount: district?.alleyCount ?? SEOUL_ALLEY_COUNT,
-    alleys,
   };
 }

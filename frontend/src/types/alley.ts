@@ -40,7 +40,7 @@ export interface WeeklyAlley {
 }
 
 export interface WeeklyAlleys {
-  weekStartDate: string;
+  basePeriod: string;
   alleys: WeeklyAlley[];
 }
 
@@ -67,7 +67,7 @@ export interface RankedAlley {
 }
 
 export interface WeeklyRanking {
-  weekStartDate: string;
+  basePeriod: string;
   regionName: string;
   totalCount: number;
   alleys: RankedAlley[];

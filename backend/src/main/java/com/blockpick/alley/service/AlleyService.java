@@ -11,6 +11,7 @@ import com.blockpick.alley.repository.AlleyPopulationRepository;
 import com.blockpick.alley.repository.AlleyRepository;
 import com.blockpick.alley.repository.AlleyStoreStatRepository;
 import com.blockpick.global.exception.NotFoundException;
+import com.blockpick.trend.service.TrendService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,11 +25,13 @@ public class AlleyService {
     private final AlleyRepository alleyRepository;
     private final AlleyPopulationRepository alleyPopulationRepository;
     private final AlleyStoreStatRepository alleyStoreStatRepository;
+    private final TrendService trendService;
 
     public AlleyDetailResponse getAlleyDetail(String code, BusinessCategory category) {
         Alley alley = alleyRepository.findById(code)
                 .orElseThrow(() -> new NotFoundException(ALLEY_NOT_FOUND_MESSAGE));
-        return AlleyDetailResponse.of(alley, findLatestPopulation(code), countCompetitors(code, category));
+        return AlleyDetailResponse.of(alley, findLatestPopulation(code), countCompetitors(code, category),
+                trendService.scoreOf(code, category));
     }
 
     private AlleyPopulation findLatestPopulation(String alleyCode) {

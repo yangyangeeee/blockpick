@@ -25,6 +25,7 @@ import com.blockpick.alley.repository.AlleyPopulationRepository;
 import com.blockpick.alley.repository.AlleyRepository;
 import com.blockpick.alley.repository.AlleyStoreStatRepository;
 import com.blockpick.global.exception.NotFoundException;
+import com.blockpick.trend.service.TrendService;
 
 @ExtendWith(MockitoExtension.class)
 class AlleyServiceTest {
@@ -41,6 +42,9 @@ class AlleyServiceTest {
     @Mock
     private AlleyStoreStatRepository alleyStoreStatRepository;
 
+    @Mock
+    private TrendService trendService;
+
     @InjectMocks
     private AlleyService alleyService;
 
@@ -49,6 +53,7 @@ class AlleyServiceTest {
     void getAlleyDetail() {
         Alley alley = sampleAlley();
         givenLatestPopulation(alley, populationBuilder(alley).build());
+        given(trendService.scoreOf(ALLEY_CODE, null)).willReturn(87);
 
         AlleyDetailResponse response = alleyService.getAlleyDetail(ALLEY_CODE, null);
 
@@ -58,7 +63,7 @@ class AlleyServiceTest {
         assertThat(response.districtNameEn()).isEqualTo("Mapo-gu");
         assertThat(response.footTrafficPeriod()).isEqualTo("2026 Q2");
         assertThat(response.description()).isNull();
-        assertThat(response.weeklyScore()).isNull();
+        assertThat(response.weeklyScore()).isEqualTo(87);
         assertThat(response.keywords()).isNull();
     }
 

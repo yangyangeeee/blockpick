@@ -1,15 +1,10 @@
 import type { AlleyDetail, WeeklyAlleys, WeeklyRanking } from "../types/alley";
 import type { Category } from "../types/survey";
+import { SEARCHABLE_AREAS } from "../constants/areas";
 import { ApiError, assertOnline, getJson } from "./client";
-import {
-  listMockRankingDistricts,
-  loadMockAlleyDetail,
-  loadMockWeeklyAlleys,
-  loadMockWeeklyRanking,
-} from "./mock/alleyMock";
+import { loadMockAlleyDetail } from "./mock/alleyMock";
 import { waitWithAbort } from "./mock/recommendationMock";
 
-const MOCK_HOME_DELAY_MS = 700;
 const MOCK_DETAIL_DELAY_MS = 400;
 
 const NOT_FOUND_STATUS = 404;
@@ -41,9 +36,7 @@ export async function getAlleyDetail(
 
 export async function getWeeklyAlleys(): Promise<WeeklyAlleys> {
   assertOnline();
-  await waitWithAbort(MOCK_HOME_DELAY_MS);
-  assertOnline();
-  return loadMockWeeklyAlleys();
+  return getJson<WeeklyAlleys>("/alleys/trending");
 }
 
 export async function getWeeklyRanking(
@@ -51,11 +44,15 @@ export async function getWeeklyRanking(
   districtCode: string | null,
 ): Promise<WeeklyRanking> {
   assertOnline();
-  await waitWithAbort(MOCK_DETAIL_DELAY_MS);
-  assertOnline();
-  return loadMockWeeklyRanking(category, districtCode);
+  const params = new URLSearchParams();
+  if (category) params.set("category", category);
+  if (districtCode) params.set("district", districtCode);
+  const query = params.size > 0 ? `?${params}` : "";
+  return getJson<WeeklyRanking>(`/alleys/ranking${query}`);
 }
 
 export function getRankingDistricts() {
-  return listMockRankingDistricts();
+  return SEARCHABLE_AREAS.filter((area) => area.kind === "DISTRICT").map(
+    (area) => ({ code: area.districtCode, name: area.name }),
+  );
 }

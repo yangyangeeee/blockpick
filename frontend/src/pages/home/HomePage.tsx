@@ -9,7 +9,6 @@ import TopBarMain from "../../components/layout/TopBarMain";
 import useWeeklyAlleys from "../../hooks/useWeeklyAlleys";
 import { ROUTE_PATHS, toAlleyDetailPath } from "../../routes/paths";
 import type { WeeklyAlleys } from "../../types/alley";
-import { formatMonthDay } from "../../utils/format";
 import styles from "./HomePage.module.css";
 
 interface WeeklyRankingProps {
@@ -23,8 +22,8 @@ function WeeklyRanking({ weekly, onViewAll }: WeeklyRankingProps) {
   return (
     <>
       <header className={styles.intro}>
-        <Label>WEEKLY ALLEY · {formatMonthDay(weekly.weekStartDate)}</Label>
-        <h1 className={styles.title}>이번 주,{"\n"}골목이 움직인다</h1>
+        <Label>TRENDING ALLEY · {weekly.basePeriod}</Label>
+        <h1 className={styles.title}>분기마다,{"\n"}골목이 움직인다</h1>
         <p className={styles.description}>
           유동인구와 개·폐업 데이터로 고른{"\n"}창업하기 좋은 골목{" "}
           {weekly.alleys.length}곳
@@ -36,7 +35,7 @@ function WeeklyRanking({ weekly, onViewAll }: WeeklyRankingProps) {
       {others.length > 0 && (
         <section className={styles.ranking}>
           <div className={styles.rankingHeader}>
-            <h2 className={styles.rankingTitle}>이번 주 순위</h2>
+            <h2 className={styles.rankingTitle}>분기 순위</h2>
             <button
               type="button"
               className={styles.viewAll}

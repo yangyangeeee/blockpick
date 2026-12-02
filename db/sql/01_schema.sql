@@ -1,4 +1,4 @@
--- BlockPick 스키마 v1.3 (docs/erd.md 기준)
+-- BlockPick 스키마 v1.4 (docs/erd.md 기준)
 -- v1 → v1.1 변경
 --   1) rone_region 추가: R-ONE 상권 코드표. 서울 전체(500002)도 한 줄로 넣어 "서울 평균" 대체값을 같은 방식으로 조회
 --   2) rone_region_dong: region_name 제거(rone_region으로 정규화), rone_region FK 추가
@@ -10,6 +10,8 @@
 --   7) alley_facility 추가: 집객시설-상권. 접근성 지표(버스정거장·지하철역)와 상세 화면 표시용
 -- v1.2 → v1.3 변경
 --   8) subway_station, alley_transit 추가: 역사마스터 좌표로 골목별 가장 가까운 역과 거리를 미리 계산
+-- v1.3 → v1.4 변경
+--   9) alley_trend: 업종별 순위(category_code)와 점수 근거(score_detail) 추가
 SET NAMES utf8mb4;
 
 -- =========================================================
@@ -231,13 +233,15 @@ CREATE TABLE recommendation_item (
     CONSTRAINT fk_item_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
 );
 
--- 홈 "이번 주 뜨는 골목". 원천 데이터가 분기 단위라 분기마다 한 번 계산해 저장함
+-- 홈 "뜨는 골목"·순위·검색. 원천 데이터가 분기 단위라 분기·업종마다 한 번 계산해 저장함
 CREATE TABLE alley_trend (
-    quarter    CHAR(5)      NOT NULL,
-    alley_code CHAR(7)      NOT NULL,
-    trend_rank SMALLINT     NOT NULL,
-    score      DECIMAL(5,2) NOT NULL,
-    PRIMARY KEY (quarter, alley_code),
-    UNIQUE KEY uk_trend_rank (quarter, trend_rank),
+    quarter       CHAR(5)      NOT NULL,
+    category_code VARCHAR(10)  NOT NULL COMMENT 'CAFE·FOOD 등. ETC는 전 업종 합계라 "전체" 순위로 사용',
+    alley_code    CHAR(7)      NOT NULL,
+    trend_rank    SMALLINT     NOT NULL COMMENT '서울 전체 순위',
+    score         DECIMAL(5,2) NOT NULL COMMENT '0~100',
+    score_detail  JSON         NOT NULL COMMENT '지표별 백분위·가중치',
+    PRIMARY KEY (quarter, category_code, alley_code),
+    UNIQUE KEY uk_trend_rank (quarter, category_code, trend_rank),
     CONSTRAINT fk_trend_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
-) COMMENT '5단계에서 채움';
+) COMMENT '분기 배치로 채움';

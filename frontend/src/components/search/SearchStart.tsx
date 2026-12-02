@@ -4,7 +4,6 @@ import { SEARCH_TOPICS } from "../../constants/search";
 import usePopularAlleys from "../../hooks/usePopularAlleys";
 import { toAlleyDetailPath } from "../../routes/paths";
 import type { RankChange } from "../../types/search";
-import { formatMonthDay } from "../../utils/format";
 import Tag from "../Tag";
 import styles from "./SearchStart.module.css";
 
@@ -74,10 +73,8 @@ function SearchStart({
       {popular && (
         <section className={styles.section}>
           <div className={styles.header}>
-            <h2 className={styles.title}>지금 많이 찾는 골목</h2>
-            <p className={styles.headerMeta}>
-              {formatMonthDay(popular.baseDate)} 기준
-            </p>
+            <h2 className={styles.title}>유동인구 많은 골목</h2>
+            <p className={styles.headerMeta}>{popular.basePeriod} 기준</p>
           </div>
           <ol className={styles.ranking}>
             {popular.alleys.map((alley) => {

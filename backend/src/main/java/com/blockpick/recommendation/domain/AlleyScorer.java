@@ -15,13 +15,18 @@ public final class AlleyScorer {
 
     public static List<ScoredAlley> rank(List<AlleyIndicators> allAlleys, String districtCode,
             ScoreWeights weights, Budget budget, int limit) {
+        return rankAll(allAlleys, weights, budget).stream()
+                .filter(scored -> scored.source().alley().getGuCode().equals(districtCode))
+                .limit(limit)
+                .toList();
+    }
+
+    public static List<ScoredAlley> rankAll(List<AlleyIndicators> allAlleys, ScoreWeights weights, Budget budget) {
         Map<Indicator, Map<String, Double>> percentiles = percentilesByIndicator(allAlleys);
         return allAlleys.stream()
-                .filter(alley -> alley.alley().getGuCode().equals(districtCode))
                 .map(alley -> score(alley, percentiles, weights, budget))
                 .sorted(Comparator.comparingDouble(ScoredAlley::score).reversed()
                         .thenComparing(scored -> scored.source().alleyCode()))
-                .limit(limit)
                 .toList();
     }
 

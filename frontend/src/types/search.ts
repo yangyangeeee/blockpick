@@ -16,7 +16,7 @@ export interface PopularAlley {
 }
 
 export interface PopularAlleys {
-  baseDate: string;
+  basePeriod: string;
   alleys: PopularAlley[];
 }
 
@@ -27,6 +27,11 @@ export interface SearchAlley {
   score: number;
   tags: string[];
   photoUrl: string | null;
+}
+
+export interface SearchAlleys {
+  basePeriod: string;
+  alleys: SearchAlley[];
 }
 
 export interface SearchResult {

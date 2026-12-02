@@ -46,7 +46,6 @@ public class RecommendationReasonService {
     }
 
     public boolean fillMissingReasons(Long recommendationId) {
-        // 같은 추천에 대한 동시 요청은 앞 요청이 저장할 때까지 기다렸다가, 채워졌으면 LLM을 다시 부르지 않음
         return generationLocks.withLock(recommendationId, () -> fillIfMissing(recommendationId));
     }
 

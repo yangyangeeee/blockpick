@@ -81,7 +81,7 @@ function SavedPage() {
         {hasWeeklyScore && (
           <div className={styles.basisNotice}>
             <p className={styles.basisText}>
-              조건 없이 저장한 골목은 주간 점수로 보여요.{"\n"}조건을 입력하면
+              조건 없이 저장한 골목은 분기 점수로 보여요.{"\n"}조건을 입력하면
               내 기준으로 다시 계산해요
             </p>
             <Link className={styles.basisAction} to={ROUTE_PATHS.survey}>

@@ -21,7 +21,7 @@ public record AlleyDetailResponse(
         String districtNameEn,
         @Schema(description = "골목 소개. LLM 단계 전까지 null")
         String description,
-        @Schema(description = "주간 점수 0~100. 순위 단계 전까지 null")
+        @Schema(description = "최신 분기 순위 점수 0~100 (category 기준, 없으면 전 업종). 순위 계산 전이면 null", example = "87")
         Integer weeklyScore,
         @Schema(description = "대표 사진 URL. 없으면 null")
         String photoUrl,
@@ -44,7 +44,8 @@ public record AlleyDetailResponse(
 
     private static final String ADDRESS_SEPARATOR = " ";
 
-    public static AlleyDetailResponse of(Alley alley, AlleyPopulation population, Integer competitorCount) {
+    public static AlleyDetailResponse of(Alley alley, AlleyPopulation population, Integer competitorCount,
+            Integer weeklyScore) {
         boolean hasPopulation = population != null;
         return new AlleyDetailResponse(
                 alley.getCode(),
@@ -52,7 +53,7 @@ public record AlleyDetailResponse(
                 alley.getGuName() + ADDRESS_SEPARATOR + alley.getDongName(),
                 DistrictEnglishName.of(alley.getGuCode()),
                 null,
-                null,
+                weeklyScore,
                 null,
                 null,
                 alley.getLat(),

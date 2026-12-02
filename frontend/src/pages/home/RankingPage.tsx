@@ -9,7 +9,7 @@ import { CATEGORY_OPTIONS } from "../../constants/survey";
 import useWeeklyRanking from "../../hooks/useWeeklyRanking";
 import type { WeeklyRanking } from "../../types/alley";
 import type { Category } from "../../types/survey";
-import { formatCount, formatMonthDay } from "../../utils/format";
+import { formatCount } from "../../utils/format";
 import styles from "./RankingPage.module.css";
 
 const CATEGORY_PARAM = "category";
@@ -42,9 +42,8 @@ function parseDistrict(raw: string | null): string {
 }
 
 function describeBasis(ranking: WeeklyRanking): string {
-  const date = formatMonthDay(ranking.weekStartDate);
   const total = formatCount(ranking.totalCount);
-  return `${ranking.regionName} ${total}곳 중 · ${date} 기준 주간 점수`;
+  return `${ranking.regionName} ${total}곳 중 · ${ranking.basePeriod} 기준 점수`;
 }
 
 function RankingPage() {
@@ -63,7 +62,7 @@ function RankingPage() {
 
   return (
     <>
-      <TopBarBack title="이번 주 순위" />
+      <TopBarBack title="분기 순위" />
       <main className={styles.body} aria-busy={state.status === "loading"}>
         <div className={styles.chips} role="group" aria-label="업종">
           {CATEGORY_CHIPS.map((chip) => {

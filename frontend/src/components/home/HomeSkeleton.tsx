@@ -6,7 +6,7 @@ const LIST_PLACEHOLDER_COUNT = 2;
 function HomeSkeleton() {
   return (
     <div className={styles.skeleton} role="status">
-      <span className="sr-only">이번 주 골목을 불러오는 중이에요</span>
+      <span className="sr-only">뜨는 골목을 불러오는 중이에요</span>
       <Skeleton width={120} height={20} />
       <Skeleton width={240} height={32} className={styles.title} />
       <Skeleton width={180} height={32} className={styles.titleLine} />
