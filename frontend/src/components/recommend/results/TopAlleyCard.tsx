@@ -47,7 +47,12 @@ function TopAlleyCard({
 
   return (
     <article className={styles.card} aria-labelledby={alley.alleyId}>
-      <AlleyPhoto photoUrl={alley.photoUrl} alt={alley.name} size="large">
+      <AlleyPhoto
+        photoUrl={alley.photoUrl}
+        alt={alley.name}
+        size="large"
+        credit={alley.photoCredit}
+      >
         <Label className={styles.rankLabel}>NO.{formatRank(alley.rank)}</Label>
       </AlleyPhoto>
 

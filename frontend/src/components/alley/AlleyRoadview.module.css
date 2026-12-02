@@ -1,0 +1,6 @@
+.roadview {
+  height: 240px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--bg-raised);
+}

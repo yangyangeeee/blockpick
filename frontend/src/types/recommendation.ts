@@ -18,6 +18,7 @@ export interface AlleyRecommendation {
   highlights: string[];
   metrics: AlleyMetrics;
   photoUrl: string | null;
+  photoCredit?: string | null;
 }
 
 export interface ConditionSuggestion {

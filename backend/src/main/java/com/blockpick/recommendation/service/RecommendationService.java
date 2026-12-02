@@ -3,6 +3,7 @@ package com.blockpick.recommendation.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -17,6 +18,8 @@ import com.blockpick.alley.repository.AlleyPopulationRepository;
 import com.blockpick.global.concurrent.StripedLock;
 import com.blockpick.global.exception.NotFoundException;
 import com.blockpick.global.exception.ServiceUnavailableException;
+import com.blockpick.photo.domain.AlleyPhoto;
+import com.blockpick.photo.service.PhotoService;
 import com.blockpick.recommendation.domain.AlleyIndicators;
 import com.blockpick.recommendation.domain.AlleyScorer;
 import com.blockpick.recommendation.domain.Recommendation;
@@ -52,6 +55,7 @@ public class RecommendationService {
     private final JsonMapper jsonMapper;
     private final RecommendationReasonService recommendationReasonService;
     private final PlatformTransactionManager transactionManager;
+    private final PhotoService photoService;
     private final StripedLock creationLocks = new StripedLock();
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -129,14 +133,17 @@ public class RecommendationService {
     private RecommendationResponse toResponse(Recommendation recommendation) {
         RecommendationRequest conditions = jsonMapper.readValue(recommendation.getConditions(),
                 RecommendationRequest.class);
+        Map<String, AlleyPhoto> photos = photoService.findAll(recommendation.getItems().stream()
+                .map(item -> item.getAlley().getCode())
+                .toList());
         List<AlleyRecommendationResponse> alleys = recommendation.getItems().stream()
-                .map(this::toAlleyResponse)
+                .map(item -> toAlleyResponse(item, photos.get(item.getAlley().getCode())))
                 .toList();
         return new RecommendationResponse(String.valueOf(recommendation.getId()), recommendation.getCreatedAt(),
                 Quarter.parse(recommendation.getBaseQuarter()).label(), conditions, alleys);
     }
 
-    private AlleyRecommendationResponse toAlleyResponse(RecommendationItem item) {
+    private AlleyRecommendationResponse toAlleyResponse(RecommendationItem item, AlleyPhoto photo) {
         ScoreDetail detail = jsonMapper.readValue(item.getScoreDetail(), ScoreDetail.class);
         Alley alley = item.getAlley();
         return new AlleyRecommendationResponse(
@@ -150,6 +157,7 @@ public class RecommendationService {
                 item.getCautionText(),
                 HighlightWriter.highlights(detail),
                 new AlleyMetricsResponse(detail.weekendFootTraffic(), detail.competitorCount(), detail.monthlyRent()),
-                null);
+                photo == null ? null : photo.getImageUrl(),
+                photo == null ? null : photo.credit());
     }
 }

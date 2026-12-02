@@ -56,10 +56,18 @@
   object-fit: cover;
 }
 
-.duotone {
+/* 공공누리 출처 표시. 원본 사진을 바꾸지 않도록 사진 위에는 이 캡션만 올림 */
+.credit {
   position: absolute;
-  inset: 0;
-  background: var(--accent);
-  mix-blend-mode: multiply;
-  opacity: 0.75;
+  right: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  padding: 2px 6px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--overlay);
+  color: var(--text-secondary);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

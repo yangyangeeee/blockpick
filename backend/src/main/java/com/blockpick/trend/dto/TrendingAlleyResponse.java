@@ -16,5 +16,7 @@ public record TrendingAlleyResponse(
         @Schema(description = "가장 강한 지표 한 줄 요약", example = "1년 새 유동인구가 24% 늘었어요")
         String summary,
         @Schema(description = "대표 사진 URL. 없으면 null")
-        String photoUrl) {
+        String photoUrl,
+        @Schema(description = "사진 출처 표기. 사진이 없으면 null", example = "한국관광공사 · 얼스어스")
+        String photoCredit) {
 }

@@ -13,10 +13,17 @@ interface AlleyPhotoProps {
     | "small"
     | "compact"
     | "mini";
+  credit?: string | null;
   children?: ReactNode;
 }
 
-function AlleyPhoto({ photoUrl, alt, size, children }: AlleyPhotoProps) {
+function AlleyPhoto({
+  photoUrl,
+  alt,
+  size,
+  credit,
+  children,
+}: AlleyPhotoProps) {
   return (
     <div className={`${styles.photo} ${styles[size]}`}>
       {photoUrl ? (
@@ -24,7 +31,9 @@ function AlleyPhoto({ photoUrl, alt, size, children }: AlleyPhotoProps) {
       ) : (
         alt && <span className="sr-only">{alt} (사진 준비 중)</span>
       )}
-      <span className={styles.duotone} aria-hidden="true" />
+      {photoUrl && credit && (
+        <small className={styles.credit}>사진: {credit}</small>
+      )}
       {children}
     </div>
   );

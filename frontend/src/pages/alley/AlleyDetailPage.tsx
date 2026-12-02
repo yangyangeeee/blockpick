@@ -1,3 +1,4 @@
+import { useCallback, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import Button from "../../components/Button";
 import EmptyPanel from "../../components/EmptyPanel";
@@ -11,6 +12,7 @@ import AlleyMetricGrid from "../../components/alley/AlleyMetricGrid";
 import type { AlleyMetric } from "../../components/alley/AlleyMetricGrid";
 import FootTrafficChart from "../../components/alley/FootTrafficChart";
 import AlleyPhoto from "../../components/alley/AlleyPhoto";
+import AlleyRoadview from "../../components/alley/AlleyRoadview";
 import TopBarBack from "../../components/layout/TopBarBack";
 import useAlleyReport from "../../hooks/useAlleyReport";
 import type { AlleyDetail } from "../../types/alley";
@@ -24,6 +26,7 @@ import {
 } from "../../routes/paths";
 import { getWeekdayAverage, getWeekendAverage } from "../../utils/alley";
 import { formatPeopleParts, formatRank } from "../../utils/format";
+import { getKakaoJsKey } from "../../utils/kakaoMaps";
 import { getCompetitorLabel } from "../../utils/survey";
 import styles from "./AlleyDetailPage.module.css";
 
@@ -93,10 +96,26 @@ function AlleyReportView({
   const score = pick?.score ?? detail.weeklyScore;
   const description = pick?.reason ?? detail.description;
   const metrics = buildMetrics(report);
+  const kakaoKey = getKakaoJsKey();
+  const [roadviewFailedId, setRoadviewFailedId] = useState<string | null>(null);
+  const hideRoadview = useCallback(
+    () => setRoadviewFailedId(detail.alleyId),
+    [detail.alleyId],
+  );
+  const showRoadview =
+    kakaoKey !== null &&
+    detail.lat !== undefined &&
+    detail.lng !== undefined &&
+    roadviewFailedId !== detail.alleyId;
 
   return (
     <>
-      <AlleyPhoto photoUrl={detail.photoUrl} alt={detail.name} size="hero">
+      <AlleyPhoto
+        photoUrl={detail.photoUrl}
+        alt={detail.name}
+        size="hero"
+        credit={detail.photoCredit}
+      >
         {pick && (
           <Label className={styles.rankLabel}>NO.{formatRank(pick.rank)}</Label>
         )}
@@ -141,8 +160,29 @@ function AlleyReportView({
                 `면적 ${detail.areaM2.toLocaleString("ko-KR")}㎡`}
             </p>
           </div>
-          <AlleyLocationMap />
+          <AlleyLocationMap
+            appKey={kakaoKey}
+            lat={detail.lat}
+            lng={detail.lng}
+            areaM2={detail.areaM2}
+          />
         </section>
+
+        {showRoadview && (
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>거리 모습</h2>
+              <p className={styles.radius}>드래그해서 둘러보기</p>
+            </div>
+            <AlleyRoadview
+              appKey={kakaoKey}
+              lat={detail.lat!}
+              lng={detail.lng!}
+              label={detail.name}
+              onUnavailable={hideRoadview}
+            />
+          </section>
+        )}
 
         {detail.keywords && detail.keywords.length > 0 && (
           <section className={styles.section}>

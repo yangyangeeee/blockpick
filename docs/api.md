@@ -76,7 +76,8 @@
   "districtNameEn": "Mapo-gu",
   "description": null,
   "weeklyScore": 75,
-  "photoUrl": null,
+  "photoUrl": "https://tong.visitkorea.or.kr/cms/resource/11/2796311_image2_1.jpg",
+  "photoCredit": "한국관광공사 · 얼스어스",
   "keywords": null,
   "lat": 37.563765,
   "lng": 126.923339,
@@ -104,7 +105,8 @@
 | `districtNameEn` | string | 자치구 영문 이름. 모르는 코드면 `Seoul` |
 | `description` | string \| null | 골목 소개. LLM 단계 전까지 `null` |
 | `weeklyScore` | number \| null | 최신 분기 순위 점수 0~100 (`category` 기준, 없으면 전 업종). 순위 계산 전이면 `null`. 이름은 화면 호환을 위해 유지 |
-| `photoUrl` | string \| null | 대표 사진. 없으면 `null` (프론트 기본 이미지) |
+| `photoUrl` | string \| null | 대표 사진 원본. 없으면 `null` (프론트 기본 이미지). 아래 "골목 사진" |
+| `photoCredit` | string \| null | 사진 출처 표기 `한국관광공사 · 장소명`. 사진이 없으면 `null` |
 | `keywords` | string[] \| null | 동네 키워드. LLM 단계 전까지 `null` |
 | `lat`, `lng` | number | 위도·경도 (WGS84, 소수점 6자리) |
 | `areaM2` | number | 골목 상권 면적(㎡) |
@@ -166,6 +168,8 @@
 | `alleys[].rank` | number | 서울 전체 순위 |
 | `alleys[].score` | number | 순위 점수 0~100 (아래 "순위 계산 규칙") |
 | `alleys[].summary` | string | 가장 강한 지표 한 줄 (추천 결과의 `summary`와 같은 규칙) |
+| `alleys[].photoUrl` | string \| null | 대표 사진 원본 (홈 큰 카드용) |
+| `alleys[].photoCredit` | string \| null | 사진 출처 표기 |
 
 ### 에러
 
@@ -212,6 +216,7 @@
 | `regionName` | string | 자치구 이름. `district`가 없으면 `서울` |
 | `totalCount` | number | 지역 안 전체 골목 수 (`alleys`는 최대 50곳) |
 | `alleys[].rank` | number | 고른 지역 안에서의 순위 |
+| `alleys[].photoUrl` | string \| null | 목록용 작은 사진 |
 | `alleys[].rankChange` | number \| `"NEW"` | 직전 분기 같은 지역·업종 순위 − 현재 순위. 오르면 양수, 내리면 음수, 직전 분기에 없던 골목은 `"NEW"` |
 
 ### 에러
@@ -277,6 +282,7 @@
 |---|---|---|
 | `alleys` | array | 최대 20곳. 같은 정렬 값이면 순위 점수순 |
 | `alleys[].tags` | string[] | 강한 지표 근거 최대 2개 (추천 결과의 `highlights`와 같은 규칙). 없으면 `[]` |
+| `alleys[].photoUrl` | string \| null | 목록용 작은 사진 |
 
 ### 에러
 
@@ -284,6 +290,17 @@
 |---|---|---|
 | 400 | `category`·`sort`가 허용 값이 아님 | `{ "message": "요청 값이 올바르지 않아요" }` |
 | 503 | 순위 계산 전 | `trending`과 같음 |
+
+### 골목 사진
+
+- 출처: 한국관광공사 TourAPI 위치기반 관광정보(`locationBasedList2`). 키는 `.env`의 `TOUR_API_KEY`, 설정은 `application.yml`의 `tour.*`
+- 골목 중심 좌표에서 반경 500m 안의 사진 있는 장소(최대 200곳)를 받아 **골목 풍경이 보이는 사진**만 고른다 (`PhotoPicker`)
+  1. 이름이 길·거리·골목·시장·로데오·상점가·아케이드로 끝나는 장소만 (예: 망리단길, 광장시장). 가게·체인점·역·공원·등산로 사진은 쓰지 않는다
+  2. 300m 안을 먼저, 그 안에서는 가까운 순
+  3. 해당하는 장소가 없으면 사진 없음(`null`) → 프론트 회색 기본 이미지. 상세 화면은 카카오 로드뷰로 실제 거리 모습을 따로 보여 준다
+- 결과는 `alley_photo`에 저장해서 요청마다 TourAPI를 부르지 않는다. 사진이 없는 골목도 "없음"으로 저장해 다시 조회하지 않는다
+- 계산 시점: 서버 시작 시 별도 스레드에서 비어 있는 골목만 조회, 이후 매일 05:00. 개발 계정 하루 한도(1,000건)에 걸리면 멈추고 다음 실행 때 이어서 받는다
+- 사진 대부분이 공공누리 3유형(출처표시·변경금지)이라 **원본 그대로** 보여 준다. 프론트는 필터 없이 원본을 보여 주고, 큰 사진(홈 카드·추천 카드·상세)에는 `photoCredit` 캡션을 표시한다. 사진이 없으면 회색 기본 이미지
 
 ### 순위 계산 규칙
 
@@ -399,6 +416,8 @@
 | `alleys[].highlights` | string[] | 백분위 70 이상 지표의 근거 문장, 높은 순 최대 3개. 성장률은 0% 초과 100% 이하일 때만 (그 이상은 상권 영역 변경 등 데이터 변동으로 보고 제외) |
 | `alleys[].metrics.weekendFootTraffic` | number | 주말 하루 평균 유동인구 |
 | `alleys[].metrics.competitorCount` | number | 같은 업종 점포 수 (`ETC`는 전체 점포 수) |
+| `alleys[].photoUrl` | string \| null | 대표 사진 원본 |
+| `alleys[].photoCredit` | string \| null | 사진 출처 표기 |
 | `alleys[].metrics.monthlyRent` | number \| null | 예상 월 임대료(만 원) = R-ONE 소규모 상가 ㎡당 임대료 × 33㎡. 상권 값이 없으면 서울 평균. 시세 미수집이면 `null` |
 
 ### 에러

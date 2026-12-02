@@ -20,6 +20,8 @@ import com.blockpick.alley.repository.AlleyRepository;
 import com.blockpick.alley.repository.AlleyTotal;
 import com.blockpick.global.exception.NotFoundException;
 import com.blockpick.global.exception.ServiceUnavailableException;
+import com.blockpick.photo.domain.AlleyPhoto;
+import com.blockpick.photo.service.PhotoService;
 import com.blockpick.recommendation.domain.Indicator;
 import com.blockpick.recommendation.domain.IndicatorScore;
 import com.blockpick.recommendation.domain.ScoreDetail;
@@ -62,23 +64,29 @@ public class TrendService {
     private final AlleyPopulationRepository alleyPopulationRepository;
     private final AlleyRepository alleyRepository;
     private final JsonMapper jsonMapper;
+    private final PhotoService photoService;
 
     private record Candidate(AlleyTrend trend, ScoreDetail detail) {
     }
 
     public TrendingAlleysResponse trending() {
         Quarter quarter = latestQuarter();
-        List<TrendingAlleyResponse> alleys = alleyTrendRepository
-                .findRanking(quarter.code(), ALL_CATEGORIES.name(), null, PageRequest.of(0, TRENDING_LIMIT))
-                .stream()
-                .map(trend -> new TrendingAlleyResponse(
-                        trend.getAlley().getCode(),
-                        trend.getTrendRank(),
-                        trend.getAlley().getDisplayName(),
-                        addressOf(trend.getAlley()),
-                        trend.roundedScore(),
-                        HighlightWriter.summary(detailOf(trend)),
-                        null))
+        List<AlleyTrend> top = alleyTrendRepository
+                .findRanking(quarter.code(), ALL_CATEGORIES.name(), null, PageRequest.of(0, TRENDING_LIMIT));
+        Map<String, AlleyPhoto> photos = photoService.findAll(codesOf(top));
+        List<TrendingAlleyResponse> alleys = top.stream()
+                .map(trend -> {
+                    AlleyPhoto photo = photos.get(trend.getAlley().getCode());
+                    return new TrendingAlleyResponse(
+                            trend.getAlley().getCode(),
+                            trend.getTrendRank(),
+                            trend.getAlley().getDisplayName(),
+                            addressOf(trend.getAlley()),
+                            trend.roundedScore(),
+                            HighlightWriter.summary(detailOf(trend)),
+                            photo == null ? null : photo.getImageUrl(),
+                            photo == null ? null : photo.credit());
+                })
                 .toList();
         return new TrendingAlleysResponse(quarter.label(), alleys);
     }
@@ -94,6 +102,7 @@ public class TrendService {
                 alleyTrendRepository.findRankedCodes(quarter.minusQuarters(1).code(), categoryCode, districtCode));
         List<AlleyTrend> top = alleyTrendRepository.findRanking(quarter.code(), categoryCode, districtCode,
                 PageRequest.of(0, RANKING_LIMIT));
+        Map<String, AlleyPhoto> photos = photoService.findAll(codesOf(top));
 
         List<RankedAlleyResponse> alleys = new ArrayList<>(top.size());
         for (int index = 0; index < top.size(); index++) {
@@ -106,7 +115,7 @@ public class TrendService {
                     trend.getAlley().getGuName(),
                     trend.roundedScore(),
                     RankChange.of(previousRanks.get(trend.getAlley().getCode()), rank),
-                    null));
+                    thumbnailOf(photos.get(trend.getAlley().getCode()))));
         }
         String regionName = districtCode == null ? SEOUL_NAME : top.getFirst().getAlley().getGuName();
         return new RankingResponse(quarter.label(), regionName, current.size(), alleys);
@@ -136,13 +145,17 @@ public class TrendService {
         if (keyword.isEmpty()) {
             return new AlleySearchResponse(quarter.label(), List.of());
         }
-        List<SearchAlleyResponse> alleys = alleyTrendRepository
+        List<Candidate> matched = alleyTrendRepository
                 .search(quarter.code(), categoryCodeOf(category), "%" + escapeLike(keyword) + "%")
                 .stream()
                 .map(trend -> new Candidate(trend, detailOf(trend)))
                 .sorted(comparatorOf(sort))
                 .limit(SEARCH_LIMIT)
-                .map(this::toSearchAlley)
+                .toList();
+        Map<String, AlleyPhoto> photos = photoService.findAll(
+                codesOf(matched.stream().map(Candidate::trend).toList()));
+        List<SearchAlleyResponse> alleys = matched.stream()
+                .map(candidate -> toSearchAlley(candidate, photos.get(candidate.trend().getAlley().getCode())))
                 .toList();
         return new AlleySearchResponse(quarter.label(), alleys);
     }
@@ -199,7 +212,7 @@ public class TrendService {
         return score == null ? null : score.value();
     }
 
-    private SearchAlleyResponse toSearchAlley(Candidate candidate) {
+    private SearchAlleyResponse toSearchAlley(Candidate candidate, AlleyPhoto photo) {
         Alley alley = candidate.trend().getAlley();
         return new SearchAlleyResponse(
                 alley.getCode(),
@@ -207,7 +220,15 @@ public class TrendService {
                 addressOf(alley),
                 candidate.trend().roundedScore(),
                 HighlightWriter.highlights(candidate.detail()).stream().limit(TAG_LIMIT).toList(),
-                null);
+                thumbnailOf(photo));
+    }
+
+    private List<String> codesOf(List<AlleyTrend> trends) {
+        return trends.stream().map(trend -> trend.getAlley().getCode()).toList();
+    }
+
+    private String thumbnailOf(AlleyPhoto photo) {
+        return photo == null ? null : photo.getThumbnailUrl();
     }
 
     private ScoreDetail detailOf(AlleyTrend trend) {

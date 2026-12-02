@@ -25,6 +25,7 @@ import com.blockpick.alley.repository.AlleyPopulationRepository;
 import com.blockpick.alley.repository.AlleyRepository;
 import com.blockpick.alley.repository.AlleyStoreStatRepository;
 import com.blockpick.global.exception.NotFoundException;
+import com.blockpick.photo.service.PhotoService;
 import com.blockpick.trend.service.TrendService;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,6 +45,9 @@ class AlleyServiceTest {
 
     @Mock
     private TrendService trendService;
+
+    @Mock
+    private PhotoService photoService;
 
     @InjectMocks
     private AlleyService alleyService;

@@ -1,12 +1,12 @@
-# BlockPick ERD v1.4
+# BlockPick ERD v1.5
 
 > 기준 파일: `db/sql/01_schema.sql` · 기준일: 2026-12-02 · 원본: 서울시 상권분석서비스 6종 + 서울시 역사마스터 정보 + 한국부동산원 R-ONE
 > 이 문서와 SQL이 다르면 SQL이 맞음. 스키마를 바꾸면 이 문서도 같이 고칠 것.
 
 ## 핵심 요약
 
-- 테이블 16개. 중심은 `alley`(골목상권 1,090곳)이고, 분기 데이터와 추천·저장이 모두 골목 코드로 연결됨
-- 공공데이터 11개(서울시 상권분석 6개 + 역사마스터 2개 + R-ONE 3개), 서비스 데이터 5개
+- 테이블 17개. 중심은 `alley`(골목상권 1,090곳)이고, 분기 데이터와 추천·저장이 모두 골목 코드로 연결됨
+- 공공데이터 11개(서울시 상권분석 6개 + 역사마스터 2개 + R-ONE 3개), 외부 API 수집 1개(TourAPI 사진), 서비스 데이터 5개
 - 분기는 모두 `CHAR(5)`, 예: `20262` = 2026년 2분기
 - R-ONE 상권은 행정동(`dong_code`)으로만 이어지는 **논리 관계**라 외래키가 없음
 - 비율(폐업률·공실률 변화)은 저장하지 않고 원본 개수로 서버에서 계산함
@@ -28,6 +28,7 @@
 | district_rent_stat | 69 | R-ONE API (서버 시작 시 비어 있으면 수집, 매월 1일 갱신) | ✅ 적재 |
 | users · saved_alley | 0 | 회원가입·저장 API | ⬜ 6단계 |
 | recommendation · recommendation_item | 0 | 추천 API | ⬜ 3~4단계 |
+| alley_photo | 0 (거리 사진 규칙으로 다시 수집) | TourAPI 배치 (서버 시작 시 빈 골목만, 매일 05:00. 하루 1,000건 한도) | 🔄 수집 중 |
 | alley_trend | 13,062 | 분기 배치로 순위 계산 (서버 시작 시 비어 있으면, 매월 1일 04:30) | ✅ 적재 |
 
 ## 다이어그램
@@ -183,6 +184,7 @@ erDiagram
     recommendation ||--|{ recommendation_item : "상위 3곳"
     alley ||--o{ recommendation_item : "추천됨"
     alley ||--o{ alley_trend : "분기별 순위"
+    alley ||--o| alley_photo : "대표 사진"
 ```
 
 ## 관계 정리
@@ -206,6 +208,7 @@ erDiagram
 | recommendation | recommendation_item | 1 : 1~3 | recommendation_id | 함께 삭제 |
 | alley | recommendation_item | 1 : N | alley_code | 제한 |
 | alley | alley_trend | 1 : N | alley_code | 제한 |
+| alley | alley_photo | 1 : 0~1 | alley_code | 제한 |
 
 공공데이터는 서비스가 지우지 않으므로 모두 "제한"(기본값)으로 둠. 탈퇴 시 저장 목록은 같이 지우고, 추천 기록은 익명으로 남겨 통계에 쓸 수 있게 함.
 
@@ -454,6 +457,18 @@ erDiagram
 | score_detail | json | N |  | 지표별 백분위·가중치 (`recommendation_item.score_detail`과 같은 형식) |
 
 
+#### `alley_photo`
+
+| 컬럼 | 타입 | NULL | 키 | 설명 |
+|---|---|---|---|---|
+| alley_code | char(7) | N | PK,FK |  |
+| image_url | varchar(255) | Y |  | 원본. 근처에 사진이 없으면 NULL |
+| thumbnail_url | varchar(255) | Y |  | 목록용 작은 이미지 (없으면 원본) |
+| source_title | varchar(100) | Y |  | 사진 속 장소명 (출처 표기용) |
+| license_type | varchar(10) | Y |  | 공공누리 유형 `Type1`·`Type3` |
+| distance_m | smallint(6) | Y |  | 골목 중심에서 장소까지 거리 |
+| fetched_at | datetime | N |  | 조회 시각. 사진이 없어도 기록해 다시 조회하지 않음 |
+
 ## 아직 없는 것 (2차)
 
 - `alley_sales`: 추정매출(서울시 상권분석 추정매출-상권). 매출 추이 차트용
@@ -465,6 +480,7 @@ erDiagram
 | 버전 | 날짜 | 내용 |
 |---|---|---|
 | v1 | 2026-12-02 | 최초 작성 (테이블 12개) |
+| v1.5 | 2026-12-02 | `alley_photo` 추가 (TourAPI 골목 사진) |
 | v1.4 | 2026-12-02 | `alley_trend`에 `category_code`(PK)·`score_detail` 추가 |
 | v1.3 | 2026-12-02 | `subway_station`, `alley_transit` 추가 (역사마스터, 가장 가까운 역·거리) |
 | v1.2 | 2026-12-02 | `alley_facility` 추가 (집객시설-상권, 접근성 지표용) |

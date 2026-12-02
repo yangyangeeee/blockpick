@@ -16,6 +16,6 @@ public record RankedAlleyResponse(
         @Schema(description = "순위 점수 0~100", example = "87")
         int score,
         RankChange rankChange,
-        @Schema(description = "대표 사진 URL. 없으면 null")
+        @Schema(description = "목록용 사진 URL. 없으면 null")
         String photoUrl) {
 }

@@ -25,5 +25,7 @@ public record AlleyRecommendationResponse(
         List<String> highlights,
         AlleyMetricsResponse metrics,
         @Schema(description = "대표 사진 URL. 없으면 null")
-        String photoUrl) {
+        String photoUrl,
+        @Schema(description = "사진 출처 표기. 사진이 없으면 null", example = "한국관광공사 · 얼스어스")
+        String photoCredit) {
 }

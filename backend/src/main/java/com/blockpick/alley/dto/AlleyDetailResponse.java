@@ -7,6 +7,7 @@ import com.blockpick.alley.domain.Alley;
 import com.blockpick.alley.domain.AlleyPopulation;
 import com.blockpick.alley.domain.DistrictEnglishName;
 import com.blockpick.alley.domain.Quarter;
+import com.blockpick.photo.domain.AlleyPhoto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -25,6 +26,8 @@ public record AlleyDetailResponse(
         Integer weeklyScore,
         @Schema(description = "대표 사진 URL. 없으면 null")
         String photoUrl,
+        @Schema(description = "사진 출처 표기. 사진이 없으면 null", example = "한국관광공사 · 얼스어스")
+        String photoCredit,
         @Schema(description = "동네 키워드. LLM 단계 전까지 null")
         List<String> keywords,
         @Schema(description = "위도", example = "37.563765")
@@ -45,7 +48,7 @@ public record AlleyDetailResponse(
     private static final String ADDRESS_SEPARATOR = " ";
 
     public static AlleyDetailResponse of(Alley alley, AlleyPopulation population, Integer competitorCount,
-            Integer weeklyScore) {
+            Integer weeklyScore, AlleyPhoto photo) {
         boolean hasPopulation = population != null;
         return new AlleyDetailResponse(
                 alley.getCode(),
@@ -54,7 +57,8 @@ public record AlleyDetailResponse(
                 DistrictEnglishName.of(alley.getGuCode()),
                 null,
                 weeklyScore,
-                null,
+                photo == null ? null : photo.getImageUrl(),
+                photo == null ? null : photo.credit(),
                 null,
                 alley.getLat(),
                 alley.getLng(),

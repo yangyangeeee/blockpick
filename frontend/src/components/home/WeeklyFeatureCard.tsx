@@ -14,7 +14,12 @@ interface WeeklyFeatureCardProps {
 function WeeklyFeatureCard({ alley }: WeeklyFeatureCardProps) {
   return (
     <Link className={styles.card} to={toAlleyDetailPath(alley.alleyId)}>
-      <AlleyPhoto photoUrl={alley.photoUrl} alt="" size="feature">
+      <AlleyPhoto
+        photoUrl={alley.photoUrl}
+        alt=""
+        size="feature"
+        credit={alley.photoCredit}
+      >
         <Label className={styles.rankLabel}>NO.{formatRank(alley.rank)}</Label>
       </AlleyPhoto>
       <span className={styles.heading}>

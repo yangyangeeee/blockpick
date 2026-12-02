@@ -1,4 +1,4 @@
--- BlockPick 스키마 v1.4 (docs/erd.md 기준)
+-- BlockPick 스키마 v1.5 (docs/erd.md 기준)
 -- v1 → v1.1 변경
 --   1) rone_region 추가: R-ONE 상권 코드표. 서울 전체(500002)도 한 줄로 넣어 "서울 평균" 대체값을 같은 방식으로 조회
 --   2) rone_region_dong: region_name 제거(rone_region으로 정규화), rone_region FK 추가
@@ -12,6 +12,8 @@
 --   8) subway_station, alley_transit 추가: 역사마스터 좌표로 골목별 가장 가까운 역과 거리를 미리 계산
 -- v1.3 → v1.4 변경
 --   9) alley_trend: 업종별 순위(category_code)와 점수 근거(score_detail) 추가
+-- v1.4 → v1.5 변경
+--  10) alley_photo 추가: 한국관광공사 TourAPI로 골목 근처 사진을 찾아 저장
 SET NAMES utf8mb4;
 
 -- =========================================================
@@ -245,3 +247,16 @@ CREATE TABLE alley_trend (
     UNIQUE KEY uk_trend_rank (quarter, category_code, trend_rank),
     CONSTRAINT fk_trend_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
 ) COMMENT '분기 배치로 채움';
+
+-- 골목 대표 사진. 한국관광공사 TourAPI 위치기반 조회로 근처 장소 사진을 골라 저장함
+CREATE TABLE alley_photo (
+    alley_code    CHAR(7)      NOT NULL,
+    image_url     VARCHAR(255) NULL     COMMENT '원본. 근처에 사진이 없으면 NULL',
+    thumbnail_url VARCHAR(255) NULL     COMMENT '목록용 작은 이미지',
+    source_title  VARCHAR(100) NULL     COMMENT '사진 속 장소명 (출처 표기용)',
+    license_type  VARCHAR(10)  NULL     COMMENT '공공누리 유형 (Type1·Type3)',
+    distance_m    SMALLINT     NULL     COMMENT '골목 중심에서 장소까지 거리',
+    fetched_at    DATETIME     NOT NULL COMMENT '조회 시각. 사진이 없어도 기록해 다시 조회하지 않음',
+    PRIMARY KEY (alley_code),
+    CONSTRAINT fk_photo_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
+) COMMENT 'TourAPI 배치로 채움';

@@ -15,6 +15,6 @@ public record SearchAlleyResponse(
         int score,
         @Schema(description = "강한 지표 태그 (최대 2개)", example = "[\"유동인구 서울 상위 3%\"]")
         List<String> tags,
-        @Schema(description = "대표 사진 URL. 없으면 null")
+        @Schema(description = "목록용 사진 URL. 없으면 null")
         String photoUrl) {
 }

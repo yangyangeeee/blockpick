@@ -21,11 +21,14 @@ export interface AlleyDetail {
   description: string | null;
   weeklyScore: number | null;
   photoUrl: string | null;
+  photoCredit?: string | null;
   dailyFootTraffic: DailyFootTraffic[];
   footTrafficPeriod: string | null;
   peakHours: HourRange | null;
   competitorCount: number | null;
   areaM2: number | null;
+  lat?: number;
+  lng?: number;
   keywords: string[] | null;
 }
 
@@ -37,6 +40,7 @@ export interface WeeklyAlley {
   score: number;
   summary: string;
   photoUrl: string | null;
+  photoCredit?: string | null;
 }
 
 export interface WeeklyAlleys {
