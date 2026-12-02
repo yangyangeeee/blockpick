@@ -11,7 +11,7 @@
 `docker compose down -v` 후 `docker compose up -d` (공공데이터는 2초 안에 다시 적재됨, 서비스 데이터는 지워짐)
 
 ## 구조
-- `sql/01_schema.sql`: 테이블 16개 (기준 문서: `docs/erd.md`)
+- `sql/01_schema.sql`: 테이블 18개 (기준 문서: `docs/erd.md`)
 - `sql/02_load_data.sql`: `data/`의 CSV 10개 적재
 - `sql/03_check.sql`: 행 수 확인
 - `data/`: `data/preprocess.py`가 만든 정제 CSV

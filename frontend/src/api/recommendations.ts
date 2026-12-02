@@ -16,7 +16,6 @@ interface ClaimResponse {
   claimedCount: number;
 }
 
-// 서버 연동 전 이 브라우저에 만들어진 예전 ID(UUID)는 서버에 없으므로 바로 404로 처리
 function assertServerId(id: string) {
   if (!SERVER_ID_PATTERN.test(id)) {
     throw new ApiError(NOT_FOUND_STATUS, `Recommendation ${id} not found`);

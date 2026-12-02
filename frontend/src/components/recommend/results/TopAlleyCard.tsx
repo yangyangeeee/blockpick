@@ -10,7 +10,6 @@ import Score from "../../Score";
 import AlleyPhoto from "../../alley/AlleyPhoto";
 import styles from "./TopAlleyCard.module.css";
 
-// 임대료는 33㎡ 매장을 가정한 상권 단위 추정이라 근거를 같이 보여 줌
 const RENT_BASIS_NOTES = {
   REGION: "상권 평균 추정",
   SEOUL_AVERAGE: "서울 평균 추정",

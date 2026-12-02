@@ -52,7 +52,6 @@ public class LoginAttemptLimiter {
         increase(IP_PREFIX + ip);
     }
 
-    // 로그인에 성공하면 그 이메일의 실패 기록만 지움 (IP 기록은 다른 계정 시도 때문에 남김)
     public void recordSuccess(String email) {
         failures.remove(EMAIL_PREFIX + email);
     }
