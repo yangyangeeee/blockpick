@@ -21,7 +21,8 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ../db/sql:/docker-entrypoint-initdb.d:ro
-      - ../db/data:/data:ro
+      # MySQL이 시작할 때 이 폴더 소유자를 바꾸므로 읽기 전용으로 두면 안 됨
+      - ../db/data:/data
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
