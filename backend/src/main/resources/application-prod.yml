@@ -1,0 +1,21 @@
+# 배포(EC2) 설정. 기본 application.yml 위에 덮어씀
+server:
+  # Vercel → Caddy → 백엔드 순서로 프록시를 거치므로 X-Forwarded-* 헤더로 실제 주소·HTTPS 여부를 읽음
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: ".*"
+  servlet:
+    session:
+      cookie:
+        # HTTPS에서만 세션 쿠키 전송
+        secure: true
+
+blockpick:
+  cors:
+    allowed-origins: ${FRONTEND_URL}
+  frontend-url: ${FRONTEND_URL}
+
+logging:
+  level:
+    org.hibernate.SQL: warn
