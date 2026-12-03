@@ -57,6 +57,9 @@ nano .env
 | `LLM_API_KEY`, `RONE_API_KEY`, `TOUR_API_KEY`, `KAKAO_REST_API_KEY` | 로컬과 같은 키 |
 | `FRONTEND_URL` | `https://blockpick.site` |
 | `API_DOMAIN` | `api.blockpick.site` |
+| `BLOCKPICK_CORS_ALLOWEDORIGINS` | `https://blockpick.site,https://www.blockpick.site` |
+
+Vercel이 `blockpick.site`를 `www.blockpick.site`로 넘기므로 브라우저 요청의 출처(Origin)는 www 주소다. `BLOCKPICK_CORS_ALLOWEDORIGINS`에 두 주소를 다 넣지 않으면 로그인·가입 같은 POST 요청이 `Invalid CORS request`(403)로 막힌다.
 
 `DB_HOST`·`DB_PORT`는 compose가 `mysql:3306`으로 덮어쓰므로 신경 쓰지 않아도 된다. `VITE_KAKAO_JS_KEY`는 Vercel에 넣는다.
 
