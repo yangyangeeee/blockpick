@@ -67,6 +67,8 @@ tour:
   import-on-startup: true
   # 매일 05시. 개발 계정 하루 한도(1,000건) 때문에 남은 골목만 이어서 받음
   import-cron: "0 0 5 * * *"
+  connect-timeout: 3s
+  read-timeout: 10s
 
 safety-info:
   # 행정안전부 국가안전정보 통합공개 (공공데이터포털 키)

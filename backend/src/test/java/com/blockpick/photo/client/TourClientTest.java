@@ -3,6 +3,8 @@ package com.blockpick.photo.client;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.Duration;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +13,8 @@ import tools.jackson.databind.json.JsonMapper;
 class TourClientTest {
 
     private final TourClient client = new TourClient(
-            new TourProperties("key", "https://example.com", 500, 1000, false), JsonMapper.builder().build());
+            new TourProperties("key", "https://example.com", 500, 1000, false,
+                    Duration.ofSeconds(3), Duration.ofSeconds(10)), JsonMapper.builder().build());
 
     @Test
     @DisplayName("장소 목록을 읽고, 결과가 하나면 객체로 와도 읽음")

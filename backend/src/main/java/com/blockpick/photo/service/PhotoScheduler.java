@@ -48,7 +48,8 @@ public class PhotoScheduler implements ApplicationRunner {
                 photoImportService.importMissing();
             }
         } catch (RuntimeException exception) {
-            log.warn("골목 사진 조회 중단 (다음 실행 때 이어서 받음)", exception);
+            // 예외 메시지에 serviceKey가 든 요청 주소가 포함될 수 있어 종류만 기록
+            log.warn("골목 사진 조회 중단 (다음 실행 때 이어서 받음): {}", exception.getClass().getSimpleName());
         } finally {
             running.set(false);
         }

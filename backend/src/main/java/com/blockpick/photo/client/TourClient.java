@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -25,7 +26,14 @@ public class TourClient {
     private final JsonMapper jsonMapper;
 
     public TourClient(TourProperties properties, JsonMapper jsonMapper) {
-        this.restClient = RestClient.builder().baseUrl(properties.baseUrl()).build();
+        // 응답이 오지 않으면 배치가 멈춘 채로 남아 다음 실행까지 막힘
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(properties.connectTimeout());
+        requestFactory.setReadTimeout(properties.readTimeout());
+        this.restClient = RestClient.builder()
+                .baseUrl(properties.baseUrl())
+                .requestFactory(requestFactory)
+                .build();
         this.properties = properties;
         this.jsonMapper = jsonMapper;
     }
