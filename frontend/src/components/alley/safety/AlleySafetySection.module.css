@@ -1,0 +1,88 @@
+.section {
+  margin-top: 40px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+  line-height: normal;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.34px;
+}
+
+.radius {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.basis {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  word-break: keep-all;
+}
+
+.facilities {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.unavailable {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px dashed var(--text-tertiary);
+  border-radius: var(--radius);
+}
+
+.unavailableTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.unavailableList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.unavailableRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.unavailableReason {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.source {
+  margin-top: 10px;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  word-break: keep-all;
+}

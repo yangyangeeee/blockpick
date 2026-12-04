@@ -11,6 +11,10 @@
   --accent-on: #121614;
   --accent-dim: #26301c;
   --danger: #ff6b5c;
+  /* 안전 점검 지적 사항 강조 */
+  --warning: #ffb938;
+  --warning-bg: rgb(255 185 56 / 8%);
+  --warning-line: rgb(255 185 56 / 50%);
   --overlay: rgb(0 0 0 / 60%);
   --overlay-dialog: rgb(0 0 0 / 65%);
   --shadow-toast: 0 8px 12px rgb(0 0 0 / 40%);

@@ -42,6 +42,10 @@ export function formatDotDate(isoDate: string): string {
   return `${month}.${day}`;
 }
 
+export function formatIsoAsDots(isoDate: string): string {
+  return isoDate.replaceAll("-", ".");
+}
+
 export function formatMonthLabel(isoDate: string, now = new Date()): string {
   const date = new Date(isoDate);
   const month = `${date.getMonth() + 1}월`;

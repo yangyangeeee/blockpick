@@ -1,0 +1,41 @@
+.item {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-base);
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.empty {
+  border-style: dashed;
+  border-color: var(--text-tertiary);
+  background: none;
+}
+
+.category {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.grade {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.emptyValue {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+}
+
+.date {
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
