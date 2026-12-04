@@ -281,3 +281,18 @@ CREATE TABLE alley_photo (
     PRIMARY KEY (alley_code),
     CONSTRAINT fk_photo_alley FOREIGN KEY (alley_code) REFERENCES alley (code)
 ) COMMENT 'TourAPI 배치로 채움';
+
+-- 골목 안전 정보: 국토안전관리원 전통시장 대장과 행정안전부 시설 key 매핑 (data/market_safety.py가 만듦)
+-- 점검 결과는 저장하지 않고 조회할 때 행정안전부 API에서 받아 백엔드가 캐시함
+CREATE TABLE market_safety (
+    id             BIGINT        NOT NULL AUTO_INCREMENT,
+    kalis_fclty_no VARCHAR(20)   NOT NULL COMMENT '국토안전관리원 시설물번호 (TM2015-0000199)',
+    market_name    VARCHAR(50)   NOT NULL,
+    mois_fclty_cd  VARCHAR(20)   NULL     COMMENT '행정안전부 시설 key. 못 찾으면 NULL',
+    lat            DECIMAL(10,7) NULL,
+    lng            DECIMAL(10,7) NULL,
+    address        VARCHAR(100)  NULL,
+    matched        BOOLEAN       NOT NULL DEFAULT FALSE COMMENT '행정안전부 시설과 연결됐는지',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_market_safety_mois (mois_fclty_cd)
+) COMMENT 'CSV 적재';

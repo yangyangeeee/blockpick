@@ -43,3 +43,9 @@ SET group_name = NULLIF(@group_name, '');
 LOAD DATA INFILE '/data/rone_region_dong.csv' INTO TABLE rone_region_dong
 CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
 IGNORE 1 LINES;
+
+LOAD DATA INFILE '/data/market_safety.csv' INTO TABLE market_safety
+CHARACTER SET utf8mb4 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n'
+IGNORE 1 LINES (kalis_fclty_no, market_name, @mois, @lat, @lng, @address, @matched)
+SET mois_fclty_cd = NULLIF(@mois, ''), lat = NULLIF(@lat, ''), lng = NULLIF(@lng, ''),
+    address = NULLIF(@address, ''), matched = (@matched = 'True');
