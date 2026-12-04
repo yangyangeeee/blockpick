@@ -14,7 +14,6 @@ import FootTrafficChart from "../../components/alley/FootTrafficChart";
 import AlleyPhoto from "../../components/alley/AlleyPhoto";
 import AlleyRoadview from "../../components/alley/AlleyRoadview";
 import AlleySafetySection from "../../components/alley/safety/AlleySafetySection";
-import { SAFETY_SAMPLE } from "../../constants/safetySample";
 import TopBarBack from "../../components/layout/TopBarBack";
 import useAlleyReport from "../../hooks/useAlleyReport";
 import type { AlleyDetail } from "../../types/alley";
@@ -205,8 +204,7 @@ function AlleyReportView({
           </section>
         )}
 
-        {/* 백엔드 연동 전까지 임시 데이터로 대체 */}
-        <AlleySafetySection safety={detail.safety ?? SAFETY_SAMPLE} />
+        <AlleySafetySection key={detail.alleyId} alleyId={detail.alleyId} />
 
         {saved ? (
           <Button

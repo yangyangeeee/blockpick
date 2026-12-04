@@ -13,43 +13,6 @@ export interface HourRange {
   end: number;
 }
 
-export type SafetyCategory = "전기" | "소방" | "가스" | "건축";
-
-export interface SafetyGrade {
-  category: SafetyCategory;
-  grade: string | null;
-  inspectedAt: string | null;
-}
-
-export interface SafetyFinding {
-  title: string;
-  inspectedAt: string;
-  items: string[];
-  actionStatus: string;
-}
-
-export interface SafetyFacility {
-  name: string;
-  facilityType: string;
-  distanceM: number;
-  grades: SafetyGrade[];
-  finding: SafetyFinding | null;
-}
-
-export interface UnavailableSafetyInfo {
-  label: string;
-  reason: string;
-}
-
-export interface AlleySafety {
-  radiusM: number;
-  sourceSummary: string;
-  baseDate: string;
-  facilities: SafetyFacility[];
-  unavailable: UnavailableSafetyInfo[];
-  sourceDetail: string;
-}
-
 export interface AlleyDetail {
   alleyId: string;
   name: string;
@@ -67,7 +30,6 @@ export interface AlleyDetail {
   lat?: number;
   lng?: number;
   keywords: string[] | null;
-  safety?: AlleySafety | null;
 }
 
 export interface WeeklyAlley {
@@ -114,4 +76,39 @@ export interface WeeklyRanking {
   regionName: string;
   totalCount: number;
   alleys: RankedAlley[];
+}
+
+export interface SafetyGrade {
+  field: string;
+  grade: string | null;
+  date: string | null;
+}
+
+export interface SafetyDiagnosis {
+  date: string;
+  status: string | null;
+  findings: string[];
+}
+
+export interface SafetyFacility {
+  name: string;
+  type: string;
+  distanceM: number;
+  kalisFacilityNo: string;
+  moisFacilityCode: string;
+  grades: SafetyGrade[];
+  diagnosis: SafetyDiagnosis | null;
+  error: boolean;
+}
+
+export interface UnavailableSafetyInfo {
+  label: string;
+  reason: string;
+}
+
+export interface AlleySafety {
+  radiusM: number;
+  baseDate: string;
+  facilities: SafetyFacility[];
+  unavailable: UnavailableSafetyInfo[];
 }

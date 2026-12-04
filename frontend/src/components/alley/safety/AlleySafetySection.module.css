@@ -86,3 +86,16 @@
   color: var(--text-tertiary);
   word-break: keep-all;
 }
+
+.skeleton {
+  display: block;
+  margin-top: 16px;
+}
+
+.message {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}

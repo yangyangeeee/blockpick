@@ -1,4 +1,9 @@
-import type { AlleyDetail, WeeklyAlleys, WeeklyRanking } from "../types/alley";
+import type {
+  AlleyDetail,
+  AlleySafety,
+  WeeklyAlleys,
+  WeeklyRanking,
+} from "../types/alley";
 import type { Category } from "../types/survey";
 import { SEARCHABLE_AREAS } from "../constants/areas";
 import { assertOnline, getJson } from "./client";
@@ -10,6 +15,11 @@ export async function getAlleyDetail(
   assertOnline();
   const query = category ? `?${new URLSearchParams({ category })}` : "";
   return getJson<AlleyDetail>(`/alleys/${encodeURIComponent(alleyId)}${query}`);
+}
+
+export async function getAlleySafety(alleyId: string): Promise<AlleySafety> {
+  assertOnline();
+  return getJson<AlleySafety>(`/alleys/${encodeURIComponent(alleyId)}/safety`);
 }
 
 export async function getWeeklyAlleys(): Promise<WeeklyAlleys> {
