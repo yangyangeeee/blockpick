@@ -11,7 +11,7 @@ import tools.jackson.databind.json.JsonMapper;
 class TourClientTest {
 
     private final TourClient client = new TourClient(
-            new TourProperties("key", "https://example.com", 500, false), JsonMapper.builder().build());
+            new TourProperties("key", "https://example.com", 500, 1000, false), JsonMapper.builder().build());
 
     @Test
     @DisplayName("장소 목록을 읽고, 결과가 하나면 객체로 와도 읽음")

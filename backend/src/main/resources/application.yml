@@ -62,9 +62,22 @@ tour:
   base-url: https://apis.data.go.kr/B551011/KorService2
   # 골목 상권 반경(약 150~300m)보다 넓게 찾고, 고를 때는 300m 안을 우선
   radius-m: 500
+  # 500m 안에서 못 찾으면 한 번 더 넓혀 조회
+  fallback-radius-m: 1000
   import-on-startup: true
   # 매일 05시. 개발 계정 하루 한도(1,000건) 때문에 남은 골목만 이어서 받음
   import-cron: "0 0 5 * * *"
+
+safety-info:
+  # 행정안전부 국가안전정보 통합공개 (공공데이터포털 키)
+  api-key: ${DATA_GO_KR_KEY:}
+  base-url: https://apis.data.go.kr/1741000/FcltsSafetyInfoService2025
+  radius-m: 500
+  # 점검 결과는 자주 바뀌지 않아 하루 동안 재사용
+  cache-ttl: 24h
+  connect-timeout: 3s
+  # 평소 2초 안팎, 가끔 5초 넘게 걸림
+  read-timeout: 8s
 
 kakao:
   # 카카오 로컬 API(주변 부동산). 프론트용 JavaScript 키와 다른 REST API 키

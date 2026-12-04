@@ -50,11 +50,37 @@ class PhotoPickerTest {
     }
 
     @Test
-    @DisplayName("거리 사진이 없거나 사진·숙박 조건에 걸리면 비움")
-    void emptyWhenNoStreetPhoto() {
-        assertThat(PhotoPicker.pick(List.of(place("올리브영 연남점", "38", 20)))).isEmpty();
+    @DisplayName("거리 사진이 없으면 관광지·문화시설, 그다음 가게·식당 순")
+    void fallsBackByTier() {
+        List<TourPlace> withLandmark = List.of(
+                place("올리브영 연남점", "38", 20),
+                place("연남동 주민센터 갤러리", "14", 400));
+        List<TourPlace> shopsOnly = List.of(
+                place("올리브영 연남점", "38", 120),
+                place("연남 칼국수", "39", 60));
+
+        assertThat(PhotoPicker.pick(withLandmark)).map(TourPlace::title).contains("연남동 주민센터 갤러리");
+        assertThat(PhotoPicker.pick(shopsOnly)).map(TourPlace::title).contains("연남 칼국수");
+    }
+
+    @Test
+    @DisplayName("사진이 없는 장소는 고르지 않고, 숙박은 넓은 반경에서만 씀")
+    void lodgingOnlyForFallback() {
+        List<TourPlace> lodging = List.of(place("명동거리 게스트하우스 거리", "32", 10));
+
         assertThat(PhotoPicker.pick(List.of(new TourPlace("망원시장", "38", "", "", "Type1", 10)))).isEmpty();
-        assertThat(PhotoPicker.pick(List.of(place("명동거리 게스트하우스 거리", "32", 10)))).isEmpty();
+        assertThat(PhotoPicker.pick(lodging)).isEmpty();
+        assertThat(PhotoPicker.pickIncludingLodging(lodging)).isPresent();
+    }
+
+    @Test
+    @DisplayName("http 이미지 주소는 https로 저장")
+    void storesHttps() {
+        AlleyPhoto photo = AlleyPhoto.found("3110562",
+                new TourPlace("망리단길", "12", "http://img/a.jpg", "http://img/b.jpg", "Type3", 10), null);
+
+        assertThat(photo.getImageUrl()).isEqualTo("https://img/a.jpg");
+        assertThat(photo.getThumbnailUrl()).isEqualTo("https://img/b.jpg");
     }
 
     @Test

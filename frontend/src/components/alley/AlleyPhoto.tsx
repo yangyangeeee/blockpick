@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ReactNode } from "react";
 import styles from "./AlleyPhoto.module.css";
 
@@ -24,14 +25,22 @@ function AlleyPhoto({
   credit,
   children,
 }: AlleyPhotoProps) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const visibleUrl = photoUrl !== failedUrl ? photoUrl : null;
+
   return (
     <div className={`${styles.photo} ${styles[size]}`}>
-      {photoUrl ? (
-        <img className={styles.image} src={photoUrl} alt={alt} />
+      {visibleUrl ? (
+        <img
+          className={styles.image}
+          src={visibleUrl}
+          alt={alt}
+          onError={() => setFailedUrl(visibleUrl)}
+        />
       ) : (
         alt && <span className="sr-only">{alt} (사진 준비 중)</span>
       )}
-      {photoUrl && credit && (
+      {visibleUrl && credit && (
         <small className={styles.credit}>사진: {credit}</small>
       )}
       {children}

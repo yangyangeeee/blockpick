@@ -20,6 +20,8 @@ import lombok.NoArgsConstructor;
 public class AlleyPhoto {
 
     private static final String CREDIT_PREFIX = "한국관광공사 · ";
+    private static final String INSECURE_SCHEME = "http://";
+    private static final String SECURE_SCHEME = "https://";
 
     @Id
     @JdbcTypeCode(SqlTypes.CHAR)
@@ -46,10 +48,10 @@ public class AlleyPhoto {
     public static AlleyPhoto found(String alleyCode, TourPlace place, LocalDateTime fetchedAt) {
         AlleyPhoto photo = new AlleyPhoto();
         photo.alleyCode = alleyCode;
-        photo.imageUrl = place.imageUrl();
+        photo.imageUrl = toHttps(place.imageUrl());
         photo.thumbnailUrl = place.thumbnailUrl() == null || place.thumbnailUrl().isBlank()
-                ? place.imageUrl()
-                : place.thumbnailUrl();
+                ? photo.imageUrl
+                : toHttps(place.thumbnailUrl());
         photo.sourceTitle = place.title();
         photo.licenseType = place.licenseType();
         photo.distanceM = (int) Math.round(place.distanceM());
@@ -62,6 +64,11 @@ public class AlleyPhoto {
         photo.alleyCode = alleyCode;
         photo.fetchedAt = fetchedAt;
         return photo;
+    }
+
+    // https 페이지에서 http 이미지는 브라우저가 막을 수 있음
+    private static String toHttps(String url) {
+        return url.startsWith(INSECURE_SCHEME) ? SECURE_SCHEME + url.substring(INSECURE_SCHEME.length()) : url;
     }
 
     public String credit() {

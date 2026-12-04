@@ -30,7 +30,7 @@ public class TourClient {
         this.jsonMapper = jsonMapper;
     }
 
-    public List<TourPlace> findNearby(BigDecimal lat, BigDecimal lng) {
+    public List<TourPlace> findNearby(BigDecimal lat, BigDecimal lng, int radiusM) {
         String body = restClient.get()
                 .uri(uri -> uri.path(LOCATION_PATH)
                         .queryParam("serviceKey", properties.apiKey())
@@ -39,7 +39,7 @@ public class TourClient {
                         .queryParam("_type", "json")
                         .queryParam("mapX", lng.toPlainString())
                         .queryParam("mapY", lat.toPlainString())
-                        .queryParam("radius", properties.radiusM())
+                        .queryParam("radius", radiusM)
                         .queryParam("arrange", IMAGE_FIRST_BY_DISTANCE)
                         .queryParam("numOfRows", PAGE_SIZE)
                         .queryParam("pageNo", 1)
